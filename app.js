@@ -32,7 +32,7 @@ dialog.addEventListener('click', e => {if(e.target===dialog){const r=dialog.getB
 dialog.addEventListener('close',()=>{const video=dialog.querySelector('video');if(video)video.pause();document.body.classList.remove('modal-open');returnFocus?.focus();});
 
 new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){document.querySelectorAll('#main-nav a').forEach(a=>a.classList.toggle('current',a.hash===`#${entry.target.id}`));}});},{rootMargin:'-15% 0px -55% 0px'}).observe($('#news'));
-const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)document.querySelectorAll('#main-nav a').forEach(a=>a.classList.toggle('current',a.hash===`#${entry.target.id}`));});},{rootMargin:'-15% 0px -55% 0px'});['news','open-work','community'].forEach(id=>{const el=document.getElementById(id);if(el)sectionObserver.observe(el);});
+const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)document.querySelectorAll('#main-nav a').forEach(a=>a.classList.toggle('current',a.hash===`#${entry.target.id}`));});},{rootMargin:'-15% 0px -55% 0px'});['news','open-work','teaching','community'].forEach(id=>{const el=document.getElementById(id);if(el)sectionObserver.observe(el);});
 
 
 // Clip ở Material: tự phát không tiếng khi cuộn tới, có nút dừng; bỏ tự phát khi bật giảm chuyển động
