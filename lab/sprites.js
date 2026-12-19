@@ -208,6 +208,36 @@ const HEADS = {
 // đầu sau gáy và nghiêng dùng chung khi không vẽ riêng
 HEADS.triet.up = HEADS.giang.up;
 HEADS.sang = HEADS.svA;
+// Hiếu: tóc ngắn như Khiết, không kính
+HEADS.hieu = {
+  down: [
+    '....OOOOOOOO....',
+    '...OHHHHHHHHO...',
+    '..OHHHHHHHHHHO..',
+    '..OHhHHHHHHhHO..',
+    '.OHHSSSSSSSSHHO.',
+    '.OHSSSSSSSSSSHO.',
+    '.OSSSSSSSSSSSSO.',
+    '.OSSSSSSSSSSSSO.',
+    '.OSSESSSSSSESSO.',
+    '.OsSESSSSSSESsO.',
+    '..OsSSSssSSSsO..',
+    '...OOOOOOOOOO...'],
+  up: HEADS.khiet.up,
+  right: [
+    '....OOOOOOO.....',
+    '...OHHHHHHHO....',
+    '..OHHHHHHHHHO...',
+    '..OHHHHHHHHHHO..',
+    '.OHHHHHHSSSSSO..',
+    '.OHHHHSSSSSSSO..',
+    '.OHHSSSSSSSSSO..',
+    '.OHsSSSSSSSSSO..',
+    '.OHsSSSSSSSESO..',
+    '.OHsSSSSSSSESO..',
+    '..OsSSSSSSssO...',
+    '...OOOOOOOOO....']
+};
 
 /* ---------- Thân dùng chung ---------- */
 const BODY = {

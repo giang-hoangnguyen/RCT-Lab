@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <!-- Bản vẽ: hệ thống IoT giám sát không khí và theo dõi sức khỏe cây cảnh.
+       Chậu vuông in 3D trồng ớt chuông, khoang điện tử mặt trước có màn hình TFT (gương mặt cây + số liệu), LED nhắc,
+       đầu dò đất cắm trong chậu; ESP32 gửi dữ liệu qua Wi-Fi lên đám mây, laptop xem đồ thị. Phong cách phẳng. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f0fb"/><stop offset=".6" stop-color="#eef3fa"/><stop offset="1" stop-color="#fbeee3"/></linearGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="#c9d8ea"/></pattern>
+    <!-- vân lớp in 3D trên thành chậu -->
+    <pattern id="layers" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#ffffff"/><path d="M0 11 H12" stroke="#dbe6f3" stroke-width="2"/></pattern>
+    <!-- một chiếc lá, gốc ở cuống -->
+    <path id="leaf" d="M0 0 C 20 -30 70 -34 96 -8 C 70 18 22 22 0 0 Z"/>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#dots)" opacity=".55"/>
+
+  <!-- mặt bàn -->
+  <rect x="0" y="680" width="1200" height="120" fill="#d6e6f5"/>
+  <line x1="0" y1="680" x2="1200" y2="680" stroke="#163c6c" stroke-width="8"/>
+
+  <!-- cây ớt chuông: thân, lá, quả -->
+  <g stroke="#163c6c" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M400 400 C 396 330 404 270 400 200" fill="none" stroke-width="12"/>
+    <path d="M400 330 C 440 300 470 290 500 250" fill="none" stroke-width="9"/>
+    <path d="M400 290 C 360 262 330 240 300 200" fill="none" stroke-width="9"/>
+    <path d="M400 240 C 420 214 446 196 470 170" fill="none" stroke-width="7"/>
+    <g fill="#5cb878" stroke-width="6">
+      <use href="#leaf" transform="translate(500 250) rotate(-40)"/>
+      <use href="#leaf" transform="translate(470 170) rotate(-60) scale(.85)"/>
+      <use href="#leaf" transform="translate(300 200) rotate(-140) scale(.95)"/>
+      <use href="#leaf" transform="translate(400 200) rotate(-100) scale(.9)"/>
+      <use href="#leaf" transform="translate(400 350) rotate(10) scale(.8)"/>
+      <use href="#leaf" transform="translate(400 320) rotate(170) scale(.85)"/>
+      <use href="#leaf" transform="translate(360 262) rotate(-170) scale(.7)"/>
+    </g>
+    <g fill="none" stroke="#3d8f5a" stroke-width="3">
+      <path d="M512 238 l50 -40"/><path d="M290 196 l-52 -24"/><path d="M398 190 l-10 -66"/>
+    </g>
+    <!-- quả ớt chuông đỏ và cam -->
+    <g stroke-width="6">
+      <path d="M452 300 c-26 0 -38 22 -34 52 c4 30 18 42 34 42 c16 0 30 -12 34 -42 c4 -30 -8 -52 -34 -52 z" fill="#e2543f"/>
+      <path d="M440 312 c-8 10 -10 26 -6 40" fill="none" stroke="#ffffff" stroke-width="5" opacity=".7"/>
+      <path d="M452 300 v-18 l10 -8" fill="none" stroke-width="6"/>
+      <path d="M336 252 c-20 0 -30 18 -27 42 c3 24 14 34 27 34 c13 0 24 -10 27 -34 c3 -24 -7 -42 -27 -42 z" fill="#e9803d"/>
+      <path d="M336 252 v-14 l-8 -6" fill="none" stroke-width="6"/>
+    </g>
+    <!-- hoa nhỏ -->
+    <g fill="#ffffff" stroke-width="4"><circle cx="472" cy="160" r="9"/><circle cx="294" cy="186" r="8"/></g>
+    <g fill="#f5c542" stroke="none"><circle cx="472" cy="160" r="3.5"/><circle cx="294" cy="186" r="3"/></g>
+  </g>
+
+  <!-- chậu vuông in 3D, hai tầng, khay hứng nước -->
+  <g stroke="#163c6c" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="236" y="660" width="328" height="24" rx="8" fill="#9fbbdc" stroke-width="8"/>
+    <path d="M250 412 H550 L538 664 H262 Z" fill="url(#layers)" stroke-width="9"/>
+    <line x1="256" y1="540" x2="544" y2="540" stroke-width="6"/>
+    <!-- đất -->
+    <path d="M254 412 H546 L544 430 H256 Z" fill="#6b4a3a" stroke-width="6"/>
+    <!-- đầu dò độ ẩm đất và DS18B20 cắm vào đất -->
+    <rect x="490" y="372" width="18" height="70" rx="3" fill="#2c6fb0" stroke-width="5"/>
+    <path d="M494 426 v14 M504 426 v14" stroke="#dfe5ee" stroke-width="4"/>
+    <rect x="290" y="380" width="10" height="60" rx="5" fill="#dfe5ee" stroke-width="5"/>
+    <path d="M499 372 C 520 350 580 352 586 420 L586 470" fill="none" stroke="#163c6c" stroke-width="5"/>
+    <path d="M295 380 C 280 346 236 360 232 420" fill="none" stroke="#163c6c" stroke-width="5"/>
+
+    <!-- khoang điện tử gắn mặt trước -->
+    <rect x="300" y="450" width="200" height="190" rx="14" fill="#f4f7fb" stroke-width="8"/>
+    <!-- màn hình TFT: gương mặt cây vui + số liệu -->
+    <rect x="316" y="466" width="168" height="120" rx="6" fill="#163c6c" stroke-width="6"/>
+    <rect x="324" y="474" width="152" height="104" rx="3" fill="#e8f6ee" stroke="none"/>
+    <circle cx="364" cy="514" r="26" fill="#5cb878" stroke-width="4"/>
+    <circle cx="355" cy="508" r="3.5" fill="#163c6c" stroke="none"/><circle cx="373" cy="508" r="3.5" fill="#163c6c" stroke="none"/>
+    <path d="M354 520 q10 9 20 0" fill="none" stroke-width="3.5"/>
+    <g fill="#163c6c" stroke="none">
+      <rect x="400" y="490" width="60" height="8" rx="4"/>
+      <rect x="400" y="508" width="46" height="8" rx="4"/>
+      <rect x="400" y="526" width="54" height="8" rx="4"/>
+    </g>
+    <g stroke="none"><rect x="336" y="552" width="40" height="12" rx="6" fill="#5cb878"/><rect x="382" y="552" width="40" height="12" rx="6" fill="#5cb878"/><rect x="428" y="552" width="40" height="12" rx="6" fill="#f5c542"/></g>
+    <!-- khe cảm biến khí, bụi và LED nhắc -->
+    <g fill="#163c6c" stroke="none"><rect x="326" y="602" width="60" height="6" rx="3"/><rect x="326" y="614" width="60" height="6" rx="3"/><rect x="326" y="626" width="60" height="6" rx="3"/></g>
+    <circle cx="468" cy="616" r="11" fill="#e9803d" stroke-width="5"/>
+    <g stroke="#e9803d" stroke-width="4"><path d="M488 602 l8 -6"/><path d="M490 616 h10"/><path d="M488 630 l8 6"/></g>
+  </g>
+
+  <!-- sóng Wi-Fi từ chậu lên mây -->
+  <g fill="none" stroke="#0084ed" stroke-width="7" stroke-linecap="round">
+    <path d="M610 300 A42 42 0 0 1 652 258"/><path d="M610 268 A74 74 0 0 1 684 194"/><path d="M610 236 A106 106 0 0 1 716 130"/>
+  </g>
+
+  <!-- đám mây dữ liệu -->
+  <g stroke="#163c6c" stroke-linejoin="round" stroke-width="8">
+    <path d="M790 210 a54 54 0 0 1 100 -40 a70 70 0 0 1 128 28 a46 46 0 0 1 4 92 H800 a42 42 0 0 1 -10 -80 z" fill="#ffffff"/>
+    <path d="M840 262 l40 -34 l34 22 l44 -46 l38 28" fill="none" stroke="#e9803d" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#163c6c" stroke="none"><circle cx="880" cy="228" r="7"/><circle cx="914" cy="250" r="7"/><circle cx="958" cy="204" r="7"/></g>
+  </g>
+  <!-- mũi tên mây xuống laptop -->
+  <path d="M910 318 V376" stroke="#0084ed" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>
+  <path d="M894 370 l16 18 l16 -18" fill="none" stroke="#0084ed" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- laptop xem đồ thị trực tuyến -->
+  <g stroke="#163c6c" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="740" y="410" width="340" height="220" rx="14" fill="#ffffff" stroke-width="9"/>
+    <rect x="760" y="430" width="300" height="180" rx="6" fill="#e1ecf9" stroke-width="5"/>
+    <path d="M700 630 H1120 l-24 40 H724 Z" fill="#9fbbdc" stroke-width="9"/>
+    <rect x="876" y="644" width="68" height="10" rx="5" fill="#163c6c" stroke="none"/>
+    <!-- ba ô đồ thị -->
+    <rect x="776" y="446" width="130" height="72" rx="6" fill="#ffffff" stroke-width="4"/>
+    <path d="M786 500 l22 -16 l20 10 l26 -26 l34 14" fill="none" stroke="#0084ed" stroke-width="5"/>
+    <rect x="914" y="446" width="130" height="72" rx="6" fill="#ffffff" stroke-width="4"/>
+    <path d="M924 494 l24 4 l22 -18 l26 6 l34 -14" fill="none" stroke="#e9803d" stroke-width="5"/>
+    <rect x="776" y="526" width="268" height="72" rx="6" fill="#ffffff" stroke-width="4"/>
+    <g stroke="none"><rect x="792" y="574" width="22" height="14" fill="#5cb878"/><rect x="824" y="560" width="22" height="28" fill="#5cb878"/><rect x="856" y="548" width="22" height="40" fill="#5cb878"/><rect x="888" y="566" width="22" height="22" fill="#5cb878"/><rect x="920" y="540" width="22" height="48" fill="#f5c542"/><rect x="952" y="556" width="22" height="32" fill="#5cb878"/><rect x="984" y="570" width="22" height="18" fill="#5cb878"/></g>
+  </g>
+
+  <!-- nhãn cảm biến nhỏ: CO2, nhiệt độ, giọt nước -->
+  <g stroke="#163c6c" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(130 250)">
+      <circle r="44" fill="#ffffff" stroke-width="7"/>
+      <path d="M-18 6 a12 12 0 0 1 4 -22 a16 16 0 0 1 30 4 a10 10 0 0 1 2 20 z" fill="#c9d8ea" stroke-width="5"/>
+      <text x="0" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#163c6c" stroke="none">CO₂</text>
+    </g>
+    <g transform="translate(150 420)">
+      <circle r="40" fill="#ffffff" stroke-width="7"/>
+      <rect x="-6" y="-26" width="12" height="36" rx="6" fill="#ffffff" stroke-width="5"/>
+      <circle cy="16" r="11" fill="#e2543f" stroke-width="5"/>
+      <rect x="-2" y="-12" width="4" height="22" fill="#e2543f" stroke="none"/>
+    </g>
+    <g transform="translate(140 580)">
+      <circle r="38" fill="#ffffff" stroke-width="7"/>
+      <path d="M0 -24 C 12 -8 18 2 18 10 a18 18 0 0 1 -36 0 C -18 2 -12 -8 0 -24 z" fill="#7fb0ee" stroke-width="5"/>
+    </g>
+  </g>
+</svg>

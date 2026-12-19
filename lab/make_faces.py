@@ -48,6 +48,19 @@ HEADS = {
         '.OsGGGGSSGGGGsO.',
         '..OsSSSssSSSsO..',
         '...OOOOOOOOOO...'],
+    'buzz': [  # tóc ngắn, không kính
+        '....OOOOOOOO....',
+        '...OHHHHHHHHO...',
+        '..OHHHHHHHHHHO..',
+        '..OHhHHHHHHhHO..',
+        '.OHHSSSSSSSSHHO.',
+        '.OHSSSSSSSSSSHO.',
+        '.OSSSSSSSSSSSSO.',
+        '.OSSSSSSSSSSSSO.',
+        '.OSSESSSSSSESSO.',
+        '.OsSESSSSSSESsO.',
+        '..OsSSSssSSSsO..',
+        '...OOOOOOOOOO...'],
 }
 FEMALE = [  # tóc dài, mái, kẹp tóc cam
     '....OOOOOOOO....',
@@ -73,6 +86,7 @@ MEMBERS = {
     'sang':  (HEADS['side'] + MALE_BODY, {'H': '#262131', 'h': '#433c52', 'T': '#4a7bd0', 'C': '#ffffff'}),
     'triet': (HEADS['spiky'] + MALE_BODY, {'H': '#5a3a28', 'h': '#7a5238', 'T': '#4f8a5b', 'C': '#ffffff'}),
     'khiet': (HEADS['buzz_glasses'] + MALE_BODY, {'H': '#2b2633', 'h': '#4a4458', 'G': '#3b3347', 'L': '#c4e2f8', 'T': '#8e6bb8', 'C': '#ffffff'}),
+    'hieu':  (HEADS['buzz'] + MALE_BODY, {'H': '#1f1b26', 'h': '#3d3747', 'T': '#2f9e8f', 'C': '#ffffff'}),
 }
 
 def svg(rows, pal):

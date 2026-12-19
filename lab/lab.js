@@ -2,7 +2,7 @@
    Mặt bằng: phòng lab (trái, ~60%), phòng PI (trên phải, có cửa sổ sau ghế, có cửa phòng), khu nghỉ (dưới phải).
    Lịch theo ca 40 phút, seed = ngày + số ca; nhân vật đi bằng BFS trên lưới 16 px. */
 (async () => {
-const CFG = await fetch('config.json?v=4').then(r => r.json());
+const CFG = await fetch('config.json?v=5').then(r => r.json());
 const { buildChar, icon } = window.SPR;
 
 /* ---------- Seed và bốc theo trọng số ---------- */
