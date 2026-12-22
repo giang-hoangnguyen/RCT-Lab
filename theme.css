@@ -1,11 +1,11 @@
 /* Duotone navy + cam nhạt, chữ theo site cá nhân (Segoe UI/Inter, 15px/1.5, tiêu đề 600). Load sau revisions.css. */
-:root{--navy:#163c6c;--navy-deep:#0b2b56;--orange:#e9803d;--orange-dark:#b4531f;--ink:#171c23;--muted:#566577;--line:#c9d8ec;
-  --duo:linear-gradient(160deg,#d3e3f7 0%,#e6effa 36%,#fde9d6 66%,#fbcfa3 100%)}
-html{background:#e6effa}
+:root{--navy:#205b3c;--navy-deep:#14482c;--orange:#e9803d;--orange-dark:#b4531f;--ink:#171c23;--muted:#5b7266;--line:#cee7da;
+  --duo:linear-gradient(160deg,#d8f2e4 0%,#e9f7f0 36%,#fde9d6 66%,#fbcfa3 100%)}
+html{background:#e9f7f0}
 body{background:var(--duo);background-attachment:fixed;color:var(--ink);font:15px/1.5 "Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.preview-note{background:var(--navy);color:#dbe8f8;letter-spacing:.07em}
+.preview-note{background:var(--navy);color:#dff4e9;letter-spacing:.07em}
 .preview-note span{color:var(--orange)}
-.site-header{background:rgba(238,244,252,.86);border-bottom:1px solid var(--line)}
+.site-header{background:rgba(240,250,245,.86);border-bottom:1px solid var(--line)}
 .header-inner nav{font-size:13.5px;font-weight:600}
 .header-join{border-color:var(--navy);color:var(--navy);background:rgba(255,255,255,.55);font-weight:600}
 .header-join:hover{background:var(--navy);color:#fff}
@@ -15,7 +15,7 @@ h1{font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .intro-label,.rct-story-tag,.tag,.board-label,.eyebrow{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--orange-dark)}
 .section-heading h2,.community-layout h2{font-size:22px;line-height:1.1;font-weight:600;letter-spacing:0;color:var(--ink);display:flex;align-items:center;gap:10px}
 .project-body h3,.rct-story h3{font-weight:600;letter-spacing:-.005em;color:var(--ink)}
-.project-body p,.rct-story p,.lab-summary p,.about-copy p{color:#2b3645}
+.project-body p,.rct-story p,.lab-summary p,.about-copy p{color:#2c3e35}
 a.lk,.rct-story-link{color:var(--orange-dark);font-weight:600}
 a.lk{text-decoration:none;border-bottom:1px solid currentColor}
 a.lk:hover{opacity:.7}
@@ -23,14 +23,14 @@ a.lk:hover{opacity:.7}
 
 /* nền: các khối trong suốt để thấy duotone, thẻ trắng mờ */
 .news-section,.research-section,.community-section{background:transparent;border-color:transparent}
-.project-card,.about-card,.community-board,.rct-story{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 rgba(22,60,108,.04)}
+.project-card,.about-card,.community-board,.rct-story{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 rgba(32,91,60,.04)}
 .about-card{padding:22px}
 .site-footer{border-top:1px solid var(--line)}
 
 /* News theo mẫu: ngày mono xanh, vạch trái xanh, thẻ bo viền xanh nhạt */
-.news-brief-list{list-style:none;margin:0;padding:12px;background:#fff;border:1px solid #9fc2f0;border-radius:16px}
-.dated-news{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:baseline;padding:18px 20px;border-left:3px solid #1f6fd6;background:linear-gradient(90deg,rgba(225,236,249,.7),rgba(255,255,255,0) 55%)}
-.dated-news time{font:600 13px Consolas,"SFMono-Regular",monospace;color:#1f6fd6;white-space:nowrap}
+.news-brief-list{list-style:none;margin:0;padding:12px;background:#fff;border:1px solid #aae5c6;border-radius:16px}
+.dated-news{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:baseline;padding:18px 20px;border-left:3px solid #39bc76;background:linear-gradient(90deg,rgba(228,246,236,.7),rgba(255,255,255,0) 55%)}
+.dated-news time{font:600 13px Consolas,"SFMono-Regular",monospace;color:#39bc76;white-space:nowrap}
 .dated-news p{font-size:15px;line-height:1.55;color:var(--ink)}
 .dated-news strong{font-weight:700}
 
@@ -38,7 +38,7 @@ a.lk:hover{opacity:.7}
 .section-icon{width:40px;height:40px;border-radius:12px;background:#fff;border:2px solid var(--navy);color:var(--navy);font-size:0;box-shadow:3px 3px 0 var(--orange);transform:rotate(-5deg);transition:transform .25s}
 .section-heading:hover .section-icon,.community-layout h2:hover .section-icon{transform:rotate(4deg) scale(1.08)}
 .section-icon .ico{width:26px;height:26px;overflow:visible}
-.ico .f1{fill:var(--navy)}.ico .f2{fill:#72afe1;stroke:none}.ico .f3{fill:#fff}
+.ico .f1{fill:var(--navy)}.ico .f2{fill:#82d1a7;stroke:none}.ico .f3{fill:#fff}
 .ico .acc{fill:var(--orange);stroke:none}
 .ico .rays,.ico .spark{fill:none;stroke:var(--orange)}
 .ico .acc.spark{stroke:var(--orange)}
@@ -58,7 +58,7 @@ a.lk:hover{opacity:.7}
 @keyframes flame{from{transform:scaleY(.7)}to{transform:scaleY(1.25)}}
 @keyframes hop{0%,60%,100%{transform:translateY(0)}75%{transform:translateY(-3px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes glow{0%,100%{fill:#163c6c}50%{fill:#e9803d}}
+@keyframes glow{0%,100%{fill:#205b3c}50%{fill:#e9803d}}
 @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.ico *,.focus-icon svg{animation:none!important}.section-icon{transition:none}}
@@ -69,9 +69,9 @@ a.lk:hover{opacity:.7}
 .section-heading h2,.community-layout h2{font-size:22px}
 
 /* hộp giới thiệu lab giống hộp cá nhân, cùng cỡ chữ */
-.lab-summary{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 1px 0 rgba(22,60,108,.04)}
+.lab-summary{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 1px 0 rgba(32,91,60,.04)}
 .lab-summary h1{font-size:22px;line-height:1.3;font-weight:600;margin:4px 0 8px}
-.lab-summary .intro-copy p{font-size:13px;line-height:1.95;color:#46546a}
+.lab-summary .intro-copy p{font-size:13px;line-height:1.95;color:#476053}
 .lab-summary .intro-label{margin:0}
 .focus-card li{font-size:13px}
 .focus-card h2{font-size:15px}
@@ -96,7 +96,7 @@ main>section.section,main>section.research-section,main>section.community-sectio
 .intro-label,.bio-heading h2{color:#e07328}
 
 /* On-going work: tag bên trái như ngày của News */
-.story-date{font:600 12px Consolas,"SFMono-Regular",monospace;color:#1f6fd6;line-height:1.5}
+.story-date{font:600 12px Consolas,"SFMono-Regular",monospace;color:#39bc76;line-height:1.5}
 .story-body h3{font-size:18px;font-weight:600;margin:0 0 4px;color:var(--ink)}
 .story-body p{font-size:15px;line-height:1.55;margin:0;color:var(--ink)}
 
@@ -105,30 +105,30 @@ main>section.section,main>section.research-section,main>section.community-sectio
 .sim-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;min-height:180px}
 .sim-label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#0d1117}
 .sim-soon{flex:1;display:grid;place-items:center;font-size:22px;font-weight:600;color:var(--navy)}
-.sim-frame{margin:14px 0 12px;aspect-ratio:448/320;box-sizing:content-box;background:#3b4a6b;border:2px solid #2c2137}
+.sim-frame{margin:14px 0 12px;aspect-ratio:480/320;box-sizing:content-box;background:#3e5f4e;border:2px solid #2c2137}
 .sim-frame iframe{display:block;width:100%;height:100%;border:0}
 .sim-open{align-self:flex-start}
 .community-layout{grid-template-columns:3fr 2fr}
 .community-tile>div{min-width:0;flex:1}
 .member-row{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .member-row li{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;font-weight:600;color:var(--ink)}
-.member-row img{width:32px;height:32px;flex:none;image-rendering:pixelated;background:#e8f0fa;border:2px solid #2c2137}
+.member-row img{width:32px;height:32px;flex:none;image-rendering:pixelated;background:#ebf7f1;border:2px solid #2c2137}
 .member-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:520px){.member-row li{flex-direction:column;gap:4px}}
 @media (max-width:900px){.community-layout{grid-template-columns:1fr}}
 .board-label{font:700 11px "Segoe UI",Inter,system-ui,sans-serif;text-transform:none;letter-spacing:.02em;color:#0d1117;padding-bottom:10px}
 .community-tile h3{font-size:15px;font-weight:600}
-.community-tile p{font-size:13px;line-height:1.6;color:#46546a}
+.community-tile p{font-size:13px;line-height:1.6;color:#476053}
 .board-foot{font-size:12px}
 @media (max-width:900px){.community-layout{grid-template-columns:1fr}}
 
 /* lượt chỉnh: chữ đậm, nhãn Member cam in hoa có gạch dưới */
 .bio-heading h3,.lab-summary h1{font-weight:700}
 .sim-label,.board-label{font:700 11px "Segoe UI",Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#e07328;padding-bottom:12px}
-.sim-label{border-bottom:1px solid #ced5df}
+.sim-label{border-bottom:1px solid #d0ddd6}
 
 /* ===== Đồng bộ chữ: cùng cấp cùng kiểu (theo site tin sáng: Segoe UI, tiêu đề 600–700, nhãn 11px in hoa .07em) ===== */
-:root{--tag:#b4531f;--body:#2b3645;--shadow:0 1px 2px rgba(22,60,108,.05),0 6px 18px rgba(22,60,108,.06)}
+:root{--tag:#b4531f;--body:#2c3e35;--shadow:0 1px 2px rgba(32,91,60,.05),0 6px 18px rgba(32,91,60,.06)}
 /* cấp 1: nhãn nhỏ */
 .intro-label,.bio-heading h2,.rct-story-tag,.project-body .tag,.sim-label,.board-label{font:700 11px/1.4 "Segoe UI",Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--tag);background:none;padding:0;border-radius:0}
 /* cấp 2: tiêu đề hộp lớn */
@@ -142,7 +142,7 @@ main>section.section,main>section.research-section,main>section.community-sectio
 .project-body p{min-height:0}
 .bio-heading p{color:var(--muted)}
 /* ngày/nhãn cột trái */
-.dated-news time,.story-date{font:600 12.5px/1.5 Consolas,"SFMono-Regular",monospace;color:#1f6fd6}
+.dated-news time,.story-date{font:600 12.5px/1.5 Consolas,"SFMono-Regular",monospace;color:#39bc76}
 /* link */
 .rct-story-link,a.lk{color:var(--tag);font-weight:600;font-size:14px;text-decoration:none;border-bottom:1px solid currentColor;padding:0;gap:6px}
 .rct-story-link:hover,a.lk:hover{opacity:.7;color:var(--tag)}
@@ -164,12 +164,12 @@ main>section.section,main>section.research-section,main>section.community-sectio
 /* ===== Material: clip 50%, chữ 50% ===== */
 .material-story{align-items:stretch}
 @media (min-width:701px){#teaching .material-story{grid-template-columns:1fr 1fr}}
-.clip-media{position:relative;padding:0;min-height:0;background:#e8f0fa;align-self:stretch}
+.clip-media{position:relative;padding:0;min-height:0;background:#ebf7f1;align-self:stretch}
 .clip-media video{display:block;width:100%;height:100%;aspect-ratio:3/2;object-fit:contain}
 .clip-toggle{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);border:2px solid var(--navy);color:var(--navy);font-size:12px;display:grid;place-items:center;box-shadow:2px 2px 0 var(--orange)}
 .clip-toggle:hover{background:#fff}
 .motion-list{list-style:none;margin:2px 0 12px;padding:0;display:grid;gap:6px}
-.motion-list li{display:grid;grid-template-columns:118px 1fr;gap:10px;font-size:14px;line-height:1.5;color:var(--body);padding:6px 10px;border-radius:8px;background:#f3f7fc}
+.motion-list li{display:grid;grid-template-columns:118px 1fr;gap:10px;font-size:14px;line-height:1.5;color:var(--body);padding:6px 10px;border-radius:8px;background:#f4fbf7}
 .motion-list b{font-weight:600;color:var(--ink)}
 @media (max-width:420px){.motion-list li{grid-template-columns:1fr;gap:0}}
 #home .about-copy p{font-size:14px;line-height:1.65;color:var(--body)}
@@ -185,17 +185,17 @@ main>section.section,main>section.research-section,main>section.community-sectio
 .intro-split{align-items:stretch}
 @media (min-width:701px){.intro-split{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px}}
 #home .personal-sidebar{background:linear-gradient(160deg,#fff6ec,#fde9d4);border:1px solid #f3cfa8;border-radius:14px;padding:22px;display:flex;flex-direction:column}
-#home .lab-summary{background:linear-gradient(160deg,#eef4fc,#dce8f7);border:1px solid #bcd0ea;display:flex;flex-direction:column}
-.bio-heading .avatar-placeholder{background:#0b6fd6;border:3px solid #fff;box-shadow:3px 3px 0 var(--orange)}
+#home .lab-summary{background:linear-gradient(160deg,#f0faf5,#e0f3e9);border:1px solid #c2e4d2;display:flex;flex-direction:column}
+.bio-heading .avatar-placeholder{background:#27ba6c;border:3px solid #fff;box-shadow:3px 3px 0 var(--orange)}
 .avatar-placeholder img{display:block;width:100%;height:100%;object-fit:cover}
 /* 3 thẻ Rostek: icon trên, chữ dưới, căn giữa, cao bằng nhau */
 #home .focus-grid{flex:1;align-items:stretch;margin-top:16px}
 #home .focus-card{display:flex;flex-direction:column}
 #home .focus-card h2{flex-direction:column;justify-content:center;text-align:center;gap:8px;min-height:84px;padding:12px 8px;margin:0 0 8px}
 #home .focus-icon{width:38px;height:38px}
-#home .focus-card ul{flex:1;list-style:none;background:#fff;border:1px solid #cfdcee;padding:12px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
+#home .focus-card ul{flex:1;list-style:none;background:#fff;border:1px solid #d3eade;padding:12px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
 #home .focus-card li{margin:0;padding:3px 0}
-#home .focus-card li+li{border-top:1px dashed #d3deec}
+#home .focus-card li+li{border-top:1px dashed #d6e9df}
 /* nút dừng clip: góc trên phải */
 .clip-toggle{top:12px;bottom:auto}
 @media (max-width:1050px){#home .focus-card h2{flex-direction:row;min-height:0;padding:11px 13px;margin:0 0 6px}#home .focus-card ul{padding:8px 10px}}
@@ -219,7 +219,7 @@ main>section.section,main>section.research-section,main>section.community-sectio
 /* Dự án: trưởng nhóm ở góc dưới trái ảnh */
 .project-picture{position:relative}
 .project-lead{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;background:#fff;border:2px solid #2c2137;box-shadow:2px 2px 0 var(--orange);font:600 13px/1 "Segoe UI",Inter,system-ui,sans-serif;color:var(--ink)}
-.project-lead img{width:28px;height:28px;image-rendering:pixelated;background:#e8f0fa}
+.project-lead img{width:28px;height:28px;image-rendering:pixelated;background:#ebf7f1}
 
 /* Tin mới: tin đã qua chữ thường, tin đang tiến hành chữ đậm, các dòng sát hơn */
 .dated-news{padding-block:9px}
@@ -282,3 +282,4 @@ main>section.section{padding-top:12px;padding-bottom:10px}
 /* Dự án chưa có người: ô Tuyển thành viên cùng cỡ ô trưởng nhóm */
 .project-recruit{display:inline-flex;align-items:center;min-height:30px;padding:2px 8px;background:#fff;border:2px dashed var(--orange);color:var(--tag);font:600 12.5px/1 "Segoe UI",Inter,system-ui,sans-serif}
 .class-no{font:700 12px/1.4 "Segoe UI",Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--orange);padding:2px 8px;border:1.5px solid var(--orange);border-radius:6px;box-shadow:1.5px 1.5px 0 var(--navy);background:#fff}
+.sim-credit{float:right;font-size:.75rem;color:#5b7266}.sim-credit a{color:inherit}

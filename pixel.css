@@ -1,0 +1,108 @@
+/* Phong cách giao diện game pixel, xanh lá nhạt và cam. Nạp sau theme.css; bỏ file này là về kiểu cũ.
+   Handjet cho tiêu đề và nhãn, Be Vietnam Pro cho chữ đọc, ngày tháng cũng dùng Be Vietnam Pro (số 0 của Handjet và font mono giống số 8). */
+:root{--deep:#24573f;--leaf:#a9dbc0;--mint:#d6eee2;--green-card:#e0f2e0;--cream:#fffaf0;--orange:#e9803d;--accent:#a34a1b;--peach:#fde6cf;--ink:#2b2b35;--muted:#5e5d66;
+  --navy:#24573f;--tag:#a34a1b;--line:#a9dbc0;
+  --pix:"Handjet","Be Vietnam Pro",sans-serif;--ui:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --edge:#a9dbc0;--mix:linear-gradient(160deg,#cfeed6 0%,#e4f4e4 38%,#fde6cf 62%,#fbc99a 100%);--frame:0 8px 22px rgba(43,43,53,.10)}
+html{background:var(--mint)}
+body{background:var(--mix);background-attachment:fixed;color:var(--ink);font-family:var(--ui)}
+.site-header{background:var(--cream);border-bottom:2px solid var(--edge);backdrop-filter:none}
+.header-inner nav{font:600 20px/1.2 var(--pix);letter-spacing:.02em}
+.brand-wordmark{font-family:var(--pix);font-weight:600;color:var(--deep)}
+.brand-wordmark small{font-family:var(--ui);font-weight:600}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* khung: viền mỏng xanh nhạt, bóng mềm */
+.project-card,.community-board,.sim-box,.rct-story,.news-brief-list,#home .personal-sidebar,#home .lab-summary{background:var(--cream);border:2px solid var(--edge);border-radius:0;box-shadow:var(--frame)}
+#home .lab-summary{background:var(--green-card)}
+#home .personal-sidebar{background:var(--peach)}
+.container .intro-split,.intro-split{gap:28px}
+.project-grid{gap:30px 22px;padding:4px 4px 12px}
+.community-layout{gap:28px;padding:4px 4px 12px}
+#teaching .rct-story-list{gap:26px;padding:4px 4px 12px}
+.news-brief-list{margin-inline:4px;margin-bottom:12px}
+#home.intro-split{padding-bottom:20px}
+
+/* tiêu đề */
+.section-heading h2,.community-layout h2{font:600 30px/1.2 var(--pix);text-transform:none;letter-spacing:.02em;color:var(--accent)}
+.section-icon{width:30px;height:30px;border-radius:0;border:2px solid var(--edge);background:var(--cream)}
+.section-icon .ico{width:20px;height:20px}
+.intro-label,.bio-heading h2,.sim-label,.board-label{font:600 20px/1.3 var(--pix);text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+.sim-label{border-bottom:2px solid var(--edge)}
+.lab-summary .intro-copy h1,.bio-heading h3{font:600 30px/1.2 var(--pix);letter-spacing:.02em;color:var(--deep)}
+.bio-heading h3{font-size:26px}
+.bio-heading .avatar-placeholder{background:var(--leaf);border:2px solid var(--edge);border-radius:0;box-shadow:3px 3px 0 var(--orange)}
+.avatar-placeholder img{border-radius:0}
+#home .focus-card h2{font:600 19px/1.2 var(--pix);color:var(--ink);background:var(--leaf);border:2px solid var(--edge);border-radius:0}
+.focus-icon,.tile-symbol{border-radius:0;background:var(--cream);border:2px solid var(--edge);box-shadow:2px 2px 0 var(--orange)}
+#home .focus-card ul{background:var(--cream);border:2px solid var(--edge);border-radius:0}
+#home .focus-card li+li{border-top:2px dashed var(--leaf)}
+
+/* tin mới */
+.dated-news{border-left:4px solid var(--orange);background:none}
+.dated-news time,.story-date{font:600 12.5px/1.5 var(--ui);font-variant-numeric:tabular-nums;color:var(--deep)}
+
+/* thẻ đề tài */
+.project-picture{border:0;border-bottom:2px solid var(--edge);border-radius:0}
+.project-body h3{margin:2px 0 8px}
+.project-card .project-body h3,.project-card .project-body h3 button{font:600 22px/1.15 var(--pix);letter-spacing:.01em;color:var(--deep);padding:0;text-align:left}
+.project-body h3 .tag{display:inline-block;margin-right:3px;vertical-align:1px;padding:0 7px;font:600 17px/1.35 var(--pix);text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--orange);border:2px solid var(--edge);border-radius:0}
+.project-footer{flex-wrap:wrap;justify-content:flex-start;gap:5px 4px}
+.project-lead,.project-recruit,.contest{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 5px;border:2px solid var(--edge);border-radius:0;box-shadow:none;font:600 16.5px/1 var(--pix);color:var(--ink);white-space:nowrap}
+.project-lead{padding:0 6px 0 0;background:var(--leaf)}
+.project-lead img{width:25px;height:25px;background:var(--cream)}
+.project-recruit{background:var(--cream);border-style:dashed;border-color:var(--orange)}
+.contest{background:var(--peach);border-color:#f3bd93}
+.project-timeline{margin-left:auto;font:600 12.5px/1.4 var(--ui);font-variant-numeric:tabular-nums;color:var(--deep)}
+
+/* lớp học */
+.class-title{font:600 25px/1.3 var(--pix);color:var(--deep)}
+.class-no{font:600 19px/1.3 var(--pix);border:2px solid var(--edge);border-radius:0;box-shadow:none;background:var(--orange);color:var(--ink)}
+#teaching .material-story .rct-story-media{border-bottom:2px solid var(--edge)}
+.clip-media{background:var(--green-card)}
+.rct-story-tag{font:600 17px/1.4 var(--pix);text-transform:uppercase;color:var(--accent)}
+#teaching .material-story .rct-story-content h3{font:600 22px/1.2 var(--pix);color:var(--deep)}
+#teaching .material-story .rct-story-link{font:600 18px/1.2 var(--pix);border-bottom-width:2px}
+.clip-toggle{border-radius:0;background:var(--cream);border:2px solid var(--edge);color:var(--deep);box-shadow:0 2px 6px rgba(43,43,53,.14)}
+
+/* góc cộng đồng */
+.sim-frame{border:2px solid var(--edge);background:var(--green-card)}
+.sim-open{font:600 19px/1.2 var(--pix)}
+.community-tile h3{font:600 23px/1.2 var(--pix);color:var(--deep)}
+.community-tile{border-color:var(--leaf)}
+.member-row li{font:600 19px/1.2 var(--pix)}
+.member-row img{background:var(--green-card);border:2px solid var(--edge)}
+
+/* hộp chi tiết */
+#detail-dialog{background:var(--cream);border:2px solid var(--edge);border-radius:0;box-shadow:0 14px 34px rgba(43,43,53,.22)}
+#detail-dialog .dialog-head{border-bottom:2px solid var(--edge)}
+#detail-dialog .eyebrow{font:600 18px/1.3 var(--pix);color:var(--accent)}
+#dialog-title{font:600 30px/1.2 var(--pix);color:var(--deep)}
+#dialog-content h3{font:600 22px/1.3 var(--pix);color:var(--deep)}
+#dialog-content .tag{display:inline-block;padding:0 7px;font:600 17px/1.35 var(--pix);letter-spacing:.03em;text-transform:uppercase;color:var(--ink);background:var(--orange);border:2px solid var(--edge);border-radius:0}
+#dialog-close{border:2px solid var(--edge);border-radius:0;background:var(--cream);color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){.section-icon{transform:none}}
+/* nút menu trên điện thoại nằm sát mép phải */
+.menu-toggle{margin-left:auto}
+
+/* góc sinh viên: cấp độ theo số đề tài đứng lead */
+.member-row{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.member-row li{gap:6px;flex-direction:row}
+.lv{font:600 15px/1.2 var(--pix);padding:0 5px;background:var(--green-card);border:1px solid var(--edge);color:var(--deep);white-space:nowrap}
+.lv.up{background:var(--peach);border-color:var(--orange);color:var(--accent)}
+
+/* Ảnh pixel: mũi tên trên ảnh đề tài và ảnh đại diện (lab/build_icons.py). */
+.lz{image-rendering:pixelated;max-width:none;display:block}
+.picture-arrow .lz{width:16px!important;height:16px!important}
+.personal-sidebar .avatar-placeholder{width:84px;height:84px;flex-shrink:0}
+.personal-sidebar .avatar-placeholder img{width:80px;height:80px;image-rendering:pixelated}
+
+/* Thẻ đề tài dùng chung hàng lưới: tiêu đề, mô tả, chân thẻ thẳng hàng giữa các thẻ. */
+.project-grid .project-card{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+.project-grid .project-card[hidden]{display:none}
+.project-grid .project-body{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start}
+.project-grid .project-footer{margin-top:0;align-self:stretch;align-content:flex-start}
+/* Ngày luôn ở dòng riêng để các thẻ giống nhau. */
+.project-grid .project-timeline{flex-basis:100%;text-align:right}
+.project-card .project-body h3{text-wrap:pretty}

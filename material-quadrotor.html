@@ -2,15 +2,15 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#163c6c">
+  <meta name="theme-color" content="#205b3c">
   <title>Quadrotor di chuyển như thế nào? · RCT Lab</title>
   <link rel="icon" type="image/svg+xml" href="assets/rct-network-icon.svg">
   <style>
-    :root{--navy:#163c6c;--ink:#171c23;--body:#2b3645;--muted:#566577;--line:#c9d8ec;--card:rgba(255,255,255,.78);--orange:#e9803d;--tag:#b4531f;--blue:#1f6fd6;
-      --shadow:0 1px 2px rgba(22,60,108,.05),0 6px 18px rgba(22,60,108,.06)}
+    :root{--navy:#205b3c;--ink:#171c23;--body:#2c3e35;--muted:#5b7266;--line:#cee7da;--card:rgba(255,255,255,.78);--orange:#e9803d;--tag:#b4531f;--blue:#39bc76;
+      --shadow:0 1px 2px rgba(32,91,60,.05),0 6px 18px rgba(32,91,60,.06)}
     *{box-sizing:border-box}
-    html{background:#e6effa}
-    body{margin:0;background:linear-gradient(160deg,#d3e3f7 0%,#e6effa 36%,#fde9d6 66%,#fbcfa3 100%);background-attachment:fixed;color:var(--ink);font:15px/1.6 "Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    html{background:#e9f7f0}
+    body{margin:0;background:linear-gradient(160deg,#d8f2e4 0%,#e9f7f0 36%,#fde9d6 66%,#fbcfa3 100%);background-attachment:fixed;color:var(--ink);font:15px/1.6 "Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
     main{max-width:880px;margin:0 auto;padding:22px 20px 56px}
     a.back{display:inline-block;color:var(--navy);font-weight:600;text-decoration:none;font-size:14px;margin-bottom:14px}
     a.back:hover{color:var(--tag)}
@@ -25,15 +25,15 @@
     ul{margin:0 0 10px;padding-left:20px}
     li{margin-bottom:4px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-top:14px}
-    .clip{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#e8f0fa}
+    .clip{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#ebf7f1}
     .clip video{display:block;width:100%;height:auto;aspect-ratio:3/2}
     table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 4px}
     th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;text-align:center;padding:7px 6px;border-bottom:1px solid var(--line)}
     th:first-child,td:first-child{text-align:left}
     td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
     tr:last-child td{border-bottom:0}
-    .p{color:#c4581f;font-weight:700}.m{color:var(--navy);font-weight:700}.z{color:#8a96a6;font-weight:700}
-    .eq{font:600 14px/1.9 Consolas,"SFMono-Regular",monospace;color:var(--navy);background:#f3f7fc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0 10px;overflow-x:auto;white-space:pre}
+    .p{color:#c4581f;font-weight:700}.m{color:var(--navy);font-weight:700}.z{color:#8ea297;font-weight:700}
+    .eq{font:600 14px/1.9 Consolas,"SFMono-Regular",monospace;color:var(--navy);background:#f4fbf7;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0 10px;overflow-x:auto;white-space:pre}
     .note{border-left:3px solid var(--orange);background:#fff7ef;border-radius:0 10px 10px 0;padding:10px 14px;margin:8px 0 2px}
     .scroll{overflow-x:auto}
     @media (max-width:560px){main{padding:16px 16px 40px}.card{padding:16px}td,th{padding:6px 4px}}
@@ -46,7 +46,7 @@
   <h1>Quadrotor di chuyển như thế nào?</h1>
   <p class="lede">Quadrotor không có cánh lái hay bánh lái. Mọi chuyển động đều đến từ việc cho bốn cánh quạt quay nhanh, chậm khác nhau.</p>
 
-  <figure class="clip"><video id="clip" muted loop playsinline preload="metadata" controls poster="assets/quadrotor-clip-poster.png" aria-label="Clip minh họa tốc độ bốn cánh quạt quyết định chuyển động của quadrotor"><source src="assets/quadrotor-clip.mp4" type="video/mp4"><source src="assets/quadrotor-clip.webm" type="video/webm"></video></figure>
+  <figure class="clip"><video id="clip" muted loop playsinline preload="metadata" controls poster="assets/quadrotor-clip-poster.png?v=3" aria-label="Clip minh họa tốc độ bốn cánh quạt quyết định chuyển động của quadrotor"><source src="assets/quadrotor-clip.mp4?v=3" type="video/mp4"><source src="assets/quadrotor-clip.webm?v=3" type="video/webm"></video></figure>
 
   <section class="card">
     <h2><span class="n">1</span>Cấu tạo và chiều quay</h2>

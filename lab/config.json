@@ -95,6 +95,42 @@
         }
       ]
     },
+    "chay_thu": {
+      "label": "thử nghiệm ngoài sân",
+      "icon": "wrench",
+      "variants": [
+        {
+          "spot": "san_thu"
+        }
+      ]
+    },
+    "do_iot": {
+      "label": "đo cảm biến cho cây",
+      "icon": "chip",
+      "variants": [
+        {
+          "spot": "tram_iot"
+        }
+      ]
+    },
+    "chay_corexy": {
+      "label": "chạy thử bàn CoreXY",
+      "icon": "laptop",
+      "variants": [
+        {
+          "spot": "corexy"
+        }
+      ]
+    },
+    "hong_gio": {
+      "label": "hóng gió ngoài sân",
+      "icon": "sun",
+      "variants": [
+        {
+          "spot": "ban_cong"
+        }
+      ]
+    },
     "ngu_gat": {
       "label": "ngủ gật",
       "icon": "zzz",
@@ -106,7 +142,7 @@
       ]
     },
     "nghi": {
-      "label": "nghỉ, xem TV",
+      "label": "nghỉ ngoài sân",
       "icon": "tv",
       "variants": [
         {
@@ -121,7 +157,8 @@
       "viet_bang": 15,
       "doc_paper": 15,
       "ca_phe": 12,
-      "nghi": 8
+      "nghi": 8,
+      "hong_gio": 8
     },
     "Sinh viên": {
       "lap_trinh": 22,
@@ -132,7 +169,11 @@
       "bao_cao": 9,
       "ca_phe": 7,
       "ngu_gat": 6,
-      "nghi": 13
+      "nghi": 13,
+      "chay_thu": 12,
+      "do_iot": 6,
+      "chay_corexy": 6,
+      "hong_gio": 9
     }
   },
   "people": [
