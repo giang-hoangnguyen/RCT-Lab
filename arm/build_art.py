@@ -1,7 +1,7 @@
-"""Dựng đồ họa cho game cánh tay robot: bg0..3.png (bối cảnh), sprites.png, art.js, assets/arm-game.webp.
+"""Dựng đồ họa cho game cánh tay robot: bg0..4.png (bối cảnh), sprites.png, art.js, assets/arm-game.webp.
 Chạy từ thư mục site: py arm/build_art.py   (ảnh thẻ cần Node để gọi robot.js)
 Bối cảnh và đồ vật: LimeZu (Modern Interiors), chỉ cắt ghép, không vẽ thêm.
-Drone lấy từ lab/build_art.py; tay máy nằm ở robot.js, riêng đế vẽ ở đây."""
+Tay máy và băng tải nằm ở robot.js, riêng đế vẽ ở đây."""
 import json
 import math
 import re
@@ -40,13 +40,12 @@ OBJ = {
     'thung': s(19, 53), 'cuuhoa': s(19, 52), 'xo': s(16, 241),
     # siêu thị
     'gio1': s(16, 118), 'gio2': s(16, 119), 'gio3': s(16, 125), 'banh1': s(16, 242), 'banh2': s(16, 243),
-    'tulanh': s(16, 146), 'quay': join(16, 264, 268), 'ke1': join(16, 369, 371),
     # phòng thí nghiệm
     'lo1': s(19, 203), 'lo2': s(19, 207), 'cau': s(5, 34), 'noi': s(19, 466),
-    'tu1': s(19, 346), 'tu2': s(19, 208), 'tu3': s(19, 338), 'ke2': s(19, 190),
     # nhà kính
     'hoa1': s(16, 441), 'hoa2': s(16, 443), 'hoa3': s(16, 445), 'hoa4': s(16, 442), 'sen1': s(16, 455), 'sen2': s(16, 458), 'lo3': s(16, 476), 'lo4': s(16, 477),
-    'gia1': s(16, 421), 'gia2': s(16, 426), 'ke3': trim(s(22, 194).crop((0, 4, 31, 99))),
+    # nhà bếp
+    'mon1': s(12, 384), 'mon2': s(12, 386), 'mon3': s(12, 389), 'mon4': s(12, 214), 'mon5': s(12, 402), 'mon6': s(12, 201),
     # vật cản
     'can': s(22, 27),
 }
@@ -85,6 +84,7 @@ glass = join(16, 154, 155)
 flip = lambda im: im.transpose(Image.FLIP_LEFT_RIGHT)
 row = lambda x, y, step, things: [(x + i * step, y, t) for i, t in enumerate(things)]
 F = lambda n: s(16, n)
+K = lambda n: s(12, n)
 gate = Image.new('RGBA', (124, 48))                      # cửa cuốn kho: mép trái, giữa, mép phải
 for gx, part in ((0, s(19, 259)), (32, s(19, 260)), (62, s(19, 260)), (92, flip(s(19, 259)))):
     gate.paste(part, (gx, 0))
@@ -110,6 +110,10 @@ BG = [
     scene(2, 13, (1, 16), [*[g for k in range(5) for g in row(12, 24 + 24 * k, 62, [glass] * 8)],
                            (14, None, F(452)), (50, None, F(427)), (86, None, F(425)), (118, None, F(431)),
                            (352, None, F(434)), (372, None, F(428)), (408, None, F(463)), (444, None, F(427)), (480, None, F(450))], (10, (16, 18), 22, 46)),
+    # nhà bếp: tủ lạnh, bếp, lò, chạn bát, đồ treo tường
+    scene(0, 12, (0, 12), [(16, None, K(162)), (50, None, K(159)), *row(82, None, 17, [K(94), K(98), K(94)]), (84, BASE - 13, K(133)), (138, None, K(150)), (138, BASE - 60, K(157)), (160, None, K(114)),
+                           (352, None, K(153)), (352, BASE - 60, K(157)), *row(374, None, 17, [K(112), K(116), K(118), K(114)]), (392, BASE - 14, K(146)), (450, None, K(192)), (484, None, K(163)),
+                           *row(20, 96, 40, [K(268), K(270), K(271)]), *row(86, 112, 24, [K(376), K(377), K(378)]), *row(376, 112, 24, [K(377), K(378), K(376)]), *row(40, 58, 146, [glass] * 4)], (10, (17, 20), 23, 58)),
 ]
 for i, im in enumerate(BG):
     im.convert('RGB').quantize(160, dither=Image.Dither.NONE).save(HERE / f'bg{i}.png', optimize=True)
@@ -154,14 +158,7 @@ for yy in range(0, 17):                                  # cổ xoay ôm lấy k
 stand = trim(base)
 
 # ---------- Tờ hình ----------
-frames = []
-for f in range(4):
-    im = Image.new('RGBA', (64, 40))
-    art.drone(ImageDraw.Draw(im), 32, 22, 0.42, f, (art.BLUE if f < 2 else art.SKY, art.ORANGE if f >= 2 else art.LIGHT))
-    frames.append(im)
-b = [im.getbbox() for im in frames]
-cut = (min(q[0] for q in b), min(q[1] for q in b), max(q[2] for q in b), max(q[3] for q in b))
-items = {'drone': [im.crop(cut) for im in frames], 'de': [stand], **{k: [v] for k, v in OBJ.items()}}
+items = {'de': [stand], **{k: [v] for k, v in OBJ.items()}}
 SHEET, pos, x, y, high = 256, {}, 0, 0, 0
 for name, fr in items.items():
     w = sum(i.width for i in fr)
@@ -178,22 +175,28 @@ sheet.save(HERE / 'sprites.png', optimize=True)
 (HERE / 'art.js').write_text('/* Tạo tự động bởi build_art.py: [x, y, rộng, cao, số khung]. Đồ họa: LimeZu, limezu.itch.io */\n(typeof window !== "undefined" ? window : globalThis).ARM_ART = '
                              + json.dumps(pos, separators=(',', ':')) + ';\n', encoding='utf-8', newline='\n')
 
-# ---------- Ảnh thẻ trên trang chủ: tay máy gắp chậu hoa trong nhà kính, drone chờ hứng ----------
-CW, CH, OX = 240, 160, 100
+# ---------- Ảnh thẻ: tay máy gắp chậu hoa trên băng tải trong nhà kính ----------
+CW, CH, OX = 240, 160, 92
 TOP = H - 4 - CH
 card = BG[3].crop((MID - 176, TOP, MID - 176 + CW, TOP + CH))
-card.alpha_composite(stand, (OX - stand.width // 2, BASE + 8 - stand.height - TOP))
 O = (OX, BASE - 36 - TOP)
-t1, t2 = math.radians(112), math.radians(-88)
+t1, t2 = math.radians(98), math.radians(-112)
 P1 = (round(O[0] + 66 * math.cos(t1)), round(O[1] - 66 * math.sin(t1)))
 E = (round(P1[0] + 78 * math.cos(t1 + t2)), round(P1[1] - 78 * math.sin(t1 + t2)))
-code = (f"require({json.dumps(str(HERE / 'robot.js'))});const p=new Uint8ClampedArray({CW * CH * 4});"
-        f"ArmRobot.draw(p,{CW},{CH},{json.dumps([O, P1, E])},0);process.stdout.write(Buffer.from(p))")
-card.alpha_composite(Image.frombytes('RGBA', (CW, CH), subprocess.run(['node', '-e', code], capture_output=True, check=True).stdout))
-v, dr, ke = OBJ['hoa4'], items['drone'][0], OBJ['ke3']
+v, floor = OBJ['hoa4'], BASE - TOP
+
+
+def node(call):
+    code = f"require({json.dumps(str(HERE / 'robot.js'))});const p=new Uint8ClampedArray({CW * CH * 4});{call};process.stdout.write(Buffer.from(p))"
+    return Image.frombytes('RGBA', (CW, CH), subprocess.run(['node', '-e', code], capture_output=True, check=True).stdout)
+
+
+top = E[1] + 22
+card.alpha_composite(node(f'ArmRobot.belt(p,{CW},{CH},{OX + 40},{CW + 60},{top},{floor},3)'))
+for bx, k in ((E[0] + 34, 'lo4'), (E[0] + 60, 'hoa3')):
+    card.alpha_composite(OBJ[k], (bx - OBJ[k].width // 2, top - OBJ[k].height))
+card.alpha_composite(stand, (OX - stand.width // 2, BASE + 8 - stand.height - TOP))
+card.alpha_composite(node(f'ArmRobot.draw(p,{CW},{CH},{json.dumps([O, P1, E])},0)'))
 card.alpha_composite(v, (E[0] - v.width // 2, E[1] - v.height // 2))
-card.alpha_composite(dr, (E[0] - dr.width // 2, E[1] + 38))
-card.alpha_composite(ke, (200, 84))
-card.alpha_composite(OBJ['lo4'], (208, 84 - OBJ['lo4'].height))
 card.convert('RGB').resize((CW * 5, CH * 5), Image.NEAREST).save(SITE / 'assets/arm-game.webp', lossless=True)
 print(sheet.size, [p.stat().st_size // 1024 for p in sorted(HERE.glob('*.png'))], 'KB', {k: v[2:4] for k, v in pos.items()})

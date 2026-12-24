@@ -1,7 +1,7 @@
-"""Dựng đồ họa cho game drone: bg0..2.png (tường nền từng màn), sprites.png, art.js, assets/drone-game.webp.
+"""Dựng đồ họa cho game drone: bg0..3.png (tường nền từng màn), sprites.png, art.js, assets/drone-game.webp.
 Chạy từ thư mục site: py drone/build_art.py
 Tường và đồ vật: LimeZu (Modern Interiors, Modern Office), chỉ cắt ghép, không vẽ thêm.
-Drone: hàm drone() của ảnh đề tài quadrone trong lab/build_art.py."""
+Màn 4: chủ đề Hospital. Drone: hàm drone() của ảnh đề tài quadrone trong lab/build_art.py."""
 import json
 import re
 import sys
@@ -68,6 +68,7 @@ ac = office.crop((178, 178, 206, 193))
 board2 = cut(office, 144, 230, 176, 255)
 truss = cut(film, 164, 4, 252, 17)
 
+pack = s(19, 54)                                                              # thùng hàng drone chở ở màn 4
 # ---------- Đồ vật phải tránh. Đứng: đáy chạm sàn. Treo: mép dưới do sim.js đặt ----------
 cuckoo = anim('cuckoo_clock', 10)
 balloons = [anim(f'party_balloon_{c}', 5) for c in ('red', 'yellow', 'blue')]
@@ -95,6 +96,19 @@ OBJ = {
     'cuaso': stack([curtain[0], curtain[0]], [curtain[0], curtain[0]], gap=8),
     'bongbay': [stack([b[f] for b in balloons]) for f in range(5)],
     'caykieng': stack([s(2, 13), s(2, 14), s(2, 13)]),
+    # bệnh viện
+    'thung': pack,
+    'tuthuoc': stack([s(19, 54), s(19, 54)], [s(19, 57), s(19, 60)], lap=4),
+    'bienbao': stack([s(19, 265)], [s(19, 241), s(19, 242)], gap=3),
+    'xelay': s(19, 339),
+    'giuong': stack([s(19, 53)], [s(19, 353)], lap=3),
+    'manhinhkham': stack([s(19, 168), s(19, 168)], [s(19, 122)], gap=3),
+    'mayct': s(19, 240),
+    'tutreo': stack([s(19, 540), s(19, 542)]),
+    'maynuoc': stack([s(19, 55), s(19, 54)], [s(19, 106), s(19, 118)], lap=5),
+    'xegiao': s(19, 338),
+    'bienloi': stack([s(19, 266), s(19, 120)], [s(19, 372), s(19, 335)], gap=3),
+    'chaucay': stack([s(19, 70), s(19, 71), s(19, 70)]),
 }
 if '--sizes' in sys.argv:
     for k, v in OBJ.items():
@@ -161,6 +175,9 @@ BG = [
     ([(0, wall(2, 3), ''), (12.5, wall(0, 8), '')],
      [(-0.4, 50, win3), (1.2, None, o(325)), (2.3, 44, win3), (3.0, None, o(173)), (5.5, 14, ac), (5.8, None, o(320)), (6.6, 60, board2), (9.5, None, o(98)), (11.8, None, o(325)), (11.9, 14, ac),
       (13.4, 60, curtain[1]), (14.2, None, s(2, 13)), (16.5, None, s(2, 13)), (17.7, 60, curtain[1]), (18, None, s(2, 14)), (20.6, 50, curtain[1]), (23, 60, curtain[1]), (23.4, None, s(2, 14)), (25, 60, curtain[1]), (25.4, None, s(2, 13)), (27, 60, curtain[1]), (27.4, None, s(2, 13))]),
+    ([(0, wall(1, 15), ''), (9.8, wall(0, 3), ''), (17.6, wall(1, 15), '')],
+     [(-0.4, 50, win3), (0.9, None, s(19, 142)), (1.6, 60, s(19, 49)), (4.4, None, s(19, 354)), (9.0, None, s(19, 196)), (9.0, 40, s(19, 335)), (10.3, None, s(19, 316)), (12.6, None, s(19, 545)), (13.4, 60, s(19, 48)), (13.7, None, s(19, 339)),
+      (16.5, None, s(19, 208)), (16.8, 50, win3), (18.2, None, s(19, 192)), (20.6, None, s(19, 208)), (23, None, s(19, 354)), (23, 50, win3), (24.6, None, s(19, 194)), (26, None, s(19, 355)), (26.2, 50, win3), (28, None, s(19, 209))]),
 ]
 bgs = []
 for i, ((scenes, decor), T) in enumerate(zip(BG, TIMES)):

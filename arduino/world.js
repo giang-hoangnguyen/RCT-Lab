@@ -1,4 +1,4 @@
-/* Mạch và xe mô phỏng cho game Arduino: chân cắm, cảm biến, động cơ, sáu màn và cách chấm.
+/* Mạch và xe mô phỏng cho game Arduino: chân cắm, cảm biến, động cơ, bảy màn và cách chấm.
    simulate(màn, code) chạy trọn kịch bản rồi trả về các khung hình để game.js phát lại. Khung cảnh 288 x 208 px, 1 cm = 1,5 px, trục y hướng xuống. */
 (root => {
 const VM = root.ArduinoVM, W = 288, H = 208, CM = 1.5, DT = 5, FRAME = 40;
@@ -74,10 +74,10 @@ function track(pts) {
 }
 const off = (tr, p, i, span) => { let best = 1e9, at = i; for (let k = -span; k <= span; k++) { const j = (i + k + tr.length) % tr.length, d = Math.hypot(tr[j][0] - p[0], tr[j][1] - p[1]); if (d < best) { best = d; at = i + k; } } return [best, at]; };
 const lineStart = tr => { const a = tr[0], b = tr[6]; return { car: newCar(a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0])), i: 0, far: 0, see: [0, 0] }; };
-function followLine(tr, s, dt, b) {
+function followLine(tr, s, dt, b, wide = 24) {       // wide: đầu xe cách vạch quá chừng này (px) là lạc
   drive(s, dt, b); const nose = at(s.car, 13, 0), [d, i] = off(tr, nose, s.i, 14); s.i = i;
   s.see = [-7, 7].map(v => off(tr, at(s.car, 13, v), s.i, 14)[0] < 4 ? 1 : 0);
-  if (d > 24) { s.lost = true; s.over = true; } if (s.i >= tr.length) { s.done = true; s.over = true; }
+  if (d > wide) { s.lost = true; s.over = true; } if (s.i >= tr.length) { s.done = true; s.over = true; }
 }
 function judgeLine(s, b, dur) {
   if (s.done) return null; const m = [...b.warn.values()][0] || '', part = Math.max(0, Math.round(s.i / s.n * 100));
@@ -373,6 +373,45 @@ void loop() {
       if (g.some(x => x > 1050)) return { why: ['Xe đi đủ vòng nhưng đèn nháy quá chậm', `Có lần đèn giữ tới ${vi(Math.max(...g) / 1000, 1)} giây, cần tối đa 1 giây.`] };
       return null;
     } },
+
+  { name: 'Dò line thật nhanh', dur: 9, pins: [...MOTOR, ['Mắt dò trái (analog)', 14], ['Mắt dò phải (analog)', 15]],
+    goal: 'Xe phải bám vạch đi trọn một vòng trong 9 giây. Hai mắt dò giờ là loại analog: càng nằm trên vạch đen, số đọc được càng lớn. Code tính độ lệch rồi chỉnh tốc độ hai bánh theo độ lệch đó. Có hai lỗi.',
+    hint: 'Lỗi 1: kiểu int chỉ giữ số nguyên, vậy KP đang bằng bao nhiêu? Lỗi 2: lech lớn hơn 0 nghĩa là vạch nằm bên trái, vậy bánh nào phải chậm lại?',
+    win: 'Đây là điều khiển tỉ lệ (P): lệch ít thì chỉnh ít, lệch nhiều thì chỉnh nhiều, nên xe chạy nhanh mà ít lắc. Kp trong game drone cũng cùng ý này.',
+    code: `const int ENA = 5, IN1 = 7, IN2 = 8;    // bánh trái
+const int ENB = 6, IN3 = 9, IN4 = 10;   // bánh phải
+const int NEN = 190;      // tốc độ khi đi thẳng
+const int KP = 0.15;      // lệch 100 thì chỉnh 15
+
+void setup() {
+  for (int i = 5; i <= 10; i++) {
+    pinMode(i, OUTPUT);
+  }
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void chay(int trai, int phai) {
+  analogWrite(ENA, constrain(trai, 0, 255));   // giữ trong 0 đến 255
+  analogWrite(ENB, constrain(phai, 0, 255));
+}
+
+void loop() {
+  int matTrai = analogRead(A0);
+  int matPhai = analogRead(A1);
+
+  int lech = matTrai - matPhai;   // lớn hơn 0: vạch ở bên trái
+  int bu = KP * lech;
+  chay(NEN + bu, NEN - bu);
+}
+`,
+    track: track([[150, 184], [96, 182], [52, 176], [32, 142], [38, 98], [70, 70], [108, 80], [136, 110], [170, 116], [192, 88], [222, 68], [254, 88], [258, 130], [240, 168], [200, 184]]),
+    init() { return { ...lineStart(this.track), n: this.track.length, val: [0, 0], tip: 'In bu ra Serial để xem code có chỉnh gì không, chỉnh về phía nào.' }; },
+    step(s, dt, b) { if (s.over) { s.car.l = s.car.r = 0; return; } followLine(this.track, s, dt, b, 16); s.val = [-7, 7].map(v => 860 - 800 * clamp((off(this.track, at(s.car, 13, v), s.i, 14)[0] - 1) / 12, 0, 1)); },
+    read: (s, p) => p === 14 ? s.val[0] : p === 15 ? s.val[1] : 0, hud: s => [['Trái (A0)', Math.round(s.val[0])], ['Phải (A1)', Math.round(s.val[1])]],
+    judge(s, b) { return judgeLine(s, b, this.dur); } },
 ];
 
 function simulate(i, code, rng = Math.random) {

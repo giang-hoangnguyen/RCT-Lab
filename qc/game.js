@@ -4,11 +4,12 @@ const Q = window.QC, D = window.QCDraw, { LEVELS } = Q, N = LEVELS.length, B = D
 const $ = s => document.querySelector(s), W = 288, H = 168, S = 3, SPEED = 135, GAP = 62, DROP = .45;
 const KEY = 'rct-qc'; let save = { open: 0, stars: [], labels: {}, cfg: {} };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { /* trình duyệt chặn lưu thì chơi không lưu */ }
+if (save.stars[4]) save.open = Math.max(save.open, 5);         // đã qua màn 5 từ trước khi có màn 6
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) { /* như trên */ } };
 const num = (x, d) => x.toFixed(d).replace('.', ',');
 
 let level = Math.min(save.open, N - 1), samples, labels, cfg, prob = null, sel = -1, run = null, fails = 0, peek = false, t0 = 0, raf = 0;
-const rooms = LEVELS.map((_, i) => { const im = new Image(); im.onload = () => { if (i === level) scene(); }; im.src = `bg${i}.png?v=1`; return im; });
+const rooms = LEVELS.map((_, i) => { const im = new Image(); im.onload = () => { if (i === level) scene(); }; im.src = `bg${i}.png?v=2`; return im; });
 const ctx = $('#view').getContext('2d'), buf = document.createElement('canvas'); buf.width = W; buf.height = H; const bx = buf.getContext('2d');
 $('#view').width = W * S; $('#view').height = H * S;
 
@@ -164,7 +165,7 @@ function finish() {
   }
   fails++;
   const odd = samples.filter((q, i) => labels[i] && (labels[i] === 2) !== q.bad).length;
-  say('no', `Chưa đạt: lọt ${miss} phế phẩm, loại nhầm ${wrong}`, odd ? `Có ${odd} ảnh mẫu bạn gán trái quy cách.` : 'Nhãn đều đúng, hãy xem lại đặc trưng, mô hình hoặc độ khắt khe.');
+  say('no', `Chưa đạt: lọt ${miss} phế phẩm, loại nhầm ${wrong}`, odd ? `Có ${odd} ảnh mẫu mang nhãn trái quy cách.` : 'Nhãn đều đúng, hãy xem lại đặc trưng, mô hình hoặc độ khắt khe.');
   const strip = document.createElement('div'); strip.className = 'miss';
   for (const q of rows.filter(q => q.bad !== q.out).slice(0, 8)) {
     const f = document.createElement('figure'), c = document.createElement('figcaption'); c.textContent = q.bad ? 'lọt' : 'nhầm'; f.append(thumb(q, level === 2), c); strip.append(f);
@@ -179,13 +180,13 @@ function tabs() {
 function load(i) {
   stop(); level = i; fails = 0; peek = false; sel = -1;
   const L = LEVELS[i]; samples = Q.parts(i, false);
-  labels = save.labels[i]?.length === samples.length ? save.labels[i].slice() : samples.map(() => 0);
+  labels = save.labels[i]?.length === samples.length ? save.labels[i].slice() : L.given ? L.given(samples) : samples.map(() => 0);
   cfg = { x: -1, y: -1, type: 'line', k: 3, s: 3, ...save.cfg[i] };
   for (const [id, none] of [['#fx', 'chọn đặc trưng'], ['#fy', 'không dùng']]) $(id).replaceChildren(new Option(none, -1), ...L.features.map((f, k) => new Option(f.name, k)));
   $('#fx').value = cfg.x; $('#fy').value = cfg.y; $('#type').value = cfg.type; $('#k').value = cfg.k; $('#s').value = cfg.s;
   $('#spec').textContent = L.spec; $('#limit').textContent = `Qua màn khi lô 40 ${L.thing} lọt không quá ${L.miss} phế phẩm và loại nhầm không quá ${L.wrong}.`;
   $('#hint').textContent = L.hint; $('#hint').hidden = true; $('#peek').hidden = false;
-  tabs(); gallery(); readout(); say('', 'Máy chưa biết gì về phế phẩm', 'Gán nhãn ảnh mẫu, chọn đặc trưng, rồi cho chạy lô mới.'); update();
+  tabs(); gallery(); readout(); say('', ...(L.given ? ['Ảnh mẫu đã có nhãn sẵn', 'Soi lại nhãn, chọn đặc trưng, rồi cho chạy lô mới.'] : ['Máy chưa biết gì về phế phẩm', 'Gán nhãn ảnh mẫu, chọn đặc trưng, rồi cho chạy lô mới.'])); update();
 }
 
 $('#levels').replaceChildren(...LEVELS.map((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.level = i; b.onclick = () => load(i); return b; }));

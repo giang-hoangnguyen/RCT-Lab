@@ -70,5 +70,26 @@ function draw(px, W, H, P, open) {
   });
   joint(P[0], 8.4, angle(0)); joint(P[1], 7.4, angle(1)); if (n > 2) joint(P[2], 5.4, angle(2));
 }
-root.ArmRobot = { draw };
+/* Băng tải nhìn ngang, nâng hạ được: x0..x1 là hai đầu, top là mặt băng, floor là sàn, shift là quãng băng đã chạy (px) */
+const XANH = [[36, 87, 63], [70, 132, 96], [118, 180, 136]];
+function belt(px, W, H, x0, x1, top, floor, shift) {
+  const put = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; };
+  const box = (a, b, c, d, f) => { for (let y = b; y < d; y++) for (let x = a; x < c; x++) put(x, y, x === a || x === c - 1 || y === b || y === d - 1 ? INK : f(x - a, y - b)); };
+  x0 = Math.round(x0); x1 = Math.round(x1); top = Math.round(top); const T = 12, cy = top + T / 2 - .5, r = T / 2, low = top + T;
+  for (const x of x0 < 0 ? [x1 - 18, x1 - 84, x1 - 150] : [x0 + 10, x0 + 76, x0 + 142]) {      // chân: ống ngoài đứng yên, trục trong thò ra theo độ cao
+    const mid = Math.max(low + 1, floor - 16);
+    if (mid > low) box(x + 2, low - 1, x + 7, mid + 1, u => u < 2 ? WHITE : PALE);
+    box(x, mid, x + 9, floor, u => u < 3 ? XANH[2] : u < 6 ? XANH[1] : XANH[0]); box(x - 3, floor - 3, x + 12, floor + 1, () => GREY);
+  }
+  for (let y = top; y < low; y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) {
+    const c = Math.max(x0 + r, Math.min(x1 - r, x)), d = Math.hypot(x - c, y - cy); if (d > r) continue;
+    const side = y < cy ? 1 : -1, tick = (((x - side * shift) % 8) + 8) % 8 < 1.5;
+    if (d > r - 1) { put(x, y, INK); continue; }
+    if (d > r - 2.6) { put(x, y, tick ? PALE : DARK); continue; }                              // dây băng
+    const e = Math.min(Math.hypot(x - x0 - r, y - cy), Math.hypot(x - x1 + r, y - cy));         // con lăn hai đầu
+    const m = (((x - x0 - r) % 22) + 22) % 22 - 11;
+    put(x, y, e < 1.2 ? INK : e < 3.4 ? LIGHT : Math.hypot(m, y - cy) < 1.6 ? DARK : y < cy ? XANH[2] : XANH[1]);
+  }
+}
+root.ArmRobot = { draw, belt };
 })(typeof window !== 'undefined' ? window : globalThis);

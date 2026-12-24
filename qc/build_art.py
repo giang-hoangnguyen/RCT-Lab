@@ -1,4 +1,4 @@
-"""Dựng đồ họa cho game Máy soi phế phẩm: bg0..4.png (năm xưởng) và assets/qc-game.webp.
+"""Dựng đồ họa cho game Máy soi phế phẩm: bg0..5.png (sáu xưởng) và assets/qc-game.webp.
 Chạy từ thư mục site: py -B qc/build_art.py   (cần Node để vẽ máy móc và sản phẩm từ draw.js)
 Phòng và đồ đạc: LimeZu (Modern Interiors), chỉ cắt ghép. Băng tải, máy và sản phẩm nằm ở draw.js."""
 import json
@@ -58,6 +58,9 @@ BG = [
     # xưởng nhựa đón nắng chiều: dãy cửa sổ lớn
     room((1, 15), (1, 16), [*row(6, 30, 40, [s(14, 241)] * 2), *row(148, 30, 40, [s(14, 241)] * 3), (8, 68, rack[1]), (36, 68, rack[0]), (254, 68, C),
                             (10, 164, B), (32, 166, B), (112, 164, A), (130, 166, C), (240, 162, s(16, 451)), (264, 166, A)]),
+    # nhà thuốc: tủ kính, kệ thuốc, bảng
+    room((0, 3), (0, 1), [(6, 64, s(19, 194)), (36, 64, s(19, 57)), (66, 64, s(19, 58)), (140, 27, s(19, 538)), (142, 64, s(19, 209)), (220, 64, s(19, 59)), (250, 64, s(19, 196)), (186, 26, s(19, 242)), (202, 26, s(19, 241)),
+                          (8, 164, s(19, 344)), (26, 164, s(19, 345)), (62, 164, s(19, 208)), (116, 164, s(19, 142)), (136, 164, s(19, 143)), (240, 164, s(19, 70)), (262, 164, B)]),
 ]
 for i, im in enumerate(BG):
     im.convert('RGB').quantize(160, dither=Image.Dither.NONE).save(HERE / f'bg{i}.png', optimize=True)

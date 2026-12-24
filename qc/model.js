@@ -69,6 +69,18 @@ const LEVELS = [
       return { look: { R, round, shade: bright / 100, cuts, turn: t.u(0, 3.14) }, x: [round + t.n(0, .006), bright, R * 2 + t.n(0, .2), cuts] };
     },
   },
+  {
+    name: 'Vỉ thuốc và nhãn sai', part: 'pack', thing: 'vỉ', seed: [63, 64], miss: 1, wrong: 2,
+    spec: 'Phế phẩm: vỉ có viên bị vỡ hoặc mẻ, dù chỉ mẻ nhẹ. Người trước đã gán nhãn giúp, nhưng làm vội nên có nhãn sai.',
+    hint: 'Đặt "Viên nhỏ nhất" vào trục ngang, rồi bấm vào chấm có màu khác hẳn các chấm quanh nó để xem ảnh nào cần sửa nhãn.',
+    win: 'Máy học đúng những gì được dạy, kể cả nhãn sai. Dọn lại dữ liệu thường có ích hơn đổi mô hình.',
+    features: [f('Viên nhỏ nhất', '%', 0), f('Tổng diện tích thuốc', 'mm²', 0), f('Độ sáng', '', 0), f('Chiều dài vỉ', 'mm', 1)],
+    given(q) { let n = 0; return q.map(p => p.bad ? (p.look.left > .66 ? 1 : 2) : n++ < 2 ? 2 : 1); },     // nhãn có sẵn: bỏ sót viên mẻ nhẹ, nhầm hai vỉ lành
+    make(t, bad, batch, i) {
+      const left = !bad ? 1 : i % 2 ? t.u(.78, .87) : t.u(.4, .62), size = t.u(.9, 1.1), shade = t.u(.55, .9), long = t.u(47, 53);     // left: phần còn lại của viên hỏng
+      return { look: { left, at: Math.floor(t.u(0, 6)), shade, turn: t.u(0, 6.28) }, x: [Math.min(100, left * 100 - (bad ? 0 : t.u(0, 6)) + t.n(0, 1)), 300 * size * (1 - (1 - left) / 6) + t.n(0, 2), shade * 100 + t.n(0, 2), long] };
+    },
+  },
 ];
 
 function parts(level, batch) {                            // batch = true: lô mới

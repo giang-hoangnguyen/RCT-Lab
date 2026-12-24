@@ -78,6 +78,18 @@ const KIND = {
       return tone(base, 1 - (u + v) / o.R * .18);
     });
   },
+  pack(px, W, H, cx, cy, o) {                               // vỉ sáu viên; left: phần còn lại của viên thứ at, turn: hướng vết vỡ
+    const foil = tone([190, 196, 208], .5 + .6 * o.shade), r = 4.6, c = Math.cos(o.turn), s = Math.sin(o.turn);
+    let cut = r; if (o.left < 1) while (cut > -r && 1 - (Math.acos(cut / r) - cut / r * Math.sqrt(1 - (cut / r) ** 2)) / Math.PI > o.left) cut -= .05;
+    paint(px, W, H, cx, cy, 19, 13, (u, v) => {
+      const a = Math.abs(u), b = Math.abs(v); if (a > 19 || b > 13 || a + b > 30.5) return null;
+      if (a > 18 || b > 12 || a + b > 29.5) return INK;
+      const i = u < -6 ? 0 : u < 6 ? 1 : 2, j = v < 0 ? 0 : 1, p = u - (i - 1) * 12, q = v - (j ? 6 : -6), d = Math.hypot(p, q);
+      if (d < r) return i + 3 * j === o.at && p * c + q * s > cut ? [92, 96, 124] : tone([240, 236, 226], 1 - (p + q) / r * .07 - (d > r - 1 ? .16 : 0));
+      if (d < r + .9) return tone(foil, .62);
+      return tone(foil, 1 - (u + v) * .006);
+    });
+  },
 };
 // marks: chỉ chốt có hai vạch dưỡng
 function part(px, W, H, cx, cy, kind, look, marks) { KIND[kind](px, W, H, cx, cy, look, marks); }

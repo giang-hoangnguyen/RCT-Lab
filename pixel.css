@@ -183,3 +183,14 @@ main>section.section .section-heading{margin-bottom:8px}
 /* sáu đề tài: ba cột cho đều hai hàng, ảnh thấp lại để đỡ tốn chỗ */
 @media (min-width:1051px){.project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .project-grid .project-picture{aspect-ratio:2/1;background:#f4f5f7}.project-grid .project-picture img{object-fit:contain!important}
+
+/* Mục Trò chơi: năm thẻ một hàng, màn hẹp thì xếp dọc */
+.game-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:4px 4px 14px}
+.game-card{display:block;color:inherit;text-decoration:none;background:var(--cream);border:2px solid var(--edge);box-shadow:var(--frame)}
+.game-card:hover,.game-card:focus-visible{border-color:var(--orange)}
+.game-card img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-bottom:2px solid var(--edge)}
+.game-text{display:grid;gap:2px;padding:8px 10px 10px}
+.game-tag{font-size:12px;font-weight:700;line-height:1.4;text-transform:uppercase;color:var(--accent)}
+.game-text strong{font-size:15px;line-height:1.35;color:var(--deep)}
+.ico-pad .b1{animation:blink 1.6s ease-in-out infinite}.ico-pad .b2{animation:blink 1.6s ease-in-out infinite .8s}
+@media (max-width:900px){.game-row{grid-template-columns:minmax(0,1fr);gap:10px}.game-card{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center}.game-card img{border-bottom:0;border-right:2px solid var(--edge)}}

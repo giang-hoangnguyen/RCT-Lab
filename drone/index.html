@@ -91,7 +91,7 @@ details ul{padding-left:18px}
 <header>
   <div class="bar">
     <a class="brand" href="../"><span class="logo" aria-hidden="true"><img src="../assets/rct-brand-source.png" alt=""></span>RCT LAB</a>
-    <a class="back" href="../mc1/#tro-choi">← Về lớp học</a>
+    <a class="back" href="../#games">← Về mục Trò chơi</a>
   </div>
 </header>
 <main>
@@ -104,6 +104,7 @@ details ul{padding-left:18px}
       <button type="button" data-level="0">Màn 1: P</button>
       <button type="button" data-level="1">Màn 2: PD</button>
       <button type="button" data-level="2">Màn 3: PID</button>
+      <button type="button" data-level="3">Màn 4: PID + bù tải</button>
     </div>
   </section>
 
@@ -120,6 +121,7 @@ details ul{padding-left:18px}
       <div class="gain" data-gain="kp"><label for="kp">Kp <small>kéo về</small></label><input type="range" id="kp" min="0" step="0.1"><output for="kp"></output></div>
       <div class="gain" data-gain="ki"><label for="ki">Ki <small>cộng dồn</small></label><input type="range" id="ki" min="0" step="0.1"><output for="ki"></output></div>
       <div class="gain" data-gain="kd"><label for="kd">Kd <small>hãm lại</small></label><input type="range" id="kd" min="0" step="0.1"><output for="kd"></output></div>
+      <div class="gain" data-gain="ff"><label for="ff">Bù tải <small>m/s²</small></label><input type="range" id="ff" min="0" step="0.1"><output for="ff"></output></div>
       <div class="act">
         <button class="go" id="go" type="button">Bay</button>
         <label><input type="checkbox" id="fast"> Nhanh gấp đôi</label>
@@ -141,14 +143,15 @@ details ul{padding-left:18px}
       <li>Động cơ và cánh quạt đáp ứng trễ bậc nhất, hằng số thời gian 0,2 s.</li>
       <li>Cảm biến trễ 0,1 s: bộ điều khiển tính theo độ cao và vận tốc của 0,1 s trước. Vì vậy tăng hệ số quá lớn thì drone rung hoặc rơi.</li>
       <li>Chuyển động: z″ = a − g − c·(z′ − w), với c = 1 s⁻¹ và w là tốc độ gió theo phương đứng (m/s).</li>
+      <li>Màn 4: chở thùng hàng thì khối lượng tăng 1 + μ lần, μ là khối lượng thùng chia khối lượng drone. Khi đó z″ = (a − c·(z′ − w)) / (1 + μ) − g, và lệnh gia tốc cộng thêm phần bù tải.</li>
       <li>Bộ điều khiển tính 50 lần mỗi giây. Khi lực đẩy chạm giới hạn thì ngừng cộng dồn phần I.</li>
     </ul>
     <p>Hệ số trong game không dùng thẳng cho drone thật, vì khối lượng, động cơ và cảm biến khác nhau.</p>
   </details>
   <p class="credit">Đồ họa tường và đồ vật: <a href="https://limezu.itch.io" target="_blank" rel="noopener noreferrer">LimeZu</a> (Modern Interiors, Modern Office).</p>
 </main>
-<script src="art.js?v=8"></script>
-<script src="sim.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="art.js?v=9"></script>
+<script src="sim.js?v=10"></script>
+<script src="game.js?v=10"></script>
 </body>
 </html>

@@ -5,7 +5,8 @@
 const L = [30, 25, 12], SC = 2.2, UP = 36;          // chiều dài khâu; px mỗi cm; độ cao khớp 1 so với sàn (px)
 const TOL = 1, TOLA = 2;                            // sai số cho phép: cm, độ
 const LIM = [[-30, 210], [-160, 160], [-160, 160]]; // giới hạn khớp
-const HOME = [[110, -150], [110, -150], [110, -150, 60], [110, -150]];
+const HOME = [[110, -150], [110, -150], [110, -150, 60], [110, -150], [110, -150]];
+const RUN = 2;                                      // màn 5: số giây tay máy đi từ thế nghỉ tới điểm đón
 const D = Math.PI / 180, cos = a => Math.cos(a * D), sin = a => Math.sin(a * D);
 const wrap = a => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; };         // (-180, 180]
 const norm = q => q.map((a, i) => i ? wrap(a) : wrap(a - 90) + 90);                       // θ1 đưa về (-90, 270]
@@ -99,38 +100,58 @@ function calc(text, vars = {}) {
 }
 const LEN = { l1: L[0], l2: L[1], l3: L[2] };
 
-// ---------- Ra đề ----------
-const PLACE = [                                    // đồ để gắp, chỗ đặt trên sàn và kệ treo của từng bối cảnh
-  { items: ['thung', 'cuuhoa', 'xo'] },                                                                      // kho hàng
-  { items: ['gio1', 'gio2', 'gio3', 'banh1', 'banh2'], stand: ['tulanh', 'quay'], shelf: 'ke1' },            // siêu thị
-  { items: ['lo1', 'lo2', 'cau', 'noi'], stand: ['tu1', 'tu2', 'tu3'], shelf: 'ke2' },                       // phòng thí nghiệm
-  { items: ['hoa1', 'hoa2', 'hoa3', 'hoa4', 'sen1', 'sen2', 'lo3', 'lo4'], stand: ['gia1', 'gia2'], shelf: 'ke3' },   // nhà kính
+// ---------- Ra đề: đồ luôn nằm trên băng tải, băng vào từ mép màn hình và dừng cách khớp 1 một quãng ----------
+const ITEMS = [
+  ['thung', 'cuuhoa', 'xo'],                                                         // kho hàng
+  ['gio1', 'gio2', 'gio3', 'banh1', 'banh2'],                                        // siêu thị
+  ['lo1', 'lo2', 'cau', 'noi'],                                                      // phòng thí nghiệm
+  ['hoa1', 'hoa2', 'hoa3', 'hoa4', 'sen1', 'sen2', 'lo3', 'lo4'],                    // nhà kính
+  ['mon1', 'mon2', 'mon3', 'mon4', 'mon5', 'mon6'],                                  // nhà bếp
 ];
-function place(rng, side, level) {                  // đặt một món đồ lên tủ hoặc kệ
-  const A = root.ARM_ART, pick = a => a[Math.floor(rng() * a.length)], G = PLACE[level], item = pick(G.items), shelf = level === 2 ? rng() < .5 : rng() < .45;
-  const on = shelf ? G.shelf : pick(G.stand), h = A[item][3], x = side * (15 + Math.floor(rng() * 38));
-  const y = shelf ? 8 + Math.floor(rng() * 34) : Math.floor((A[on][3] - 2 + h / 2 - UP) / SC);
-  const w = A[on][2], top = y * SC - h / 2;         // mặt trên của chỗ đặt, px so với khớp 1
-  return { item, on, shelf, x, y, phi: level === 2 ? (shelf ? (side > 0 ? 0 : 180) : -90) : undefined,
-    box: [x - w / 2 / SC, shelf ? (top - A[on][3]) / SC : -UP / SC, x + w / 2 / SC, top / SC] };
+const EDGE = 130, LIP = 8;                          // cm: mép ngoài của băng (ngoài màn hình), phần băng thò quá món đồ
+const topOf = (item, y) => y - root.ARM_ART[item][3] / 2 / SC;                       // mặt băng khi tâm món đồ ở độ cao y
+function beltBox(item, x, y) {                      // vùng băng tải chiếm chỗ: [trái, dưới, phải, trên]
+  const top = topOf(item, y); return x > 0 ? [x - LIP, -UP / SC, EDGE, top] : [-EDGE, -UP / SC, x + LIP, top];
 }
 const over = (a, b, m = 0) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
 function sols(level, T) {                           // nghiệm nằm trong giới hạn, đi từ thế nghỉ tới nơi không chạm sàn
   return ik(T.x, T.y, T.phi).filter(q => inLimit(q) < 0 && !path(HOME[level], q, T.rect).hit);
 }
+function pose(side, item, rng = Math.random) {      // thế tay ngẫu nhiên có tay kẹp ở phía side, không đè lên băng tải
+  for (let n = 0; n < 20000; n++) {
+    const q = [20 + Math.floor(rng() * 141), (rng() < .5 ? 1 : -1) * (20 + Math.floor(rng() * 101))], [x, y] = tip(q);
+    if (y < 0 || y > 34 || Math.abs(x) < 19 || Math.sign(x) !== side) continue;
+    const box = beltBox(item, x, y);
+    if (clash(q, [box[0], box[1], box[2], box[3] - 2])) continue;
+    if (dist([x, y], [L[0] * cos(q[0]) + L[1] * cos(q[1]), L[0] * sin(q[0]) + L[1] * sin(q[1])]) < 6) continue;
+    return { q, x, y, item, box };
+  }
+  throw new Error('không ra được thế tay');
+}
+function place(rng, side, level) {                  // đặt một món đồ lên băng tải
+  const item = ITEMS[level][Math.floor(rng() * ITEMS[level].length)], down = rng() < .5;
+  const x = side * (18 + Math.floor(rng() * 35)), y = Math.floor(rng() * (level === 2 && down ? 23 : 37)) - 3;
+  return { item, x, y, phi: level === 2 ? (down ? -90 : side > 0 ? 0 : 180) : undefined, box: beltBox(item, x, y) };
+}
+function moving(T, side, k, rng) {                  // màn 5: x là điểm đón, x0 là chỗ camera thấy đồ, vx là vận tốc băng
+  let v = 4 + 2 * Math.floor(rng() * 5);            // cm/s, số chẵn
+  if (k === 2) { T.dia = 4 + Math.floor(rng() * 3); T.rpm = 20 + 5 * Math.floor(rng() * 5); v = Math.PI * T.dia * T.rpm / 60; T.x0 = side * Math.ceil(Math.abs(T.x) + v * RUN); }
+  else T.x0 = T.x + side * v * RUN;
+  T.vx = -side * v; T.x = T.x0 + T.vx * RUN; T.box = beltBox(T.item, T.x, T.y);
+  if (k === 1) T.back = T.x0 - T.vx * .5;           // vị trí nửa giây trước đó
+  return Math.abs(T.back || T.x0) <= 55;
+}
 function make(level, k, rng = Math.random) {
   for (let n = 0; n < 20000; n++) {
     const side = level === 3 ? [1, -1, 1, -1, 1][k] : k === 1 ? -1 : rng() < .5 && k ? -1 : 1;
-    if (level === 0) {                              // cho góc, hỏi tọa độ
-      const q = [20 + Math.floor(rng() * 141), (rng() < .5 ? 1 : -1) * (20 + Math.floor(rng() * 101))], [x, y] = tip(q);
-      if (y < 2 || y > 50 || Math.abs(x) < 10 || (x < 0) !== (k === 1) || clash(q)) continue;
-      if (dist([x, y], [L[0] * cos(q[0]) + L[1] * cos(q[1]), L[0] * sin(q[0]) + L[1] * sin(q[1])]) < 6) continue;
-      return { q, x, y, item: PLACE[0].items[Math.floor(rng() * PLACE[0].items.length)] };
-    }
-    const T = place(rng, side, level), r = Math.hypot(T.x, T.y);
-    if (level < 3 && r > 53 || level === 3 && r > 50 || over(T.box, [-9, -UP / SC, 9, 0])) continue;
+    if (level === 0) return pose(side, ITEMS[0][Math.floor(rng() * ITEMS[0].length)], rng);          // cho góc, hỏi tọa độ
+    const T = place(rng, side, level);
+    if (level === 4 && !moving(T, side, k, rng)) continue;
+    const r = Math.hypot(T.x, T.y);
+    if (dist(tip(HOME[level]), [T.x, T.y]) < 14) continue;                                             // món đồ không nằm sẵn trong tay kẹp ở thế nghỉ
+    if (level < 3 && r > 53 || level > 2 && r > 50 || r < 18) continue;
     const S = sols(level, T);
-    if (level === 3 ? S.length < 2 : !S.length) continue;
+    if (level > 2 ? S.length < 2 : !S.length) continue;
     if (level === 1 && k === 2) {                   // món thứ ba: chặn một nghiệm, chỉ còn nghiệm kia đi được
       if (S.length < 2) continue;
       const bad = S[rng() < .5 ? 0 : 1], [ex, ey] = fk(bad)[1], A = root.ARM_ART.can, w = A[2] / 2 / SC, h = A[3] / 2 / SC;
@@ -139,9 +160,14 @@ function make(level, k, rng = Math.random) {
       T.rect = rect;
       if (path(HOME[level], [90, -90], rect).hit || sols(level, T).length !== 1) continue;
     }
+    if (!sols(level, T).some(q => !clash(q, [T.box[0], T.box[1], T.box[2], T.box[3] - 2]))) continue;   // còn ít nhất một nghiệm không vắt ngang băng
     return T;
   }
   throw new Error('không ra được đề');
+}
+function drop(level, side, item) {                  // chỗ thả đồ sang băng tải bên kia, tay cong lên trên
+  const x = side * 32, y = 6, q = ik(x, y, level === 2 ? -90 : undefined).filter(a => inLimit(a) < 0).sort((a, b) => fk(b)[1][1] - fk(a)[1][1])[0];
+  return { q, x, y, item };
 }
 
 // ---------- Chấm và đoán lỗi sai ----------
@@ -169,6 +195,13 @@ function checkIK(level, T, raw) {
   const bump = way.hit === 'floor' ? 'Tay máy chạm sàn. ' : way.hit ? 'Tay máy chạm vật cản. ' : '';
   if (bump && hitPos) return { ...out, why: `${bump}Vị trí đúng, nhưng phải dùng nghiệm khuỷu tay ở phía kia: đổi dấu θ2 rồi tính lại θ1.` };
   if (hitPos && da <= TOLA) return { ...out, ok: true };
+  if (T.vx !== undefined) {                         // màn 5: nhận ra lỗi ở phần tính điểm đón
+    const near5 = x => ik(x, T.y).some(s => Math.abs(wrap(s[0] - q[0])) <= 2 && Math.abs(wrap(s[1] - q[1])) <= 2), go = T.vx * RUN;
+    if (near5(T.x0)) return { ...out, why: `${bump}Hai góc này đưa tay tới chỗ camera thấy đồ. Trong ${RUN} giây tay chạy, đồ đã đi thêm ${Math.abs(go).toFixed(1).replace('.', ',')} cm.` };
+    if (near5(T.x0 - go)) return { ...out, why: `${bump}Bạn tính đồ đi ngược chiều. Băng chạy về phía tay máy, nên |x| giảm dần.` };
+    if (near5(T.x0 + go / 2)) return { ...out, why: `${bump}Quãng đường đồ đi mới tính được một nửa. ${T.rpm ? 'Chu vi con lăn là π × đường kính.' : `Tay máy cần ${RUN} giây, xem lại phép đổi ra cm mỗi giây.`}` };
+    if (near5(T.x0 + go * 2)) return { ...out, why: `${bump}Quãng đường đồ đi bị tính gấp đôi.${T.rpm ? ' Đề cho đường kính, không phải bán kính.' : ''}` };
+  }
   let why = bump ? 'Kiểm tra lại hai góc vừa nhập.' : `Tay kẹp dừng cách vật ${err.toFixed(1).replace('.', ',')} cm.`;
   const w = T.phi === undefined ? [T.x, T.y] : [T.x - L[2] * cos(T.phi), T.y - L[2] * sin(T.phi)];
   const same = (a, b) => Math.abs(wrap(a - b)) <= 2, any = f => S.some(f);
@@ -198,6 +231,6 @@ function runFK(f, q) {
   return r;
 }
 
-root.ArmKin = { L, SC, UP, TOL, LIM, HOME, LEN, fk, tip, ik, norm, wrap, lerp, path, clash, calc, make, sols, checkFK, checkIK, runIK, runFK };
+root.ArmKin = { L, SC, UP, TOL, LIM, HOME, LEN, RUN, EDGE, LIP, topOf, pose, drop, fk, tip, ik, norm, wrap, lerp, path, clash, calc, make, sols, checkFK, checkIK, runIK, runFK };
 if (typeof module !== 'undefined') module.exports = root.ArmKin;
 })(typeof window !== 'undefined' ? window : globalThis);

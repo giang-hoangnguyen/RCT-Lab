@@ -4,11 +4,12 @@ const LAB = window.ArduinoLab, CAR = window.ArduinoCar, VM = window.ArduinoVM, A
 const $ = s => document.querySelector(s), S = 3, N = LEVELS.length;
 const KEY = 'rct-code'; let save = { open: 0, stars: [], code: {} };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { /* trình duyệt chặn lưu thì chơi không lưu */ }
+if (save.stars[5]) save.open = Math.max(save.open, 6);         // đã qua màn 6 từ trước khi có màn 7
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) { /* như trên */ } };
 
 let level = Math.min(save.open, N - 1), run = null, t = 0, last = 0, paused = false, told = true, miss = 0, peek = false, bad = 0;
 const img = src => { const i = new Image(); i.onload = () => draw(); i.src = src; return i; };
-const rooms = LEVELS.map((_, i) => img(`bg${i}.png?v=1`)), sheet = img('sprites.png?v=1');
+const rooms = LEVELS.map((_, i) => img(`bg${i}.png?v=2`)), sheet = img('sprites.png?v=2');
 const ctx = $('#view').getContext('2d'), mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); }, lx = mk(), dx = mk();
 $('#view').width = W * S; $('#view').height = H * S;
 const spr = (n, x, y, f = 0) => { const [a, b, w, h, k] = ART[n]; ctx.drawImage(sheet, a + (f % k) * w, b, w, h, Math.round(x), Math.round(y), w, h); };

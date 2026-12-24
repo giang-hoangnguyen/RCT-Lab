@@ -1,4 +1,4 @@
-"""Dựng đồ họa cho game Arduino: bg0..5.png (sáu căn phòng), sprites.png, art.js, assets/arduino-game.webp.
+"""Dựng đồ họa cho game Arduino: bg0..6.png (bảy căn phòng), sprites.png, art.js, assets/arduino-game.webp.
 Chạy từ thư mục site: py arduino/build_art.py   (cần Node để lấy vạch đen từ world.js và vẽ xe từ car.js)
 Phòng và đồ đạc: LimeZu (Modern Interiors), chỉ cắt ghép. Xe và mạch nằm ở car.js; vạch đen, ô đích vẽ ở đây."""
 import json
@@ -92,6 +92,9 @@ BG = [
     # nhà kính: vách kính, giá hoa, chậu cây
     room((1, 2), (2, 13), [*row(6, 28, 36, [glass[0]] * 8), *row(8, 52, 34, [s(16, n) for n in (425, 428, 427, 425, 428, 427, 425, 428)]),
                            (84, 146, s(16, 427)), (120, 148, s(16, 463)), (156, 146, s(16, 428)), (102, 158, s(16, 441)), (150, 158, s(16, 443))], line(5)),
+    # lớp học: bảng, bàn ghế ở giữa đường dò line
+    room((1, 3), (0, 6), [(130, 30, s(5, 36)), (92, 28, s(5, 31)), (168, 29, s(5, 32)), (52, 26, s(5, 33)), (212, 26, s(5, 33)), (4, 60, s(5, 57)), (30, 60, s(5, 58)), (232, 60, s(5, 57)), (258, 60, s(5, 58)),
+                          (118, 66, s(5, 26)), (150, 66, s(5, 35)), *row(62, 126, 24, [s(5, 9), s(5, 5)]), *row(206, 126, 24, [s(5, 11), s(5, 7)]), *row(62, 164, 24, [s(5, n) for n in (5, 11, 9, 7, 5, 9, 11)])], line(6)),
 ]
 for i, im in enumerate(BG):
     im.convert('RGB').quantize(160, dither=Image.Dither.NONE).save(HERE / f'bg{i}.png', optimize=True)

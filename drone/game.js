@@ -1,15 +1,16 @@
 /* Giao diện và vẽ cảnh cho game drone. Vật lý và điều kiện qua màn nằm ở sim.js. */
 (() => {
-const { Flight, LEVELS, DT, PX, M, TALL, diagnose, stars } = window.DroneSim, ART = window.DRONE_ART;
+const { Flight, LEVELS, DT, PX, M, TALL, ROPE, BOX, diagnose, stars } = window.DroneSim, ART = window.DRONE_ART;
 const $ = s => document.querySelector(s);
 const vi = (x, n = 1) => x.toFixed(n).replace('.', ',');
 
-const MAX = [{ kp: 6 }, { kp: 12, kd: 6 }, { kp: 12, ki: 10, kd: 6 }];
-const NAME = { kp: 'Kp', ki: 'Ki', kd: 'Kd' };
+const MAX = [{ kp: 6 }, { kp: 12, kd: 6 }, { kp: 12, ki: 10, kd: 6 }, { kp: 12, ki: 10, kd: 6, ff: 8 }];
+const NAME = { kp: 'Kp', ki: 'Ki', kd: 'Kd', ff: 'bù tải' }, KEYS = Object.keys(NAME), TAB = ['P', 'PD', 'PID', 'PID + bù tải'], LAST = TAB.length - 1;
 const GOAL = [
   'Chỉ có P: lực đẩy tỉ lệ với khoảng cách tới độ cao đặt. Tìm Kp để drone lên 2,6 m, bay trên tủ và dưới tranh, đồng hồ.',
   'Độ cao đặt đổi ba lần: chui dưới bảng, vượt qua đàn, vào bảo tàng. Thêm D để drone không vọt lố.',
   'Máy lạnh thổi xuống, ra ngoài thì gió hất lên. Thêm I để drone tự bù gió, không chạm đồ vật.',
+  'Drone nặng 0,8 kg nhận thùng thuốc 0,32 kg rồi giao ở cuối đường. Bù tải là gia tốc cộng thêm ngay lúc nhận hàng: tính nó từ hai khối lượng, lấy g = 9,81 m/s².',
 ];
 const WHY = {
   slow: 'Drone tới độ cao đặt quá chậm vì lực kéo về còn yếu.',
@@ -19,6 +20,9 @@ const WHY = {
   heavy: 'D hãm quá mạnh: drone vừa tăng tốc đã bị kìm lại nên tới chậm.',
   jerk: 'Kp lớn so với độ trễ của cảm biến và động cơ: lực đẩy đổi chiều muộn nên drone vọt qua rồi mới quay lại.',
   windup: 'I cộng dồn quá nhanh so với P nên drone vọt qua độ cao đặt.',
+  sag: 'Nhận hàng là drone sụt xuống: lực đẩy đang vừa đủ cho riêng drone, chưa có phần cho thùng.',
+  over: 'Bù thừa: nhận hàng là drone vọt lên. Lực cộng thêm chỉ cần bằng trọng lượng thùng.',
+  thin: 'Có thùng hàng thì cả cụm nặng hơn, cùng một lực kéo về nhưng drone đổi hướng chậm hơn.',
 };
 const CRASH = { ceil: 'Drone chạm trần.', ground: 'Drone rơi xuống sàn.' };
 const QUIZ = [
@@ -31,20 +35,24 @@ const QUIZ = [
   { q: 'Gió thổi đều, chỉ có PD. Drone sẽ dừng ở đâu?',
     a: ['Lệch độ cao đặt một khoảng không đổi', 'Đúng độ cao đặt', 'Trôi xa mãi theo gió'], ok: 0,
     why: 'P cần có sai lệch mới sinh lực chống gió. Trong game, gió 4 m/s với Kp = 8 làm lệch 4/8 = 0,5 m. I cộng dồn đến khi sai lệch về 0.' },
+  { q: 'Đã có I tự bù, vì sao vẫn cần bù tải?',
+    a: ['Vì I không bù được trọng lượng', 'Vì bù tải làm thùng nhẹ đi', 'Vì bù tải có lực ngay, không chờ sai lệch'], ok: 2,
+    why: 'I phải thấy drone sụt rồi mới cộng dồn dần. Khối lượng thùng đã biết trước nên tính sẵn được: 9,81 × 0,32 / 0,8 ≈ 3,9 m/s². Cách này gọi là bù trước (feedforward).' },
 ];
 
 // ---------- Tiến độ lưu trên máy người chơi ----------
 const KEY = 'rct-drone';
-let save = { open: 0, stars: [0, 0, 0], gains: [] };
+let save = { open: 0, stars: [], gains: [] };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { /* trình duyệt chặn lưu thì chơi không lưu */ }
+if (save.stars[2]) save.open = Math.max(save.open, 3);         // đã qua màn 3 từ trước khi có màn 4
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) { /* như trên */ } };
 
-let level = Math.min(save.open, 2), flight, prev = null, mode = 'ready', acc = 0, last = 0, fall = null, clock = 0;
-const gains = () => ({ kp: +$('#kp').value, ki: +$('#ki').value, kd: +$('#kd').value });
+let level = Math.min(save.open, LAST), flight, prev = null, mode = 'ready', acc = 0, last = 0, fall = null, clock = 0;
+const gains = () => Object.fromEntries(KEYS.map(k => [k, +$('#' + k).value]));
 
 // ---------- Vẽ cảnh ----------
 const img = src => { const i = new Image(); i.onload = () => draw(); i.src = src; return i; };
-const walls = [0, 1, 2].map(i => img(`bg${i}.png?v=4`)), sheet = img('sprites.png?v=4');
+const walls = TAB.map((_, i) => img(`bg${i}.png?v=6`)), sheet = img('sprites.png?v=6');
 const view = $('#view'), ctx = view.getContext('2d'), H = 184, BASE = 174, X0 = 100, K = 3;
 let W = 480, homeX = 100;                             // homeX: tâm drone trên màn hình; X0: mốc 0 giây trong ảnh nền
 const [, , DW, DH] = ART.drone, INK = '#3a3a50';
@@ -72,6 +80,19 @@ function mark(kind, x, y) {
   ctx.fillStyle = kind === 'ok' ? '#e0f2e0' : '#fde6cf'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
   ctx.fillStyle = kind === 'ok' ? '#24573f' : '#b3261e';
   m.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') ctx.fillRect(x + 2 + i, y + 2 + j, 1, 1); }));
+}
+
+function parcel(lv, t, sx) {                         // thùng hàng: trên bàn lấy, treo dưới drone, trên bàn giao
+  const { t1, t2 } = lv.load, [, , w, h] = ART.thung, u = v => Math.max(0, Math.min(1, v / .25));
+  const desk = tc => { const o = lv.obs.find(q => q[0] === tc); return [sx(tc), BASE + 6 - ART[o[1]][3] - h]; };
+  const hang = z => [homeX, yOf(z) + ROPE * M], mix = ([a, b], [c, d], k) => [a + (c - a) * k, b + (d - b) * k];
+  let p;
+  if (fall && flight.carry) p = [homeX, Math.min(BASE - h, fall.y + DH + ROPE * M)];
+  else if (t < t1) p = desk(t1);
+  else if (t < t2) p = mix(desk(t1), hang(flight.z), u(t - t1));
+  else p = mix([sx(t2), hang(flight.log[Math.round(t2 / DT)][1])[1]], desk(t2), u(t - t2));
+  if (flight.carry) { ctx.fillStyle = INK; const y = fall ? fall.y + DH : yOf(flight.z); ctx.fillRect(homeX - .5, y - 2, 1, Math.max(0, p[1] - y + 3)); }
+  spr('thung', p[0] - w / 2, p[1]);
 }
 
 function draw() {
@@ -105,6 +126,7 @@ function draw() {
     if (flight.hits[i] !== null) mark(flight.hits[i] ? 'ok' : 'no', cx, low === undefined ? y + h / 2 - 4 : y + h - 14);
   });
 
+  if (lv.load) parcel(lv, t, sx);
   ctx.fillStyle = '#d9661f';                          // vệt bay chính là đồ thị độ cao theo thời gian
   for (let i = 0; i < flight.log.length; i += 4) {
     const r = flight.log[i], x = sx(r[0]); if (x > -2) ctx.fillRect(x, yOf(r[1]) - DH / 2, 2, 2);
@@ -161,9 +183,9 @@ function showWin() {
       if (i !== q.ok) { b.className = 'wrong'; b.textContent = `${text} (chưa đúng)`; b.disabled = true; return; }
       row.querySelectorAll('button').forEach(x => { x.disabled = true; }); b.className = 'right'; b.textContent = `${text} ✓`;
       why.textContent = q.why;
-      save.open = Math.max(save.open, Math.min(2, level + 1)); keep(); tabs();
-      if (level < 2) { const nx = el('button', 'next', `Sang màn ${level + 2}`); nx.type = 'button'; nx.onclick = () => load(level + 1); box.append(nx); nx.focus({ preventScroll: true }); }
-      else { const a = el('a', 'next', 'Xem nội dung khóa học'); a.href = '../mc1/'; box.append(el('p', '', 'Bạn đã qua cả 3 màn. Buổi 3 của khóa học dạy lập trình P, PID trên vi điều khiển.'), a); }
+      save.open = Math.max(save.open, Math.min(LAST, level + 1)); keep(); tabs();
+      if (level < LAST) { const nx = el('button', 'next', `Sang màn ${level + 2}`); nx.type = 'button'; nx.onclick = () => load(level + 1); box.append(nx); nx.focus({ preventScroll: true }); }
+      else { const a = el('a', 'next', 'Xem nội dung khóa học'); a.href = '../mc1/'; box.append(el('p', '', 'Bạn đã qua cả 4 màn. Buổi 3 của khóa học dạy lập trình P, PID trên vi điều khiển.'), a); }
     };
     row.append(b);
   });
@@ -175,9 +197,9 @@ function showWin() {
 // ---------- Điều khiển ----------
 function tabs() {
   document.querySelectorAll('[data-level]').forEach(b => {
-    const i = +b.dataset.level, s = save.stars[i] || 0, name = ['P', 'PD', 'PID'][i];
+    const i = +b.dataset.level, s = save.stars[i] || 0;
     b.disabled = i > save.open || mode === 'fly'; b.setAttribute('aria-pressed', i === level);
-    b.textContent = `Màn ${i + 1}: ${name}${s ? ' ' + '★'.repeat(s) : ''}`;
+    b.textContent = `Màn ${i + 1}: ${TAB[i]}${s ? ' ' + '★'.repeat(s) : ''}`;
     b.title = i > save.open ? `Qua màn ${i} để mở` : '';
   });
 }
@@ -190,10 +212,10 @@ function lock() {
 function load(i) {
   level = i; prev = null; mode = 'ready'; fall = null; box.hidden = true;
   const use = LEVELS[i].use, val = save.gains[i] || LEVELS[i].start;
-  for (const k of ['kp', 'ki', 'kd']) {
+  for (const k of KEYS) {
     const on = use.includes(k), inp = $('#' + k);
     document.querySelector(`[data-gain="${k}"]`).hidden = !on;
-    inp.max = MAX[i][k] || 1; inp.value = on ? val[k] : 0; label(inp);
+    inp.max = MAX[i][k] || 1; inp.value = on ? val[k] || 0 : 0; label(inp);
   }
   $('#goal').textContent = GOAL[i];
   flight = new Flight(i, gains()); lock(); draw(); chart();
@@ -209,6 +231,7 @@ function finish(stopped) {
   if (stopped) return;
   if (flight.won) showWin(); else showLose();
 }
+const ground = () => BASE - DH - (flight.carry ? BOX * M : 0);  // chở hàng thì thùng chạm sàn trước
 function tick(now) {
   if (mode !== 'fly') return;
   const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; clock += dt;
@@ -216,8 +239,8 @@ function tick(now) {
     acc += dt * ($('#fast').checked ? 2 : 1);
     while (acc >= DT && !flight.done) { flight.step(); acc -= DT; }
     if (flight.crash) fall = { y: yOf(flight.z) - DH, v: 0 };
-  } else if (fall && fall.y < BASE - DH) {                 // rơi xuống sàn rồi mới báo kết quả
-    fall.v += 420 * dt; fall.y = Math.min(BASE - DH, fall.y + fall.v * dt);
+  } else if (fall && fall.y < ground()) {                  // rơi xuống sàn rồi mới báo kết quả
+    fall.v += 420 * dt; fall.y = Math.min(ground(), fall.y + fall.v * dt);
   } else { draw(); finish(false); return; }
   draw(); chart(); requestAnimationFrame(tick);
 }

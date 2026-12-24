@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cánh tay gắp đồ · RCT Lab</title>
-<meta name="description" content="Game động học cánh tay robot của RCT Lab: tính động học thuận, nghịch để tay máy gắp đồ và drone hứng đúng chỗ.">
+<meta name="description" content="Game động học cánh tay robot của RCT Lab: tính động học thuận, nghịch để tay máy gắp đồ trên băng tải.">
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
@@ -83,25 +83,26 @@ h2{margin:0 0 4px;font-size:14px;color:var(--accent)}
 <header>
   <div class="bar">
     <a class="brand" href="../"><span class="logo" aria-hidden="true"><img src="../assets/rct-brand-source.png" alt=""></span>RCT LAB</a>
-    <a class="back" href="../mc1/#tro-choi">← Về lớp học</a>
+    <a class="back" href="../#games">← Về mục Trò chơi</a>
   </div>
 </header>
 <main>
   <section class="hero box">
     <div>
       <h1>Cánh tay gắp đồ</h1>
-      <p>Tính động học thuận và nghịch để tay máy gắp đúng đồ.</p>
+      <p>Tính động học thuận và nghịch để tay máy gắp đúng đồ trên băng tải.</p>
     </div>
     <div class="levels" role="group" aria-label="Chọn màn">
       <button type="button" data-level="0">1. Thuận</button>
       <button type="button" data-level="1">2. Nghịch</button>
       <button type="button" data-level="2">3. Hướng kẹp</button>
       <button type="button" data-level="3">4. Viết công thức</button>
+      <button type="button" data-level="4">5. Đón đồ đang chạy</button>
     </div>
   </section>
 
   <div class="stage box">
-    <canvas id="view" role="img" aria-label="Cánh tay robot gắp đồ trên tủ và kệ, drone bay tới hứng"></canvas>
+    <canvas id="view" role="img" aria-label="Cánh tay robot đứng giữa hai băng tải, gắp đồ từ băng này sang băng kia"></canvas>
     <div class="hud" aria-hidden="true"><span id="h-k"></span><span id="h-m"></span></div>
   </div>
 
@@ -145,9 +146,9 @@ h2{margin:0 0 4px;font-size:14px;color:var(--accent)}
   </div>
   <p class="credit">Đồ họa bối cảnh và đồ vật: <a href="https://limezu.itch.io" target="_blank" rel="noopener noreferrer">LimeZu</a> (Modern Interiors).</p>
 </main>
-<script src="art.js?v=3"></script>
-<script src="kin.js?v=3"></script>
-<script src="robot.js?v=3"></script>
-<script src="game.js?v=5"></script>
+<script src="art.js?v=4"></script>
+<script src="kin.js?v=5"></script>
+<script src="robot.js?v=4"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>
