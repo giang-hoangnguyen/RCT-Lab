@@ -1,0 +1,878 @@
+"""Ảnh động của sáu đề tài: assets/*-project-px.webp, mỗi ảnh là một đoạn chuyện 16 đến 22 giây, khổ 2:1.
+Chạy từ thư mục site: py -B lab/build_motion.py [tên ...] [--sheet thư_mục]
+Nét vẽ cơ bản (khối, bánh, khớp, máy) lấy từ build_art.py."""
+import math
+import sys
+from PIL import Image, ImageDraw
+from build_art import (BG, BLUE, DARK, GREY, INK, LEAF, LEAF2, LEAF3, LIGHT, MID, NAVY, ORANGE, ORANGE2, OUT, PALE, RUST, SKY, WHITE,
+                       box, box34, egg, joint, limb, post, shadow, wheel)
+
+FPS = 10
+RED, YELLOW, GREEN, WATER, GAS = (214, 70, 58), (240, 186, 60), (90, 190, 100), (86, 156, 214), (146, 160, 88)
+TAU = math.tau
+
+
+def ease(u):
+    return u * u * (3 - 2 * u)
+
+
+def key(t, *pts):
+    """Nội suy êm giữa các mốc (giây, giá trị)."""
+    if t <= pts[0][0]:
+        return pts[0][1]
+    for (a, va), (b, vb) in zip(pts, pts[1:]):
+        if t <= b:
+            return va + (vb - va) * ease((t - a) / (b - a))
+    return pts[-1][1]
+
+
+def within(t, a, b):
+    return a <= t < b
+
+
+def canvas(w, h):
+    return Image.new('RGBA', (w, h))
+
+
+def veil(img, rgba, area=None):
+    layer = Image.new('RGBA', img.size)
+    ImageDraw.Draw(layer).rectangle(area or [0, 0, img.width, img.height], fill=rgba)
+    img.alpha_composite(layer)
+
+
+def blob(img, x, y, r, rgba):
+    layer = Image.new('RGBA', img.size)
+    ImageDraw.Draw(layer).ellipse([x - r, y - r, x + r, y + r], fill=rgba)
+    img.alpha_composite(layer)
+
+
+def wind(d, W, t, strength, ys, speed=90, colour=GREY):
+    """Vệt gió chạy từ trái sang phải, đầu vệt có móc cuộn."""
+    if strength <= .05:
+        return
+    for k, y in enumerate(ys):
+        x = (t * speed + k * 67) % (W + 60) - 30
+        n = int(26 * strength)
+        d.line([x - n, y, x, y], fill=colour)
+        d.arc([x - 4, y - 7, x + 3, y], 270, 90, fill=colour)
+        d.line([x - n + 6, y + 4, x - 8, y + 4], fill=PALE)
+
+
+# ---------- Biểu tượng 16 x 16, góc trên trái tại (x, y) ----------
+def icon(d, kind, x, y, f=0):
+    cx, cy = x + 8, y + 8
+    if kind == 'sun':
+        for k in range(8):
+            a = k * TAU / 8 + f * .08
+            d.line([cx + 6 * math.cos(a), cy + 6 * math.sin(a), cx + 8 * math.cos(a), cy + 8 * math.sin(a)], fill=ORANGE, width=1)
+        d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=YELLOW, outline=INK)
+    elif kind == 'wind':
+        for k, (w, dy) in enumerate(((11, -4), (14, 0), (9, 4))):
+            s = (f // 2 + k) % 3
+            d.line([x + 1 + s, cy + dy, x + 1 + s + w - 3, cy + dy], fill=INK)
+            d.arc([x + s + w - 4, cy + dy - 3, x + s + w + 1, cy + dy], 270, 90, fill=INK)
+    elif kind == 'gas':
+        for ox, oy, r in ((-3, 1, 4), (3, 1, 4), (0, -3, 4)):
+            d.ellipse([cx + ox - r, cy + oy - r, cx + ox + r, cy + oy + r], fill=GAS, outline=INK)
+        d.ellipse([cx - 5, cy - 3, cx + 5, cy + 4], fill=GAS)
+        for ex in (-3, 2):
+            d.rectangle([cx + ex, cy - 2, cx + ex + 1, cy - 1], fill=INK)
+        d.line([cx - 2, cy + 2, cx + 2, cy + 2], fill=INK)
+        d.line([cx - 3, cy + 7, cx - 3, cy + 6 + f % 2], fill=GAS)
+        d.line([cx + 3, cy + 6, cx + 3, cy + 7 - f % 2], fill=GAS)
+    elif kind == 'drop':
+        d.polygon([(cx, y + 1), (cx + 5, cy + 2), (cx + 3, cy + 6), (cx - 3, cy + 6), (cx - 5, cy + 2)], fill=WATER, outline=INK)
+        d.point((cx - 2, cy + 2), fill=WHITE)
+    elif kind == 'moon':
+        inside = lambda px, py: px * px + py * py <= 42 and (px - 4) ** 2 + (py + 3) ** 2 > 34
+        for px in range(-7, 8):
+            for py in range(-7, 8):
+                if inside(px, py):
+                    edge = not all(inside(px + a, py + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    d.point((cx + px, cy + py), fill=INK if edge else YELLOW)
+    elif kind == 'alert':
+        d.polygon([(cx, y + 1), (x + 15, y + 14), (x + 1, y + 14)], fill=YELLOW, outline=INK)
+        d.rectangle([cx - 1, y + 5, cx, y + 9], fill=INK)
+        d.rectangle([cx - 1, y + 11, cx, y + 12], fill=INK)
+    elif kind == 'check':
+        d.ellipse([x + 1, y + 1, x + 15, y + 15], fill=GREEN, outline=INK)
+        d.line([x + 4, cy, x + 7, cy + 3, x + 12, cy - 3], fill=WHITE, width=2)
+    elif kind == 'temp':
+        d.rectangle([cx - 2, y + 1, cx + 2, cy + 3], fill=WHITE, outline=INK)
+        d.ellipse([cx - 4, cy + 1, cx + 4, cy + 9], fill=RED, outline=INK)
+        d.line([cx, y + 8 - f % 4, cx, cy + 4], fill=RED)
+    elif kind == 'wrench':
+        d.line([x + 4, y + 12, x + 10, y + 6], fill=INK, width=5)
+        d.line([x + 4, y + 12, x + 10, y + 6], fill=PALE, width=3)
+        d.ellipse([x + 7, y + 1, x + 15, y + 9], fill=PALE, outline=INK)
+        d.polygon([(x + 11, y + 5), (x + 15, y), (x + 16, y + 6)], fill=BG)
+    elif kind == 'eye':
+        d.ellipse([x + 1, cy - 4, x + 15, cy + 4], fill=WHITE, outline=INK)
+        d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=NAVY)
+        d.point((cx - 1, cy - 1), fill=WHITE)
+
+
+def bubble(d, x, y, kind, f, tail=-1):
+    """Bong bóng trạng thái 22 x 22."""
+    box(d, x, y, 22, 22, WHITE, 3)
+    d.polygon([(x + 3, y + 19), (x + 3 + tail * 6, y + 26), (x + 9, y + 20)], fill=WHITE, outline=INK)
+    d.line([x + 4, y + 20, x + 8, y + 20], fill=WHITE)
+    icon(d, kind, x + 3, y + 3, f)
+
+
+# ---------- 1. Quadrone ----------
+def quad_body(d, x, y, s, spin, tilt, lamp):
+    """Nhìn 3/4; tilt > 0 là nghiêng xuống bên phải (xê dịch dọc theo tọa độ ngang)."""
+    P = lambda u, v: (round(x + u * s), round(y + v * s + u * s * tilt))
+    motors = ((-20, -9), (20, -9), (-25, 5), (25, 5))
+    for mx, my in motors:
+        d.line([P(0, 0), P(mx, my)], fill=INK, width=max(3, round(5 * s)))
+        d.line([P(0, 0), P(mx, my)], fill=DARK, width=max(1, round(3 * s)))
+    for k, (mx, my) in enumerate(motors):
+        px, py = P(mx, my)
+        w, up = 13 * s, round(6 * s)
+        d.rectangle([px - round(3 * s), py - up + 1, px + round(3 * s), py + round(2 * s)], fill=PALE, outline=INK)
+        a = spin * 2.3 + k * 1.3
+        for extra in ((0, 1.5708) if spin else (0,)):
+            dx, dy = w * math.cos(a + extra), 3 * s * math.sin(a + extra)
+            d.line([px - dx, py - up - dy - dx * tilt, px + dx, py - up + dy + dx * tilt], fill=INK if not extra else GREY, width=max(1, round(1.6 * s)))
+        d.point((px, py - up), fill=ORANGE)
+        if k >= 2:
+            d.rectangle([px - 1, py + round(3 * s), px + 1, py + round(3 * s) + 1], fill=lamp[k - 2])
+    d.polygon([P(-12, -4), P(12, -4), P(13, 5), P(-13, 5)], fill=DARK, outline=INK)
+    d.polygon([P(-8, -9), P(8, -9), P(9, -1), P(-9, -1)], fill=LEAF3, outline=INK)
+    d.line([P(-6, -8), P(6, -8)], fill=LEAF)
+    d.polygon([P(-4, -6), P(4, -6), P(4, -2), P(-4, -2)], fill=INK)
+    d.point(P(5, -5), fill=ORANGE)
+    d.point(P(0, 2), fill=SKY)
+
+
+def scene_quad(t):
+    W, H = 208, 104
+    img = canvas(W, H)
+    f = int(t * FPS)
+    gust = key(t, (5.6, 0), (6.2, 1), (8.4, 1), (9.2, 0))
+    speed = key(t, (0, 0), (.4, 0), (1.8, 1), (17, 1), (18.6, 0))                      # tốc độ cánh
+    x = key(t, (0, 104), (6, 104), (7, 148), (8.2, 136), (9.6, 96), (10.4, 106), (11, 104),
+            (13.8, 104), (14.4, 58), (15.4, 152), (16.2, 92), (16.8, 104))
+    alt = key(t, (1.6, 0), (3.6, 42), (6, 42), (7, 38), (9.6, 44), (13.8, 42), (14.4, 30), (14.9, 50), (15.4, 30), (16.2, 46), (16.8, 40), (18.2, 0))
+    s = key(t, (11, 1), (12, 1.38), (13, .68), (13.8, 1))                              # tiến lại gần rồi lùi xa
+    x += (1.6 * math.sin(t * 3.1) if 2.6 < t < 17 else 0) + gust * 3 * math.sin(t * 9)
+    bob = math.sin(t * 4.2) * 1.5 if alt > 4 else 0
+    before = key(t - .2, (13.8, 104), (14.4, 58), (15.4, 152), (16.2, 92), (16.8, 104))
+    tilt = -.22 * gust * (1 + .25 * math.sin(t * 11)) + (key(t, (13.8, 0), (14, -.1), (14.4, 0)) if t < 14.4 else 0)
+    if 14.4 <= t < 16.8:
+        tilt = max(-.26, min(.26, (x - before) * .006))
+    if 8.2 <= t < 9.6:
+        tilt = -.14
+    y = 80 - alt - 3 * (s - 1) * 8 + bob
+
+    d = ImageDraw.Draw(img)
+    d.ellipse([78, 82, 130, 94], fill=LIGHT, outline=PALE)                             # bãi đáp
+    d.line([96, 85, 96, 91], fill=GREY, width=2)
+    d.line([112, 85, 112, 91], fill=GREY, width=2)
+    d.line([96, 88, 112, 88], fill=GREY, width=2)
+    r = max(8, (24 - alt * .25) * s)
+    shadow(img, x - r, 85, x + r, 91)
+    d = ImageDraw.Draw(img)
+    # ống gió
+    d.line([20, 94, 20, 46], fill=INK, width=3)
+    droop = 1.05 - .95 * gust + (.08 * math.sin(t * 13) if gust > .3 else 0)
+    px, py = 21, 46
+    for k, c in enumerate((ORANGE, WHITE, ORANGE, WHITE)):
+        nx, ny = px + 7 * math.cos(droop), py + 7 * math.sin(droop)
+        half = 6 - k
+        d.polygon([(px, py - half), (nx, ny - half + .7), (nx, ny + half - .7), (px, py + half)], fill=c, outline=INK)
+        px, py = nx, ny
+    wind(d, W, t, gust, (22, 40, 58, 72))
+    if gust > .2:
+        lx, ly = (t * 120) % 240 - 16, 34 + 12 * math.sin(t * 6)
+        d.ellipse([lx, ly, lx + 5, ly + 3], fill=LEAF, outline=INK)
+    if 14.3 <= t < 16.9:                                                               # vệt bay khi chao lượn
+        for k in range(1, 8):
+            u = t - k * .13
+            d.point((key(u, (13.8, 104), (14.4, 58), (15.4, 152), (16.2, 92), (16.8, 104)),
+                     80 - key(u, (13.8, 42), (14.4, 30), (14.9, 50), (15.4, 30), (16.2, 46), (16.8, 40))), fill=GREY)
+    quad_body(d, x, y, s, t * 14 * speed if speed > .02 else 0, tilt, (BLUE if f % 8 < 4 else SKY, ORANGE if f % 8 >= 4 else LIGHT))
+    if 2.6 < t < 16.8:
+        for k in (-1, 1):                                                             # luồng khí đẩy xuống
+            if f % 3 == 0:
+                d.line([x + k * 25 * s, y + 9 * s, x + k * 27 * s, y + 13 * s], fill=PALE)
+    if within(t, 6, 9.4):
+        bubble(d, 172, 8, 'wind', f, -1)
+    return img
+
+
+# ---------- 2. Chậu cây IoT ----------
+def leaf(d, x, y, dx, dy, shade):
+    n = math.hypot(dx, dy)
+    ux, uy = dx / n, dy / n
+    at = lambda a, b: (round(x + ux * a - uy * b), round(y + uy * a + ux * b))
+    d.polygon([at(0, 0), at(4, 4), at(9, 4), at(14, 0), at(9, -4), at(4, -4)], fill=shade[0], outline=INK)
+    d.polygon([at(2, 0), at(5, -3), at(9, -3), at(12, 0)], fill=shade[1])
+    d.line([at(1, 0), at(11, 0)], fill=LEAF3)
+
+
+def face(d, mood, f):
+    """Màn TFT 20 x 16 tại (94, 70)."""
+    bg = {'gas': (110, 34, 34), 'night': (20, 30, 40)}.get(mood, (28, 58, 46))
+    d.rectangle([94, 70, 113, 85], fill=bg)
+    ink = {'gas': (255, 226, 120), 'night': (90, 130, 160), 'sad': (240, 190, 100)}.get(mood, (150, 230, 130))
+    if mood == 'night':
+        d.line([97, 76, 100, 76], fill=ink)
+        d.line([107, 76, 110, 76], fill=ink)
+        d.point((103, 80), fill=ink)
+        z = (f // 4) % 3
+        d.line([105 + z * 2, 72 - z // 2, 108 + z * 2, 72 - z // 2], fill=ink)
+    elif mood == 'gas':
+        for x in (97, 107):
+            d.line([x, 73, x + 3, 76], fill=ink)
+            d.line([x + 3, 73, x, 76], fill=ink)
+        d.rectangle([99, 79, 108, 83], fill=ink)                                       # khẩu trang
+        d.line([99, 81, 108, 81], fill=bg)
+    else:
+        blink = f % 34 > 31
+        for x in (98, 108):
+            d.rectangle([x, 74, x + 1, 74 if blink else 76], fill=ink)
+        if mood == 'happy':
+            d.line([(99, 80), (101, 82), (106, 82), (108, 80)], fill=ink)
+        elif mood == 'sad':
+            d.line([(99, 82), (101, 80), (106, 80), (108, 82)], fill=ink)
+            d.point((97, 78 + f % 3), fill=WATER)
+        else:
+            d.line([100, 81, 107, 81], fill=ink)
+
+
+def scene_iot(t):
+    W, H = 208, 104
+    img = canvas(W, H)
+    f = int(t * FPS)
+    breeze = key(t, (3.6, 0), (4.4, 1), (7.4, 1), (8.2, 0))
+    gas = key(t, (8, 0), (9.4, 1), (11.4, 1), (12.4, 0))
+    fan = key(t, (10.4, 0), (10.9, 1), (12.2, 1), (12.8, 0))
+    dry = key(t, (12.4, 0), (14, 1), (15.4, 1), (16.8, 0))
+    night = key(t, (17.4, 0), (18.6, 1), (20.6, 1), (21.6, 0))
+    mood = ('night' if 18.2 <= t < 21 else 'gas' if 8.8 <= t < 11.8 else 'sad' if 13.4 <= t < 15.9 else 'calm' if 4.2 <= t < 8 else 'happy')
+
+    d = ImageDraw.Draw(img)
+    sunny = 1 - max(night, breeze * .8, gas)
+    if sunny > .5:
+        icon(d, 'sun', 22, 8, f)
+        if dry > .3:
+            d.ellipse([18, 4, 42, 28], outline=ORANGE)
+        for k in range(3):                                                             # tia nắng chiếu xuống cây
+            u = ((t * .7 + k / 3) % 1)
+            x, y = 40 + u * 34, 22 + u * 18
+            d.line([x, y, x + 4, y + 2], fill=YELLOW)
+    cx = key(t, (3, -40), (4.6, 24), (7.6, 30), (9, -40), (9.1, -40))
+    if breeze > 0 or within(t, 3, 9):
+        for ox, oy, r in ((0, 4, 7), (9, 0, 9), (19, 4, 7)):
+            d.ellipse([cx + ox - r, 14 + oy - r, cx + ox + r, 14 + oy + r], fill=WHITE, outline=GREY)
+        d.rectangle([cx, 15, cx + 19, 24], fill=WHITE)
+    if night > .4:
+        icon(d, 'moon', 22, 8, f)
+        for k, (sx, sy) in enumerate(((52, 10), (66, 26), (150, 12), (186, 30), (46, 34), (170, 8))):
+            d.point((sx, sy), fill=YELLOW if (f // 3 + k) % 3 else WHITE)
+
+    shadow(img, 80, 90, 136, 102)
+    d = ImageDraw.Draw(img)
+    d.polygon([(86, 58), (124, 58), (120, 96), (90, 96)], fill=WHITE, outline=INK)     # chậu in 3D
+    for y in range(63, 94, 3):
+        d.line([88 + (y - 58) // 10, y, 122 - (y - 58) // 10, y], fill=LIGHT)
+    box(d, 84, 54, 42, 7, PALE, 2)
+    soil = tuple(round(a + (b - a) * dry) for a, b in zip((109, 74, 62), (196, 162, 120)))
+    d.rectangle([87, 55, 122, 57], fill=soil)
+    if dry > .6:
+        for x in (93, 104, 115):
+            d.line([x, 55, x + 2, 57], fill=INK)
+    box(d, 92, 68, 24, 20, DARK, 2)
+    face(d, mood, f)
+
+    shade = [tuple(round(a + (b - a) * max(dry, gas * .6)) for a, b in zip(base, sick))
+             for base, sick in ((LEAF, (176, 160, 84)), (LEAF2, (148, 132, 70)))]
+    sag = dry * 1.2 + gas * .4
+    sway = breeze * (6 + 3 * math.sin(t * 7)) + .8 * math.sin(t * 2)
+    top = (104 + sway, 30 + 7 * dry)
+    for pts in (((105, 55), (105, 41), top), ((105, 48), (95 + sway * .5, 41), (90 + sway * .7, 37 + 6 * sag)),
+                ((105, 45), (115 + sway * .5, 39), (121 + sway * .7, 35 + 6 * sag))):
+        d.line(pts, fill=INK, width=4)
+        d.line(pts, fill=LEAF3, width=2)
+    flutter = breeze * math.sin(t * 17) * .35
+    tx, ty = top
+    for x, y, dx, dy in ((tx, ty + 2, breeze * .9, -1 + sag * 1.6), (tx - 1, ty + 5, -1, -.5 + sag + flutter), (tx, ty + 6, 1, -.6 + sag - flutter),
+                         (90 + sway * .7, 37 + 6 * sag, -1 + breeze, -.4 + sag + flutter), (92 + sway * .6, 39 + 5 * sag, -.6 + breeze, .8),
+                         (120 + sway * .7, 35 + 6 * sag, 1, -.3 + sag - flutter), (118 + sway * .6, 37 + 5 * sag, .5 + breeze, .9),
+                         (102, 47, -1, .1 + sag * .6 - flutter), (108, 46, 1, .2 + sag * .6 + flutter)):
+        leaf(d, x, y, dx, dy, shade)
+    for k, (x, y) in enumerate(((93, 46), (114, 49), (109, 36))):                      # quả
+        x += sway * .6
+        y += 6 * sag
+        d.line([x + 2, y - 3, x + 2, y], fill=INK)
+        d.ellipse([x, y, x + 5, y + 6], fill=ORANGE, outline=INK)
+        d.point((x + 2, y + 2), fill=WHITE)
+    if breeze > .5:
+        lx, ly = 116 + (t - 4.6) * 34, 40 + 9 * math.sin(t * 5) + (t - 4.6) * 6
+        if lx < W:
+            leaf(d, lx, ly, math.cos(t * 9), math.sin(t * 9), shade)
+
+    box(d, 88, 46, 4, 12, BLUE)                                                        # cảm biến ẩm đất
+    d.line([(90, 46), (82, 44), (80, 52), (84, 60)], fill=INK)
+    box(d, 124, 50, 9, 9, DARK)                                                        # cảm biến khí
+    d.ellipse([126, 52, 130, 56], fill=RED if gas > .3 and f % 4 < 2 else LIGHT)
+    wind(d, W, t, breeze, (30, 48, 70, 86))
+
+    for k in range(9):                                                                 # khí độc bay tới rồi bị quạt đẩy đi
+        if gas <= 0:
+            break
+        u = (t * .33 + k / 9) % 1
+        x = 206 - u * 66 + fan * u * 40
+        y = 62 + 20 * math.sin(k * 2.3) - 8 * u - fan * u * 26
+        blob(img, x, y, 4 + 4 * u + 2 * (k % 3), GAS + (int(165 * gas),))
+        if k % 3 == 0:
+            d = ImageDraw.Draw(img)
+            d.point((x - 2, y - 1), fill=INK)
+            d.point((x + 2, y - 1), fill=INK)
+    d = ImageDraw.Draw(img)
+    if within(t, 10.2, 13):                                                            # quạt hút được bật
+        box(d, 58, 68, 20, 22, PALE, 3)
+        d.ellipse([60, 70, 75, 85], fill=DARK, outline=INK)
+        for k in range(3):
+            a = t * 22 * fan + k * TAU / 3
+            d.line([68, 78, 68 + 7 * math.cos(a), 78 + 7 * math.sin(a)], fill=LIGHT, width=2)
+        d.line([66, 90, 70, 96], fill=INK, width=2)
+        wind(d, W, t, fan, (72, 82), 120)
+
+    if within(t, 14.6, 16.6):                                                          # bình tưới
+        px = key(t, (14.6, 40), (15.1, 66), (16.1, 66), (16.6, 40))
+        box(d, px - 8, 24, 20, 15, BLUE, 3)
+        d.arc([px - 14, 26, px - 4, 38], 90, 270, fill=INK)
+        d.line([px + 11, 34, px + 24, 26], fill=INK, width=4)
+        d.line([px + 11, 34, px + 24, 26], fill=BLUE, width=2)
+        if 15.1 <= t < 16.2:
+            for k in range(7):
+                u = (t * 2.6 + k / 7) % 1
+                x, y = px + 25 + u * 9 + (k % 2) * 2, 27 + u * u * 28
+                d.line([x, y, x, y + 2], fill=WATER)
+
+    # bong bóng trạng thái và ba cột chỉ số: ánh sáng, không khí, ẩm đất
+    kind = ('moon' if 18.2 <= t < 21 else 'gas' if 8.6 <= t < 11.6 else 'check' if 11.6 <= t < 12.6 or 16 <= t < 17.6 else
+            'drop' if 13.2 <= t < 16 else 'wind' if 4 <= t < 8 else 'sun')
+    bubble(d, 142, 8, kind, f)
+    box(d, 168, 8, 30, 30, WHITE, 2)
+    values = (max(.08, 1 - night - breeze * .5) if night < 1 else .08, 1 - .85 * gas, max(.12, .85 - .75 * dry))
+    for k, (v, c) in enumerate(zip(values, (YELLOW, GREEN if gas < .3 else RED, WATER if dry < .5 else ORANGE))):
+        x = 172 + k * 8
+        d.rectangle([x, 12, x + 5, 33], fill=LIGHT)
+        d.rectangle([x, 33 - round(21 * v), x + 5, 33], fill=c)
+    if gas > .5 or dry > .7:                                                           # báo về điện thoại
+        box(d, 176, 46, 16, 26, DARK, 3)
+        d.rectangle([178, 49, 189, 67], fill=WHITE)
+        icon(d, 'alert' if f % 6 < 4 else ('gas' if gas > .5 else 'drop'), 176, 50, f)
+        for k in range(1 + (f // 2) % 3):
+            d.arc([134 - 4 * k, 40 - 4 * k, 146 + 4 * k, 52 + 4 * k], -55, 15, fill=BLUE)
+    if night > 0:
+        veil(img, (40, 52, 110, int(80 * night)))
+    return img
+
+
+# ---------- 3. Xe hai bánh tự cân bằng ----------
+def angle(t):
+    """Góc nghiêng (độ) và vị trí trục bánh, mỗi cú va là một dao động tắt dần."""
+    th, x = 1.2 * math.sin(t * 5.3), 96 + 1.5 * math.sin(t * 2.6)
+    for hit, amp in ((3.2, 19), (7.2, -19)):
+        u = t - hit
+        if 0 < u < 3:
+            th += amp * math.exp(-1.5 * u) * math.sin(5.2 * u)
+            x += amp * 1.5 * math.exp(-1.1 * u) * math.sin(2.6 * u)
+    u = t - 11
+    if 0 < u < 2:
+        th += 7 * math.exp(-2 * u) * math.sin(7 * u)
+    th += key(t, (12.4, 0), (13, 9), (14.6, 7), (15.2, -9), (16, 0))                   # chúi tới để đi, ngả lại để phanh
+    x += key(t, (12.6, 0), (15.2, 34), (16.2, 34), (18, 0))
+    th += key(t, (16.2, 0), (16.7, -7), (17.6, -6), (18, 4), (18.6, 0))
+    return th, x
+
+
+def scene_balance(t):
+    W, H = 208, 104
+    img = canvas(W, H)
+    f = int(t * FPS)
+    deg, ax = angle(t)
+    th, ax, ay = math.radians(deg), round(ax), 82
+    c, s = math.cos(th), math.sin(th)
+
+    def P(u, v, k=0.0):
+        return (round(ax + u * c + v * s + 14 * k), round(ay + u * s - v * c - 8 * k))
+
+    d = ImageDraw.Draw(img)
+    d.line([8, 100, W - 8, 100], fill=PALE)
+    for k in range(9):
+        d.line([14 + k * 22, 100, 10 + k * 22, 103], fill=PALE)
+
+    def poly(pts, fill):
+        ImageDraw.Draw(img).polygon(pts, fill=fill, outline=INK)
+
+    def block(u0, u1, v0, v1, k0, k1, top, front, side):
+        poly([P(u1, v0, k0), P(u1, v0, k1), P(u1, v1, k1), P(u1, v1, k0)], side)
+        poly([P(u0, v1, k0), P(u1, v1, k0), P(u1, v1, k1), P(u0, v1, k1)], top)
+        poly([P(u0, v0, k0), P(u1, v0, k0), P(u1, v1, k0), P(u0, v1, k0)], front)
+
+    turn = (ax - 96) / 17
+
+    def wheel_at(cx, cy, far):
+        d = ImageDraw.Draw(img)
+        d.ellipse([cx - 17, cy - 17, cx + 17, cy + 17], fill=DARK if far else (70, 72, 96), outline=INK)
+        d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=MID if far else LIGHT, outline=INK)
+        for i in range(3):
+            a = turn + i * math.pi / 3
+            d.line([cx - 9 * math.cos(a), cy - 9 * math.sin(a), cx + 9 * math.cos(a), cy + 9 * math.sin(a)], fill=DARK if far else PALE, width=2)
+        d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=ORANGE2 if far else ORANGE, outline=INK)
+
+    shadow(img, ax - 30, ay + 10, ax + 38, ay + 22)
+    wheel_at(ax + 14, ay - 8, True)
+    block(-9, 9, -5, 7, .15, .85, (233, 190, 90), (222, 170, 66), (178, 130, 48))
+    for level, v in enumerate((8, 27, 46)):
+        block(-17, 17, v, v + 3, 0, 1, LIGHT, PALE, MID)
+        if level == 0:
+            block(-12, 12, v + 3, v + 13, .2, .8, (120, 160, 214), (84, 124, 184), (58, 88, 138))
+        if level == 1:
+            block(-9, 3, v + 3, v + 6, .25, .75, LEAF, LEAF2, LEAF3)
+            block(6, 13, v + 3, v + 9, .3, .7, DARK, INK, INK)
+        if level < 2:
+            d = ImageDraw.Draw(img)
+            for k in (1, 0):
+                for u in (-14, 14):
+                    d.line([P(u, v + 3, k), P(u, v + 19, k)], fill=INK, width=4)
+                    d.line([P(u, v + 3, k), P(u, v + 19, k)], fill=PALE, width=2)
+    block(-14, 14, 49, 52, .12, .88, (60, 66, 92), DARK, INK)
+    block(-11, 1, 52, 55, .25, .75, LIGHT, PALE, MID)
+    d = ImageDraw.Draw(img)
+    lamp = P(9, 53, .5)
+    d.rectangle([lamp[0] - 1, lamp[1] - 1, lamp[0] + 1, lamp[1]], fill=RED if abs(deg) > 6 else BLUE if f % 8 < 4 else SKY)
+
+    # tải đặt lên nóc rồi nhấc đi
+    if 9.6 <= t < 18.8:
+        drop = key(t, (9.6, -52), (11, 0), (17.6, 0), (18.8, -52))
+        if drop > -1:
+            block(-8, 8, 55, 68, .2, .8, (236, 190, 120), ORANGE, ORANGE2)
+            ImageDraw.Draw(img).line([P(0, 56, .2), P(0, 67, .2)], fill=RUST)
+        else:
+            q = P(0, 61, .5)
+            d = ImageDraw.Draw(img)
+            box(d, q[0] - 8, q[1] - 7 + drop, 17, 13, ORANGE)
+            d.line([q[0], q[1] - 6 + drop, q[0], q[1] + 4 + drop], fill=RUST)
+    wheel_at(ax, ay, False)
+
+    d = ImageDraw.Draw(img)
+    for hit, side in ((3.2, -1), (7.2, 1)):                                            # quả bóng bay tới rồi nảy ra
+        u = t - hit
+        if -.9 < u < .9:
+            edge = 96 + side * 30
+            bx = edge - side * 0 + side * (abs(u) * 110)
+            by = 40 - 26 * math.sin(min(1, abs(u) * 1.4) * math.pi / 2) if u > 0 else 40 + u * 10
+            d.ellipse([bx - 7, by - 7, bx + 7, by + 7], fill=RED, outline=INK)
+            d.arc([bx - 4, by - 4, bx + 4, by + 4], 180, 270, fill=WHITE)
+            if u < 0:
+                for k in (-3, 3):
+                    d.line([bx + side * 10, by + k, bx + side * 18, by + k], fill=GREY)
+        if 0 <= u < .25:
+            for a in range(0, 360, 60):
+                cx, cy = 96 + side * 24, 40
+                d.line([cx + 5 * math.cos(math.radians(a)), cy + 5 * math.sin(math.radians(a)),
+                        cx + 11 * math.cos(math.radians(a)), cy + 11 * math.sin(math.radians(a))], fill=ORANGE)
+
+    # đồ thị góc nghiêng 3 giây gần nhất
+    box(d, 164, 4, 42, 30, WHITE, 2)
+    d.line([167, 19, 202, 19], fill=PALE)
+    pts = [(202 - i * 1.5, 19 - max(-12, min(12, angle(max(0, t - i * .12))[0] * .65))) for i in range(24)]
+    d.line(pts, fill=RED if abs(deg) > 6 else BLUE, width=1)
+    d.ellipse([201, pts[0][1] - 1, 203, pts[0][1] + 1], fill=ORANGE)
+    return img
+
+
+# ---------- 4. Xe mecanum dạng module ----------
+def scene_mecanum(t):
+    W, H = 224, 112
+    img = canvas(W, H)
+    f = int(t * FPS)
+    # ox, oy: vị trí xe; scroll: sàn chạy lùi khi xe tiến
+    ox = key(t, (0, 56), (3, 56), (6.6, 56), (8.6, 92), (10, 56))
+    oy = key(t, (2.6, 58), (3.6, 50), (4.6, 66), (5.4, 58), (6.4, 58), (6.9, 66), (8.4, 66), (9, 58))
+    run = key(t, (0, 0), (.4, 1), (2.4, 1), (2.8, 0))
+    scroll = key(t, (0, 0), (2.8, 110)) - key(t, (17.6, 0), (19.6, 110))
+    strafe = within(t, 2.8, 5.4) or within(t, 6.4, 6.9) or within(t, 8.4, 9)
+    drive = run > .2 or within(t, 6.9, 8.4) or within(t, 8.6, 10) or within(t, 17.6, 19.6)
+    back = within(t, 8.6, 10) or within(t, 17.6, 19.6)
+
+    d = ImageDraw.Draw(img)
+    for k in range(7):
+        x = (k * 37 - scroll) % 256 - 16
+        d.line([x, 108, x + 14, 108], fill=PALE, width=2)
+    if within(t, 5.2, 9.4):                                                            # vật cản
+        x = key(t, (5.2, 240), (6.2, 184), (8.4, 184), (9.4, 240))
+        d.polygon([(x, 68), (x - 9, 92), (x + 9, 92)], fill=ORANGE, outline=INK)
+        d.line([x - 4, 80, x + 4, 80], fill=WHITE, width=3)
+        box(d, x - 12, 92, 25, 4, ORANGE2)
+    lift = key(t, (11.9, 0), (12.7, 1))
+    bx, by = 148, 90
+    if within(t, 10.2, 11.9):
+        box(d, key(t, (10.2, 242), (11, bx)) - 7, by - 6, 15, 12, ORANGE)
+
+    shadow(img, ox - 6, oy + 34, ox + 86, oy + 48)
+    d = ImageDraw.Draw(img)
+    for cx in (ox + 16, ox + 64):
+        box(d, cx - 7, oy - 4, 14, 8, DARK, 2)
+    box34(d, ox, oy, 80, 13, 16, LIGHT, PALE, MID)
+    for x in range(int(ox) + 30, int(ox) + 50, 4):
+        d.line([x, oy + 18, x, oy + 22], fill=INK)
+    d.rectangle([ox + 54, oy + 18, ox + 56, oy + 20], fill=GREEN if f % 8 < 4 else LIGHT)
+    d.rectangle([ox + 60, oy + 18, ox + 62, oy + 20], fill=ORANGE if f % 8 >= 4 else LIGHT)
+
+    # đổi module: lidar nhấc lên, camera hạ xuống, rồi đổi lại
+    lidar_up = key(t, (14.2, 0), (15.2, -60), (17.4, -60), (18.4, 0))
+    cam_down = key(t, (15.2, -60), (16.1, 0), (16.8, 0), (17.4, -60))
+    my = oy + lidar_up
+    if lidar_up > -59:
+        box34(d, ox + 48, my - 4, 22, 5, 8, PALE, MID, DARK)
+        box34(d, ox + 51, my - 11, 16, 5, 6, DARK, INK, INK)
+        d.rectangle([ox + 58 + round(math.cos(t * 9) * 5), my - 9, ox + 60 + round(math.cos(t * 9) * 5), my - 8], fill=SKY)
+    if cam_down > -59:
+        cy = oy + cam_down
+        box34(d, ox + 48, cy - 4, 22, 5, 8, PALE, MID, DARK)
+        box(d, ox + 55, cy - 18, 12, 15, DARK, 2)
+        d.ellipse([ox + 58, cy - 15, ox + 68, cy - 5], fill=INK, outline=LIGHT)
+        d.point((ox + 61, cy - 12), fill=SKY)
+    if 16.1 <= t < 16.5 or 18.4 <= t < 18.8:                                           # khớp nối sập vào
+        for a in range(0, 360, 60):
+            r = math.radians(a)
+            d.line([ox + 59 + 9 * math.cos(r), oy + 9 * math.sin(r), ox + 59 + 15 * math.cos(r), oy + 15 * math.sin(r)], fill=YELLOW)
+    d.line([ox + 74, oy + 2, ox + 74, oy - 18], fill=INK)
+    d.ellipse([ox + 72, oy - 21, ox + 76, oy - 17], fill=ORANGE, outline=INK)
+    for k in range((f // 3) % 4):
+        r = 4 + 4 * k
+        d.arc([ox + 78 - r, oy - 19 - r, ox + 78 + r, oy - 19 + r], -45, 45, fill=BLUE)
+    if within(t, 5.6, 7):                                                              # lidar quét thấy vật cản
+        src = (ox + 59, oy - 8)
+        a = -.1 + .55 * math.sin(t * 9)
+        d.line([src, (src[0] + 62 * math.cos(a), src[1] + 62 * math.sin(a))], fill=RED)
+        d.arc([src[0] - 24, src[1] - 24, src[0] + 24, src[1] + 24], -35, 45, fill=RED)
+        if f % 4 < 2:
+            icon(d, 'alert', 166, 36, f)
+
+    # tay máy: nghỉ, với ra gắp hộp, đặt lên lưng, trả lại sàn
+    base = (ox + 17, oy + 3)
+    rest, reach, deck = (ox + 30, oy - 27), (bx - 3, by - 8), (ox + 34, oy - 4)
+    wx = key(t, (10.6, rest[0]), (11.8, reach[0]), (11.9, reach[0]), (13.1, deck[0]), (13.5, rest[0]))
+    wy = key(t, (10.6, rest[1]), (11.8, reach[1]), (11.9, reach[1]), (12.5, oy - 30), (13.1, deck[1] - 6), (13.5, rest[1]))
+    elbow = (round((base[0] + wx) / 2 - 8), round(min(base[1], wy) - 12 - 3 * math.sin(t * 2)))
+    box34(d, ox + 8, oy - 1, 19, 4, 7, PALE, MID, DARK)
+    limb(d, base, elbow, BLUE)
+    limb(d, elbow, (round(wx), round(wy)), PALE)
+    holding = 11.9 <= t < 13.1
+    gap = 3 if holding else 5
+    for side in (-1, 1):
+        d.line([(wx + 2, wy + side * 2), (wx + 5, wy + side * gap), (wx + 9, wy + side * gap)], fill=INK, width=2)
+    for p in (base, elbow, (round(wx), round(wy))):
+        joint(d, p)
+    if holding:
+        box(d, wx + 2, wy + 3, 15, 12, ORANGE)
+    elif 13.1 <= t < 19.6:                                                             # hộp nằm trên lưng xe, tới bến thì gửi đi
+        x = key(t, (18.8, ox + 28), (19.6, -20))
+        box(d, x, oy - 8, 15, 12, ORANGE)
+
+    for k, cx in enumerate((ox + 14, ox + 66)):
+        if strafe:
+            phase = (f if k == 0 else -f) % 6                                          # hai bánh quay ngược nhau khi đi ngang
+        elif drive:
+            phase = (-f if back else f) * 2 % 6
+        else:
+            phase = 0
+        wheel(d, int(cx), int(oy) + 28, phase)
+
+    if strafe:                                                                          # mũi tên hướng đi ngang
+        up = key(t, (2.8, 0), (3.6, 1)) if t < 3.6 else 1
+        dirn = -1 if within(t, 2.8, 3.6) or within(t, 4.6, 5.4) or within(t, 8.4, 9) else 1
+        for k in range(3):
+            y = oy + 22 + dirn * (8 + k * 7 + (f % 4)) * up
+            d.line([ox - 14, y - dirn * 4, ox - 9, y, ox - 4, y - dirn * 4], fill=BLUE, width=2)
+    elif drive:
+        for k in range(3):
+            x = ox + (86 + k * 8 + f % 4 if not back else -12 - k * 8 - f % 4)
+            s = 1 if not back else -1
+            d.line([x, oy + 8, x + s * 4, oy + 13, x, oy + 18], fill=BLUE, width=2)
+    return img
+
+
+# ---------- 5. CoreXY và thị giác máy ----------
+def block_item(d, x, y):
+    box34(d, x - 6, y - 6, 12, 4, 8, (150, 196, 236), (84, 140, 200), (60, 100, 160))
+
+
+def scene_corexy(t):
+    W, H = 256, 128
+    img = canvas(W, H)
+    f = int(t * FPS)
+    O = 32                                                                             # dời máy vào giữa khung
+    A, B, L, R = 80, 108, 64, 124                                                      # hai chỗ cấp, hai đế phân loại
+    # xe trượt: trứng (A) sang trái, khối (B) sang phải, soát lại, rồi trả về
+    cx = key(t, (3, 94), (4, A), (5.6, A), (6.8, L), (7.8, L), (8.8, B), (10.2, B), (11.2, R), (12.2, R), (13.2, L), (14.6, L), (15.6, A),
+             (16.6, A), (17.6, R), (18.8, R), (19.8, B), (20.8, B), (21.6, 94))
+    down = key(t, (4, 0), (4.6, 1), (5.2, 1), (5.6, 0), (6.8, 0), (7.3, 1), (7.8, 0), (8.8, 0), (9.4, 1), (9.8, 1), (10.2, 0),
+               (11.2, 0), (11.7, 1), (12.2, 0), (13.2, 0), (13.7, 1), (14.2, 1), (14.6, 0), (15.6, 0), (16.1, 1), (16.6, 0),
+               (17.6, 0), (18.1, 1), (18.6, 1), (18.8, 0), (19.8, 0), (20.3, 1), (20.8, 0))
+    egg_held, egg_at = False, A
+    if 4.9 <= t < 7.4:
+        egg_held = True
+    elif 7.4 <= t < 14:
+        egg_at = L
+    elif 14 <= t < 16.2:
+        egg_held = True
+    blk_held, blk_at = False, B
+    if 9.6 <= t < 11.8:
+        blk_held = True
+    elif 11.8 <= t < 18.4:
+        blk_at = R
+    elif 18.4 <= t < 20.4:
+        blk_held = True
+    if t >= 20.4:
+        blk_at = B
+    holding = egg_held or blk_held
+    gx, gy = cx + O, round(50 + 20 * down)
+
+    shadow(img, 36 + O, 108, 156 + O, 124)
+    d = ImageDraw.Draw(img)
+    post(d, 48 + O, 22, 96, MID)
+    post(d, 136 + O, 22, 96, MID)
+    box(d, 48 + O, 20, 94, 6, PALE)
+    box34(d, 40 + O, 92, 112, 12, 12, LIGHT, PALE, MID)
+    for x in (46, 140):
+        d.rectangle([x + O, 107, x + O + 5, 110], fill=DARK)
+    for x, c in ((L, (ORANGE, ORANGE2, RUST)), (R, ((150, 196, 236), (84, 140, 200), (60, 100, 160)))):
+        box34(d, x + O - 10, 92, 20, 4, 4, *c)
+    scan = within(t, 1, 3.2) or within(t, 12.3, 13.1)
+    if scan:                                                                           # camera quét: nón sáng và vạch quét
+        u = (t - 1) / 2.2 if t < 4 else (t - 12.3) / .8
+        sx = 56 + O + 80 * (u if u < 1 else 1)
+        layer = Image.new('RGBA', img.size)
+        ImageDraw.Draw(layer).polygon([(96 + O, 22), (sx - 8, 92), (sx + 8, 92)], fill=(120, 200, 140, 90))
+        img.alpha_composite(layer)
+        d = ImageDraw.Draw(img)
+        d.line([sx, 76, sx, 94], fill=GREEN, width=2)
+    if not egg_held:
+        egg(d, egg_at + O, 88)
+    if not blk_held:
+        block_item(d, blk_at + O, 90)
+    if within(t, 1.8, 4.6) or within(t, 1.8, 9.2):                                     # khung nhận dạng quanh vật chưa gắp
+        for shown, x, c, since in ((not egg_held and t < 5, A, ORANGE, 1.8), (not blk_held and t < 9.4, B, WATER, 2.6)):
+            if shown and t >= since:
+                x += O
+                for sx in (-1, 1):
+                    for sy in (-1, 1):
+                        px, py = x + sx * 10, 85 + sy * 11
+                        d.line([px, py, px - sx * 4, py], fill=c)
+                        d.line([px, py, px, py - sy * 4], fill=c)
+
+    d.line([43 + O, 30, 51 + O, 22], fill=INK, width=4)
+    d.line([147 + O, 30, 139 + O, 22], fill=INK, width=4)
+    box(d, 42 + O, 30, 108, 7, PALE)
+    d.line([46 + O, 32, 145 + O, 32], fill=DARK)
+    for x in range(44 + O + int(cx) % 4, 148 + O, 4):
+        d.point((x, 34), fill=INK)
+    box(d, gx - 8, 27, 17, 13, BLUE, 2)
+    d.rectangle([gx - 5, 30, gx + 5, 31], fill=SKY)
+    d.rectangle([gx - 2, 40, gx + 2, gy - 1], fill=PALE, outline=INK)
+    for y in range(42, gy - 1, 3):
+        d.line([gx - 1, y + 1, gx + 1, y], fill=DARK)
+    if egg_held:
+        egg(d, gx, gy + 18)
+    if blk_held:
+        block_item(d, gx, gy + 20)
+    box(d, gx - 11, gy, 23, 8, DARK, 2)
+    d.rectangle([gx - 8, gy + 2, gx - 6, gy + 3], fill=LEAF if holding else LIGHT)
+    gap = 5 if egg_held else 6 if blk_held else 10
+    for s in (-1, 1):
+        x = gx + s * (gap + 2)
+        box(d, x - 2, gy + 7, 5, 16, LIGHT)
+        d.rectangle([x - s * 2 - (1 if s > 0 else 0), gy + 12, x - s * 2 + (1 if s < 0 else 0), gy + 19], fill=ORANGE)
+
+    post(d, 36 + O, 30, 106, PALE)
+    post(d, 150 + O, 30, 106, PALE)
+    for x, s in ((36 + O, 1), (150 + O, -1)):
+        d.polygon([(x + 3, 36), (x + 3, 44), (x + 3 + s * 7, 36)], fill=ORANGE, outline=INK)
+    box(d, 86 + O, 11, 20, 11, DARK, 2)
+    d.ellipse([92 + O, 13, 99 + O, 20], fill=INK)
+    d.point((94 + O, 15), fill=GREEN if scan else SKY)
+    d.rectangle([102 + O, 14, 103 + O, 15], fill=RED if scan and f % 4 < 2 else LIGHT)
+
+    if holding:                                                                        # lực kẹp đo từ đệm xúc giác
+        box(d, 216, 46, 28, 36, WHITE, 2)
+        force = .35 if egg_held else .8
+        for k in range(3):
+            v = max(.1, force + .08 * math.sin(t * 9 + k * 2))
+            d.rectangle([221 + k * 7, 76 - round(24 * v), 225 + k * 7, 76], fill=GREEN if v < .6 else ORANGE)
+        d.line([219, 62, 241, 62], fill=PALE)
+    if within(t, 1.8, 3.6):
+        bubble(d, 218, 10, 'eye', f)
+    elif within(t, 12.6, 14.2):
+        bubble(d, 218, 10, 'check', f)
+    return img
+
+
+# ---------- 6. AI quản lý nhà máy ----------
+def machine(d, x, y, f, lamp, working):
+    for k, c in enumerate((RED, YELLOW, GREEN)):
+        d.rectangle([x + 30, y - 12 + k * 4, x + 34, y - 9 + k * 4], fill=c if k == lamp else DARK, outline=INK)
+    box34(d, x, y, 40, 7, 39, LIGHT, WHITE, BLUE)
+    d.rectangle([x + 1, y + 37, x + 38, y + 44], fill=BLUE, outline=INK)
+    d.rectangle([x + 6, y + 40, x + 18, y + 41], fill=NAVY)
+    box(d, x + 3, y + 11, 24, 23, DARK)
+    d.rectangle([x + 5, y + 13, x + 24, y + 31], fill=(38, 76, 58) if lamp else (96, 44, 40))
+    d.line([x + 7, y + 15, x + 12, y + 20], fill=(90, 140, 112))
+    tx = x + 14 + (round(math.sin(f * .7 + x) * 5) if working else 0)
+    d.rectangle([tx - 3, y + 13, tx + 2, y + 19], fill=PALE, outline=INK)
+    d.line([tx, y + 20, tx, y + 24], fill=LIGHT)
+    box(d, x + 8, y + 25, 13, 6, ORANGE)
+    if working:
+        for k in range(3):
+            d.point((tx - 4 + ((f * 3 + k * 5) % 9), y + 22 + ((f + k * 2) % 3)), fill=YELLOW)
+    box(d, x + 29, y + 11, 9, 23, PALE)
+    d.rectangle([x + 31, y + 13, x + 35, y + 19], fill=SKY)
+
+
+def scene_factory(t):
+    W, H = 256, 128
+    img = canvas(W, H)
+    f = int(t * FPS)
+    hot = within(t, 4.6, 11.6)
+    lamp2 = 2 if t < 4.6 else 1 if t < 7.2 else 0 if t < 11.6 else 2
+    stopped = within(t, 7.2, 13)
+    xs = (8, 58, 108)
+    d = ImageDraw.Draw(img)
+    for x in xs:
+        d.line([(x + 20, 70), (x + 20, 56), (78, 56), (78, 52)], fill=INK)
+    d.line([78, 40, 78, 32], fill=INK)
+    for cx, cy, r in ((64, 24, 9), (78, 18, 13), (93, 24, 9)):
+        d.ellipse([cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1], fill=INK)
+    d.rectangle([56, 22, 102, 33], fill=INK)
+    for cx, cy, r in ((64, 24, 9), (78, 18, 13), (93, 24, 9)):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=WHITE)
+    d.rectangle([60, 24, 97, 32], fill=WHITE)
+    alarm = within(t, 5.6, 11.6)
+    box(d, 71, 15, 15, 15, RED if alarm and f % 6 < 3 else NAVY, 2)
+    r = 6 if f % 8 < 4 else 4
+    d.polygon([(78, 22 - r), (80, 20), (78 + r, 22), (80, 24), (78, 22 + r), (76, 24), (78 - r, 22), (76, 20)], fill=ORANGE)
+    box34(d, 64, 38, 28, 5, 9, LIGHT, PALE, MID)
+    for k in range(3):
+        d.rectangle([69 + k * 6, 46, 71 + k * 6, 48], fill=(120, 230, 110) if (f + k * 3) % 8 < 5 else DARK)
+
+    def packet(path, u, colour):
+        lengths = [math.dist(a, b) for a, b in zip(path, path[1:])]
+        at = u * sum(lengths)
+        for (p, q), n in zip(zip(path, path[1:]), lengths):
+            if at <= n:
+                x, y = p[0] + (q[0] - p[0]) * at / n, p[1] + (q[1] - p[1]) * at / n
+                d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=colour, outline=INK)
+                return
+            at -= n
+
+    for i, x in enumerate(xs):
+        path = [(x + 20, 70), (x + 20, 56), (78, 56), (78, 52)]
+        if not (i == 1 and stopped):
+            packet(path, (t * .8 + i / 3) % 1, RED if i == 1 and hot else ORANGE)
+        if i == 1 and within(t, 9, 11):                                                # lệnh bảo trì đi ngược về máy
+            packet(path[::-1], (t * 1.2) % 1, GREEN)
+    packet([(78, 40), (78, 32)], (t * 1.6) % 1, RED if alarm else SKY)
+
+    # phôi ra từ máy chạy trên băng tải
+    box(d, 4, 116, 152, 8, PALE, 2)
+    for x in range(8, 154, 8):
+        d.line([x + int(t * 24) % 8 - 4, 118, x + int(t * 24) % 8 - 4, 121], fill=MID)
+    made = t * 26
+    for k in range(int(made // 26) + 6):
+        born = k - 5
+        px = 12 + (t - born) * 24 + 8
+        if not (hot or stopped) or px > 90 or px < 50:
+            if 10 < px < 152:
+                d.ellipse([px - 3, 110, px + 3, 116], fill=LIGHT, outline=INK)
+                d.point((px, 113), fill=INK)
+    for i, x in enumerate(xs):
+        shake = (f % 2) * 2 - 1 if i == 1 and within(t, 4.6, 7.2) else 0
+        shadow(img, x - 3, 106, x + 45, 118)
+        d = ImageDraw.Draw(img)
+        machine(d, x + shake, 68, f, lamp2 if i == 1 else 2, not (i == 1 and stopped))
+    if hot:
+        for k in range(3):                                                             # khói nóng
+            u = (t * .9 + k / 3) % 1
+            blob(img, 74 + 8 * math.sin(k * 2 + t * 3), 66 - u * 14, 3 + 3 * u, (150, 150, 160, int(150 * (1 - u))))
+        d = ImageDraw.Draw(img)
+    if within(t, 4.8, 7.6):
+        bubble(d, 90, 40, 'temp', f)
+    elif within(t, 7.6, 9):
+        bubble(d, 90, 40, 'alert', f)
+    elif within(t, 9, 11.8):
+        bubble(d, 90, 40, 'wrench', f)
+        wob = round(3 * math.sin(t * 10))
+        icon(d, 'wrench', 70 + wob, 84, f)
+    elif within(t, 11.8, 13.4):
+        bubble(d, 90, 40, 'check', f)
+
+    # bảng theo dõi: ba thanh A, P, Q và đường OEE
+    box(d, 164, 14, 86, 104, WHITE, 3)
+    d.rectangle([168, 18, 245, 24], fill=NAVY)
+    d.rectangle([170, 20, 196, 22], fill=LIGHT)
+    levels = (key(t, (5.4, .92), (8, .55), (11.6, .55), (14, .92)),
+              key(t, (4.8, .9), (7.2, .68), (11.6, .68), (13.6, .9)),
+              key(t, (4.8, .96), (7, .8), (11.6, .8), (13, .96)))
+    for k, (v, c) in enumerate(zip(levels, (GREEN, BLUE, WATER))):
+        y = 30 + k * 11
+        d.rectangle([170, y, 242, y + 6], fill=LIGHT)
+        d.rectangle([170, y, 170 + round(72 * v), y + 6], fill=c if v > .75 else ORANGE if v > .6 else RED, outline=INK)
+
+    def oee(u):
+        return key(u, (5, .8), (8, .32), (11.6, .3), (14.4, .8))
+
+    d.line([170, 108, 242, 108], fill=PALE)
+    for y in (88, 68):
+        for x in range(170, 243, 4):
+            d.point((x, y), fill=PALE)
+    pts = [(242 - i * 3, 108 - 50 * (oee(t - i * .28) + .02 * math.sin((t - i * .28) * 5))) for i in range(25)]
+    d.line(pts, fill=GREEN if oee(t) > .65 else RED, width=2)
+    d.ellipse([240, pts[0][1] - 2, 244, pts[0][1] + 2], fill=ORANGE, outline=INK)
+    if alarm and f % 6 < 3:
+        icon(d, 'alert', 228, 16, f)
+    return img
+
+
+SCENES = {'quadrone': (scene_quad, 19), 'iot-plant': (scene_iot, 22), 'balance': (scene_balance, 19),
+          'mecanum': (scene_mecanum, 20), 'corexy': (scene_corexy, 22), 'factory': (scene_factory, 16)}
+
+
+def build(name, sheet_dir=None):
+    fn, seconds = SCENES[name]
+    frames = []
+    for i in range(seconds * FPS):
+        art = fn(i / FPS)
+        k = math.ceil(960 / art.width)
+        base = Image.new('RGBA', art.size, BG + (255,))
+        base.alpha_composite(art)
+        frames.append(base.convert('RGB').resize((art.width * k, art.height * k), Image.NEAREST))
+    path = OUT / f'{name}-project-px.webp'
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=1000 // FPS, loop=0, lossless=True, method=4)
+    if sheet_dir:                                                                      # tờ xem nhanh: một khung mỗi giây
+        picks = [frames[i * FPS + FPS // 2].resize((416, 416 * frames[0].height // frames[0].width), Image.NEAREST) for i in range(seconds)]
+        cols, ph = 4, picks[0].height
+        sheet = Image.new('RGB', (cols * 420, (seconds + cols - 1) // cols * (ph + 4)), (120, 120, 130))
+        for i, im in enumerate(picks):
+            sheet.paste(im, (i % cols * 420, i // cols * (ph + 4)))
+        sheet.save(f'{sheet_dir}/{name}.png')
+    print(path.name, seconds, 's', frames[0].size, path.stat().st_size // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    sheet = None
+    if '--sheet' in args:
+        sheet = args[args.index('--sheet') + 1]
+        del args[args.index('--sheet'):args.index('--sheet') + 2]
+    for name in args or SCENES:
+        build(name, sheet)

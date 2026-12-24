@@ -180,14 +180,6 @@ main>section.section .section-heading{margin-bottom:8px}
 .community-board .member-row li>span{flex:none}
 
 /* Game trong mục Lớp học: hai thẻ thấp trên một dòng, thẳng cột với hai clip phía trên */
-.game-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px 4px 0}
-.game-card{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:10px;padding-right:10px;color:var(--ink);text-decoration:none;background:var(--cream);border:2px solid var(--edge);box-shadow:var(--frame)}
-.game-card:hover{border-color:var(--orange)}
-.game-card img{display:block;width:100%;height:100%;min-height:64px;object-fit:cover;border-right:2px solid var(--edge)}
-.game-text{display:grid;gap:1px;padding:7px 0;font-size:14px;line-height:1.5}
-.game-text strong{font:700 15px/1.35 var(--head);color:var(--deep)}
-.game-go{padding:5px 12px;font:700 14px/1.5 var(--head);background:var(--orange);border:2px solid var(--ink)}
-@media (max-width:1150px){.game-row{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:700px){.game-card{grid-template-columns:84px minmax(0,1fr) auto;gap:8px;padding-right:8px}.game-go{padding:5px 9px}}
 /* sáu đề tài: ba cột cho đều hai hàng, ảnh thấp lại để đỡ tốn chỗ */
-@media (min-width:1051px){.project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.project-grid .project-picture{aspect-ratio:2/1;background:#f4f5f7}.project-grid .project-picture img{object-fit:contain!important}}
+@media (min-width:1051px){.project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.project-grid .project-picture{aspect-ratio:2/1;background:#f4f5f7}.project-grid .project-picture img{object-fit:contain!important}
