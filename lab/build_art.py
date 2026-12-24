@@ -572,10 +572,11 @@ def save(fn, name, n=N, suffix='-project-px'):
     print(path.name, f'x{k}', path.stat().st_size // 1024, 'KB')
 
 
-save(scene_mecanum, 'mecanum')
-save(scene_corexy, 'corexy', 32)
-save(scene_factory, 'factory')
-save(scene_quad, 'quadrone', 32)
-save(scene_iot, 'iot-plant')
-for _k, _fn in enumerate((scene_parts, scene_principle, scene_code, scene_vehicles), 1):
-    save(_fn, f'mc1-buoi{_k}', 32 if _fn is scene_vehicles else N, '')
+if __name__ == '__main__':
+    save(scene_mecanum, 'mecanum')
+    save(scene_corexy, 'corexy', 32)
+    save(scene_factory, 'factory')
+    save(scene_quad, 'quadrone', 32)
+    save(scene_iot, 'iot-plant')
+    for _k, _fn in enumerate((scene_parts, scene_principle, scene_code, scene_vehicles), 1):
+        save(_fn, f'mc1-buoi{_k}', 32 if _fn is scene_vehicles else N, '')

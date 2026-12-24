@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cánh tay gắp đồ · RCT Lab</title>
+<meta name="description" content="Game động học cánh tay robot của RCT Lab: tính động học thuận, nghịch để tay máy gắp đồ và drone hứng đúng chỗ.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--deep:#24573f;--edge:#a9dbc0;--green-card:#e0f2e0;--cream:#fffaf0;--orange:#e9803d;--accent:#a34a1b;--peach:#fde6cf;--ink:#2b2b35;--muted:#5e5d66;
+  --mix:linear-gradient(160deg,#cfeed6 0%,#e4f4e4 38%,#fde6cf 62%,#fbc99a 100%);--frame:0 8px 22px rgba(43,43,53,.10)}
+*{box-sizing:border-box}
+html{background:#d6eee2}
+body{margin:0;min-height:100vh;background:var(--mix);background-attachment:fixed;color:var(--ink);font:14px/1.55 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+header{background:var(--cream);border-bottom:2px solid var(--edge)}
+.bar,main{max-width:1080px;margin:0 auto;padding:0 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px;color:var(--deep)}
+.logo{display:block;width:44px;height:36px;overflow:hidden}
+.logo img{display:block;width:143px;height:36px;max-width:none}
+.back{font-weight:600;text-decoration:none;color:var(--deep)}
+main{padding-top:12px;padding-bottom:28px}
+.box{background:var(--cream);border:2px solid var(--edge);box-shadow:var(--frame)}
+.hero{background:var(--peach);padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+h1{margin:0;font-size:19px;line-height:1.35;color:var(--deep)}
+.hero p{margin:0}
+.levels{display:flex;flex-wrap:wrap;gap:6px}
+.levels button{min-height:32px;padding:0 12px;font-weight:700;background:var(--cream);border:2px solid var(--edge)}
+.levels button[aria-pressed="true"]{background:var(--orange);border-color:var(--ink)}
+.levels button:disabled{color:var(--muted);border-style:dashed;cursor:not-allowed}
+.stage{position:relative;margin-top:10px;padding:0;overflow:hidden}
+.stage canvas{display:block;width:100%}
+.hud{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.hud span{padding:1px 8px;background:rgba(255,250,240,.92);border:2px solid var(--edge);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.go{min-height:36px;min-width:104px;padding:0 18px;font-weight:700;background:var(--orange);border:2px solid var(--ink)}
+.go:hover{background:var(--peach)}
+.result{margin-top:10px;padding:10px 14px}
+.result{background:var(--green-card);border-color:#56a07a}
+.result h2{font-size:16px;color:var(--deep)}
+.next{display:inline-flex;align-items:center;margin-top:8px;font-weight:700;background:var(--orange);border-color:var(--ink);text-decoration:none}
+details{margin-top:10px;padding:8px 14px}
+summary{font-weight:700;color:var(--deep);cursor:pointer}
+details p,details ul{margin:6px 0 0}
+.credit{margin:10px 0 0;font-size:12px;color:var(--muted)}
+h2{margin:0 0 4px;font-size:14px;color:var(--accent)}
+.result p{margin:0}
+.result h2{font-size:16px;color:var(--deep)}
+.next{min-height:36px;padding:4px 14px;border:2px solid var(--ink)}
+.panel{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;margin-top:10px;align-items:stretch}
+.panel>div{padding:10px 14px}
+.goal{margin:0;min-height:3.1em}
+.goal b{display:block;color:var(--accent)}
+.given{margin:6px 0 8px;padding:4px 10px;background:var(--green-card);border-left:4px solid var(--orange);font-weight:600;font-variant-numeric:tabular-nums}
+.field{display:grid;grid-template-columns:38px minmax(0,1fr) 92px;align-items:center;gap:8px;margin-top:6px}
+.field label{font-weight:700}
+.field input{width:100%;min-height:36px;padding:4px 10px;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--edge);border-radius:0}
+.field input:disabled{background:var(--cream);color:var(--muted)}
+.field output{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.code .field{grid-template-columns:38px minmax(0,1fr)}
+.code .field output{display:none}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px}
+.go:disabled{opacity:.55;cursor:default}
+.peek{min-height:36px;padding:0 12px;background:var(--cream);border:2px solid var(--edge)}
+.peek:hover{border-color:var(--orange)}
+[hidden]{display:none!important}
+.how{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.hint{margin-top:10px;padding:8px 12px;background:var(--peach);border:2px solid var(--orange)}
+.hint p{margin:0}
+.fx{padding:4px 0;font-weight:600;overflow-wrap:anywhere}
+.fig{display:block;width:100%;max-width:400px;height:auto;margin:0 auto}
+.fig text{font:600 12px "Be Vietnam Pro","Segoe UI",sans-serif;fill:var(--ink)}
+.fig .t{fill:var(--deep)}
+.note{margin:4px 0 0;font-size:13px}
+@media (max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}h1{font-size:18px}.levels{width:100%;display:grid;grid-template-columns:1fr 1fr}.levels button,.go,.peek,.field input{min-height:44px}.goal{min-height:0}.field{grid-template-columns:32px minmax(0,1fr) 78px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><span class="logo" aria-hidden="true"><img src="../assets/rct-brand-source.png" alt=""></span>RCT LAB</a>
+    <a class="back" href="../#teaching">← Về mục Lớp học</a>
+  </div>
+</header>
+<main>
+  <section class="hero box">
+    <div>
+      <h1>Cánh tay gắp đồ</h1>
+      <p>Tính động học thuận và nghịch để tay máy gắp đúng đồ.</p>
+    </div>
+    <div class="levels" role="group" aria-label="Chọn màn">
+      <button type="button" data-level="0">1. Thuận</button>
+      <button type="button" data-level="1">2. Nghịch</button>
+      <button type="button" data-level="2">3. Hướng kẹp</button>
+      <button type="button" data-level="3">4. Viết công thức</button>
+    </div>
+  </section>
+
+  <div class="stage box">
+    <canvas id="view" role="img" aria-label="Cánh tay robot gắp đồ trên tủ và kệ, drone bay tới hứng"></canvas>
+    <div class="hud" aria-hidden="true"><span id="h-k"></span><span id="h-m"></span></div>
+  </div>
+
+  <div class="result box" id="result" role="status" hidden></div>
+
+  <div class="panel">
+    <div class="box">
+      <p class="goal" id="goal" role="status"></p>
+      <p class="given" id="given"></p>
+      <form id="form" novalidate>
+        <div id="fields"></div>
+        <div class="act">
+          <button class="go" id="go" type="submit">Chạy</button>
+          <button class="peek" id="peek" type="button">Xem công thức (bớt 1 sao)</button>
+        </div>
+      </form>
+      <div class="hint" id="hint" hidden></div>
+      <p class="how">Gõ số, hoặc cả biểu thức như 30*cos(40) + 25*cos(75). Các hàm sin, cos, acos, atan2 dùng độ.</p>
+    </div>
+    <div class="box">
+      <h2>Quy ước</h2>
+      <svg class="fig" id="fig2" viewBox="0 0 300 172" role="img" aria-label="Sơ đồ tay hai khâu: góc θ1 đo từ trục x, góc θ2 đo từ phương khâu 1">
+        <g fill="none" stroke="#5e5d66" stroke-width="1.5"><path d="M20 146H280M50 164V14"/><path d="M274 142l6 4-6 4M46 20l4-6 4 6"/></g>
+        <g fill="none" stroke="#8a8576" stroke-dasharray="4 4"><path d="M134.600 115.200L191 94.700M174.600 45.900V146M174.600 45.900H50"/></g>
+        <g fill="none" stroke-linecap="round"><path d="M50 146L134.600 115.200" stroke="#e08a4a" stroke-width="9"/><path d="M134.600 115.200L174.600 45.900" stroke="#e08a4a" stroke-width="8"/></g>
+        <g fill="none" stroke="#24573f" stroke-width="2"><path d="M88 146A38 38 0 0 0 85.700 133"/><path d="M164.700 104.300A32 32 0 0 0 150.600 87.500"/></g>
+        <g fill="#dde4eb" stroke="#3a3a50" stroke-width="2"><circle cx="50" cy="146" r="6"/><circle cx="134.600" cy="115.200" r="6"/><circle cx="174.600" cy="45.900" r="5"/></g>
+        <text x="283" y="160" text-anchor="end">x</text><text x="58" y="20">y</text><text x="34" y="162">O</text><text class="t" x="93" y="142">θ1</text><text class="t" x="166" y="90">θ2</text><text x="84" y="124">L1</text><text x="136" y="78">L2</text><text x="184" y="42">Tay kẹp (x; y)</text>
+      </svg>
+      <svg class="fig" id="fig3" viewBox="0 0 300 172" role="img" aria-label="Sơ đồ tay ba khâu: hướng kẹp φ bằng tổng ba góc, đo từ trục x" hidden>
+        <g fill="none" stroke="#5e5d66" stroke-width="1.5"><path d="M20 146H280M50 164V14"/><path d="M274 142l6 4-6 4M46 20l4-6 4 6"/></g>
+        <g fill="none" stroke="#8a8576" stroke-dasharray="4 4"><path d="M95 92.400L121.800 60.500M156.100 70.200L200 54.200M156.100 70.200H212"/></g>
+        <g fill="none" stroke-linecap="round"><path d="M50 146L95 92.400" stroke="#e08a4a" stroke-width="9"/><path d="M95 92.400L156.100 70.200" stroke="#e08a4a" stroke-width="8"/><path d="M156.100 70.200V106" stroke="#e08a4a" stroke-width="7"/></g>
+        <g fill="none" stroke="#24573f" stroke-width="2"><path d="M80 146A30 30 0 0 0 69.300 123"/><path d="M113 71A28 28 0 0 1 121.300 82.800"/><path d="M182.400 60.600A28 28 0 0 1 164 97"/></g>
+        <g fill="#dde4eb" stroke="#3a3a50" stroke-width="2"><circle cx="50" cy="146" r="6"/><circle cx="95" cy="92.400" r="6"/><circle cx="156.100" cy="70.200" r="6"/></g>
+        <text x="283" y="160" text-anchor="end">x</text><text x="58" y="20">y</text><text x="34" y="162">O</text><text class="t" x="84" y="137">θ1</text><text class="t" x="122" y="66">θ2</text><text class="t" x="188" y="92">θ3</text><text x="52" y="112">L1</text><text x="104" y="104">L2</text><text x="150" y="110" text-anchor="end">L3</text><text x="146" y="52">Cổ tay</text><text x="166" y="124">Tay kẹp, φ = −90°</text>
+      </svg>
+      <p class="note">Gốc O ở khớp 1. Góc dương là ngược chiều kim đồng hồ. θ2 đo từ phương của khâu 1, θ3 đo từ phương của khâu 2. Hướng kẹp φ đo từ trục x: 0° là sang phải, 180° là sang trái, −90° là chúc xuống.</p>
+      <p class="note">Sai số cho phép: 1 cm và 2°. Khớp 1 quay từ −30° đến 210°, khớp 2 và 3 từ −160° đến 160°.</p>
+    </div>
+  </div>
+  <p class="credit">Đồ họa bối cảnh và đồ vật: <a href="https://limezu.itch.io" target="_blank" rel="noopener noreferrer">LimeZu</a> (Modern Interiors).</p>
+</main>
+<script src="art.js?v=3"></script>
+<script src="kin.js?v=3"></script>
+<script src="robot.js?v=3"></script>
+<script src="game.js?v=5"></script>
+</body>
+</html>
