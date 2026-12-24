@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hộp thú ảo cảm biến ESP32 · RCT Lab</title>
+<meta name="description" content="Khóa Hộp thú ảo cảm biến ESP32 của RCT Lab: 4 buổi online về đọc, lọc số đo cảm biến và làm một thú ảo sống trên màn OLED.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--deep:#24573f;--edge:#a9dbc0;--leaf:#a9dbc0;--green-card:#e0f2e0;--cream:#fffaf0;--orange:#e9803d;--accent:#a34a1b;--peach:#fde6cf;--ink:#2b2b35;--muted:#5e5d66;
+  --mix:linear-gradient(160deg,#cfeed6 0%,#e4f4e4 38%,#fde6cf 62%,#fbc99a 100%);--frame:0 8px 22px rgba(43,43,53,.10)}
+*{box-sizing:border-box}
+html{background:#d6eee2}
+body{margin:0;min-height:100vh;background:var(--mix);background-attachment:fixed;color:var(--ink);font:14px/1.6 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header{background:var(--cream);border-bottom:2px solid var(--edge)}
+.bar,main{max-width:1080px;margin:0 auto;padding:0 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:20px;color:var(--deep)}
+.logo{display:block;width:55px;height:45px;overflow:hidden}
+.logo img{display:block;width:179px;height:45px;max-width:none}
+.back{font-weight:600;text-decoration:none;color:var(--deep)}
+main{padding-top:16px;padding-bottom:32px}
+.hero,.session{background:var(--cream);border:2px solid var(--edge);box-shadow:var(--frame)}
+.hero{background:var(--peach);padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 20px}
+h1{margin:0 0 2px;font-size:22px;line-height:1.35;color:var(--deep)}
+.hero p{margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.facts li{display:flex;background:var(--cream);border:2px solid var(--edge);padding:3px 12px;font-weight:700}
+.facts li.signup{padding:0;border:0;background:none}
+.signup a{padding:3px 14px;background:var(--orange);border:2px solid var(--ink);text-decoration:none;white-space:nowrap}
+.signup a[href]:hover{background:var(--cream)}
+.signup a[aria-disabled="true"]{background:var(--cream);border:2px dashed var(--ink);color:var(--muted)}
+h2{margin:18px 0 8px;font-size:18px;color:var(--accent)}
+.sessions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.session{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.session img{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#f4f5f7;border-bottom:2px solid var(--edge)}
+.session div{padding:10px 12px 12px}
+.session .no{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--accent)}
+.session h3{margin:0 0 6px;font-size:15px;line-height:1.35;color:var(--deep);min-height:2.7em;text-wrap:balance}
+.session p{margin:0;font-size:13px}
+@media (max-width:900px){.sessions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.sessions{grid-template-columns:minmax(0,1fr)}.session img{width:60%;margin:0 auto;border-bottom:0}.session{background:var(--cream)}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><span class="logo" aria-hidden="true"><img src="../assets/rct-brand-source.png" alt=""></span>RCT LAB</a>
+    <a class="back" href="../#teaching">← Về mục Lớp học</a>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="ten-lop">
+    <div>
+      <h1 id="ten-lop">Hộp thú ảo cảm biến ESP32</h1>
+      <p>Đi từ đọc cảm biến đến một thú ảo đổi tâm trạng theo căn phòng của bạn.</p>
+    </div>
+    <ul class="facts">
+      <li>4 buổi</li><li>Online</li><li>500k</li>
+      <li class="signup"><a data-register aria-disabled="true">Link đăng ký (sắp mở)</a></li>
+    </ul>
+  </section>
+
+  <h2>Nội dung khóa học</h2>
+  <ol class="sessions">
+    <li class="session">
+      <img src="../assets/mc2-buoi1.webp?v=1" width="960" height="640" alt="Bảng mạch cảm biến nhiệt ẩm, ánh sáng và nút chạm nối vào ESP32, số đo hiện trên màn OLED">
+      <div>
+        <span class="no">Buổi 1</span>
+        <h3>Giác quan: đọc cảm biến và hiển thị</h3>
+        <p>Làm quen ESP32-C3 và cách đấu dây. Đọc nhiệt độ, độ ẩm và ánh sáng qua I2C, đọc nút chạm qua chân số; hiện số đo lên màn OLED.</p>
+      </div>
+    </li>
+    <li class="session">
+      <img src="../assets/mc2-buoi2.webp?v=1" width="960" height="640" alt="Micro thu tiếng ồn, màn hình hiện đường số đo thô, đường đã lọc và hai ngưỡng">
+      <div>
+        <span class="no">Buổi 2</span>
+        <h3>Xử lý số đo: lọc nhiễu, hiệu chuẩn và đặt ngưỡng</h3>
+        <p>Đọc âm thanh bằng ADC. Lọc nhiễu bằng trung bình trượt, hiệu chuẩn cảm biến, đặt ngưỡng có trễ; vẽ đồ thị số đo lên OLED.</p>
+      </div>
+    </li>
+    <li class="session">
+      <img src="../assets/mc2-buoi3.webp?v=1" width="960" height="640" alt="Màn OLED hiện thú ảo lần lượt bình thường, ngủ, nóng và cáu">
+      <div>
+        <span class="no">Buổi 3</span>
+        <h3>Thú ảo biết cảm xúc: lập trình máy trạng thái</h3>
+        <p>Vẽ mắt, miệng và cử động trên OLED. Tối thì thú ngủ, nóng thì đổ mồ hôi, ồn thì cáu; chạy nhiều việc cùng lúc mà không dùng delay.</p>
+      </div>
+    </li>
+    <li class="session">
+      <img src="../assets/mc2-buoi4.webp?v=1" width="960" height="640" alt="Hộp thú ảo hoàn chỉnh gửi số đo qua WiFi lên điện thoại">
+      <div>
+        <span class="no">Buổi 4</span>
+        <h3>Sản phẩm: hộp thú ảo kết nối với điện thoại</h3>
+        <p>Tính sức khỏe của thú theo thời gian và lưu lại khi mất điện. Xem số đo trên điện thoại qua WiFi, lắp hộp và quay video giới thiệu.</p>
+      </div>
+    </li>
+  </ol>
+</main>
+<script>
+// Dán link Google Form của lớp này vào đây, ô đăng ký sẽ tự mở.
+const FORM_URL = "";
+if (FORM_URL) document.querySelectorAll("[data-register]").forEach(a => {
+  a.href = FORM_URL; a.target = "_blank"; a.rel = "noopener";
+  a.removeAttribute("aria-disabled"); a.textContent = "Link đăng ký ↗";
+});
+</script>
+</body>
+</html>

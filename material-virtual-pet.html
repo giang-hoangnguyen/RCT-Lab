@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#205b3c">
+  <title>Thú ảo đổi tâm trạng như thế nào? · RCT Lab</title>
+  <link rel="icon" type="image/svg+xml" href="assets/rct-network-icon.svg">
+  <style>
+    :root{--navy:#205b3c;--ink:#171c23;--body:#2c3e35;--muted:#5b7266;--line:#cee7da;--card:rgba(255,255,255,.78);--orange:#e9803d;--tag:#b4531f;--blue:#39bc76;
+      --shadow:0 1px 2px rgba(32,91,60,.05),0 6px 18px rgba(32,91,60,.06)}
+    *{box-sizing:border-box}
+    html{background:#e9f7f0}
+    body{margin:0;background:linear-gradient(160deg,#d8f2e4 0%,#e9f7f0 36%,#fde9d6 66%,#fbcfa3 100%);background-attachment:fixed;color:var(--ink);font:15px/1.6 "Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    main{max-width:880px;margin:0 auto;padding:22px 20px 56px}
+    a.back{display:inline-block;color:var(--navy);font-weight:600;text-decoration:none;font-size:14px;margin-bottom:14px}
+    a.back:hover{color:var(--tag)}
+    .tag{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tag)}
+    h1{color:var(--navy);font-size:clamp(26px,4.4vw,36px);line-height:1.15;font-weight:700;margin:4px 0 8px;letter-spacing:-.01em}
+    .lede{color:var(--muted);font-size:16px;margin:0 0 18px}
+    h2{font-size:20px;line-height:1.25;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+    h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;font-size:14px;flex-shrink:0;box-shadow:2px 2px 0 var(--orange)}
+    h3{font-size:15.5px;font-weight:600;margin:12px 0 4px}
+    p,li{color:var(--body)}
+    p{margin:0 0 10px}
+    ul{margin:0 0 10px;padding-left:20px}
+    li{margin-bottom:4px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-top:14px}
+    .clip{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#ebf7f1}
+    .clip video{display:block;width:100%;height:auto;aspect-ratio:3/2}
+    table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 4px}
+    th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;text-align:center;padding:7px 6px;border-bottom:1px solid var(--line)}
+    th:first-child,td:first-child{text-align:left}
+    td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+    tr:last-child td{border-bottom:0}
+    .p{color:#c4581f;font-weight:700}.m{color:var(--navy);font-weight:700}.z{color:#8ea297;font-weight:700}
+    .eq{font:600 14px/1.9 Consolas,"SFMono-Regular",monospace;color:var(--navy);background:#f4fbf7;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0 10px;overflow-x:auto;white-space:pre}
+    .note{border-left:3px solid var(--orange);background:#fff7ef;border-radius:0 10px 10px 0;padding:10px 14px;margin:8px 0 2px}
+    .scroll{overflow-x:auto}
+    @media (max-width:560px){main{padding:16px 16px 40px}.card{padding:16px}td,th{padding:6px 4px}}
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html#teaching">← RCT Lab · Tài liệu</a>
+  <span class="tag">Nguyên lý / Thú ảo</span>
+  <h1>Thú ảo đổi tâm trạng như thế nào?</h1>
+  <p class="lede">Từ số đo của căn phòng đến nét mặt trên màn OLED.</p>
+
+  <figure class="clip"><video id="clip" muted loop playsinline preload="metadata" controls poster="assets/pet-clip-poster.png?v=1" aria-label="Clip minh họa: bốn cảm biến, năm tâm trạng và máy trạng thái của thú ảo"><source src="assets/pet-clip.mp4?v=1" type="video/mp4"><source src="assets/pet-clip.webm?v=1" type="video/webm"></video></figure>
+
+  <section class="card">
+    <h2><span class="n">1</span>Bốn giác quan</h2>
+    <p>Hộp thú ảo dùng ESP32-C3 và bốn cảm biến. Mỗi cảm biến có một cách gửi số đo về vi điều khiển.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Cảm biến</th><th>Đo</th><th>Tín hiệu</th><th>Cách đọc</th></tr></thead>
+      <tbody>
+        <tr><td>AHT20</td><td>nhiệt độ, độ ẩm</td><td>I2C</td><td style="text-align:left">địa chỉ 0x38</td></tr>
+        <tr><td>BH1750</td><td>ánh sáng (lx)</td><td>I2C</td><td style="text-align:left">địa chỉ 0x23 hoặc 0x5C</td></tr>
+        <tr><td>MAX4466</td><td>âm thanh</td><td>analog</td><td style="text-align:left">chân ADC</td></tr>
+        <tr><td>TTP223</td><td>chạm</td><td>số</td><td style="text-align:left">mức cao khi chạm</td></tr>
+      </tbody>
+    </table></div>
+    <p>AHT20, BH1750 và màn OLED dùng chung hai dây I2C (SDA, SCL). Mỗi thiết bị có địa chỉ riêng nên không lẫn nhau.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Từ số đo đến tâm trạng</h2>
+    <p>Mỗi tâm trạng gắn với một điều kiện. Các ngưỡng dưới đây là ví dụ dùng trong clip; bạn tự chỉnh theo căn phòng của mình.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Tâm trạng</th><th>Bắt đầu khi</th><th>Kết thúc khi</th></tr></thead>
+      <tbody>
+        <tr><td>Vui</td><td>được chạm</td><td>thả tay</td></tr>
+        <tr><td>Cáu</td><td>độ ồn trên 70 %</td><td>độ ồn dưới 50 %</td></tr>
+        <tr><td>Ngủ</td><td>ánh sáng dưới 40 lx</td><td>ánh sáng trên 60 lx</td></tr>
+        <tr><td>Nóng</td><td>nhiệt độ trên 32 °C</td><td>nhiệt độ dưới 30 °C</td></tr>
+        <tr><td>Bình thường</td><td>không có điều kiện nào ở trên</td><td></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">Khi nhiều điều kiện cùng đúng, thú chọn theo thứ tự trong bảng. Ví dụ phòng vừa tối vừa ồn thì thú cáu, chưa ngủ được.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Máy trạng thái</h2>
+    <p>Máy trạng thái là cách tổ chức chương trình: tại mỗi thời điểm thú chỉ ở một trạng thái, và chỉ đổi khi điều kiện chuyển xảy ra. Nhờ vậy phần đọc cảm biến, phần quyết định và phần vẽ hình tách riêng, dễ sửa và dễ thêm tâm trạng mới.</p>
+    <div class="eq">đọc cảm biến, lọc số đo
+cập nhật từng điều kiện: ồn, tối, nóng
+nếu đang chạm:       trạng thái = VUI
+còn không, nếu ồn:   trạng thái = CÁU
+còn không, nếu tối:  trạng thái = NGỦ
+còn không, nếu nóng: trạng thái = NÓNG
+còn lại:             trạng thái = BÌNH THƯỜNG
+vẽ khuôn mặt theo trạng thái</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Vẽ thú trên OLED</h2>
+    <p>Màn OLED 0,96 inch có 128 × 64 điểm, mỗi điểm chỉ sáng hoặc tắt. Khuôn mặt được ghép từ vài hình đơn giản: đầu, tai, hai mắt, miệng. Đổi tâm trạng là đổi hình mắt và miệng.</p>
+    <p>Thú trông sống động nhờ những chuyển động nhỏ: chớp mắt vài giây một lần, nhấp nhô theo nhịp thở, chữ Z bay lên khi ngủ.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">5</span>Nhiều việc cùng lúc</h2>
+    <p>Hàm <b>delay</b> làm cả chương trình đứng chờ: thú ngừng cử động và không nhận ra bạn đang chạm. Thay vào đó, mỗi việc có chu kỳ riêng và tự kiểm tra đã đến giờ chạy chưa.</p>
+    <div class="eq">nếu millis() - lần_vẽ  &gt;= 40:    vẽ khung hình mới
+nếu millis() - lần_đo  &gt;= 500:   đọc nhiệt độ, ánh sáng
+nút chạm: đọc ở mọi vòng lặp</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">6</span>Lưu ý khi làm thật</h2>
+    <ul>
+      <li>ESP32 tỏa nhiệt khi bật WiFi. Đặt cảm biến nhiệt xa vi điều khiển và chừa khe thoáng, nếu không số đo sẽ cao hơn nhiệt độ phòng.</li>
+      <li>Cảm biến ánh sáng cần cửa sổ hở hoặc trong suốt. Ánh sáng từ màn OLED cũng có thể lọt vào khi phòng tối.</li>
+      <li>MAX4466 chỉ cho biết ồn hay yên một cách tương đối, không thay được máy đo dB.</li>
+      <li>OLED có thể bị lưu ảnh nếu hiện mãi một hình. Cho thú di chuyển nhẹ và tắt bớt điểm sáng khi ngủ.</li>
+    </ul>
+  </section>
+</main>
+<script>
+  // Clip tự phát không tiếng khi cuộn tới, trừ khi người xem bật giảm chuyển động
+  (function () {
+    var v = document.getElementById('clip');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!v || reduce || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+    }, { threshold: .35 }).observe(v);
+  })();
+</script>
+</body>
+</html>

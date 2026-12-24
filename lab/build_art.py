@@ -1,6 +1,6 @@
-"""Vẽ ảnh minh họa bốn buổi học thành assets/mc1-buoi*.webp (ảnh động) và giữ các nét vẽ dùng chung.
+"""Vẽ ảnh minh họa các buổi học thành assets/mc1-buoi*.webp, mc2-buoi*.webp (ảnh động) và giữ các nét vẽ dùng chung.
 Ảnh sáu đề tài nằm ở build_motion.py. Tự vẽ bằng PIL trên nền xám nhạt, không dùng sprite ngoài.
-Chạy từ thư mục site: py lab/build_art.py [--preview thư_mục]
+Chạy từ thư mục site: py lab/build_art.py [mc1|mc2] [--preview thư_mục]
 """
 import math
 import sys
@@ -295,6 +295,216 @@ def scene_vehicles(f):
     return img
 
 
+# ---------- Lớp hộp thú ảo cảm biến: ảnh cho 4 buổi ----------
+GLASS, LIT, DIM = (18, 30, 40), (214, 240, 248), (74, 104, 118)
+
+
+def oled(d, x, y, w, h):
+    """Màn OLED: board đen, kính tối, bốn chân cắm phía trên."""
+    box(d, x, y, w, h, DARK, 2)
+    d.rectangle([x + 3, y + 3, x + w - 4, y + h - 4], fill=GLASS)
+
+
+def pet(d, x, y, mood, f):
+    """Thú trên màn OLED, đầu rộng 31 px, tâm tại (x, y)."""
+    if mood == 'happy':
+        y -= f // 2 % 2 * 2
+    elif mood == 'angry':
+        x += f % 2
+    for sx in (-1, 1):                             # hai tai
+        d.polygon([(x + sx * 14, y - 14), (x + sx * 13, y - 3), (x + sx * 4, y - 8)], fill=LIT)
+    d.ellipse([x - 15, y - 9, x + 15, y + 11], fill=LIT)
+    for e in (x - 6, x + 6):
+        if mood == 'sleep':
+            d.line([(e - 3, y), (e - 1, y + 1), (e + 1, y + 1), (e + 3, y)], fill=GLASS)
+        elif mood == 'happy':
+            d.line([(e - 3, y + 1), (e, y - 2), (e + 3, y + 1)], fill=GLASS)
+        elif mood == 'hot':
+            d.rectangle([e - 3, y - 1, e + 3, y], fill=GLASS)
+            d.rectangle([e - 1, y + 1, e + 1, y + 2], fill=GLASS)
+        elif mood == 'angry':
+            t = 1 if e < x else -1
+            d.line([e - 3 * t, y - 4, e + 3 * t, y - 1], fill=GLASS)
+            d.rectangle([e - 1, y, e + 1, y + 2], fill=GLASS)
+        elif f % 16 == 14:                                         # chớp mắt
+            d.line([e - 2, y, e + 2, y], fill=GLASS)
+        else:
+            d.rectangle([e - 1, y - 3, e + 1, y + 2], fill=GLASS)
+            d.point((e - 1, y - 2), fill=WHITE)
+    if mood == 'hot':
+        d.rectangle([x - 2, y + 5, x + 2, y + 8], fill=GLASS)
+        d.rectangle([x - 1, y + 6, x + 1, y + 8 + f % 2], fill=LIT)
+        for k, sx in enumerate((-20, 20)):
+            v = y - 8 + (f * 2 + k * 9) % 18
+            d.rectangle([x + sx, v, x + sx + 1, v + 2], fill=LIT)
+    elif mood == 'angry':
+        d.line([(x - 4, y + 7), (x - 2, y + 5), (x, y + 7), (x + 2, y + 5), (x + 4, y + 7)], fill=GLASS)
+    elif mood == 'sleep':
+        d.point((x, y + 5), fill=GLASS)
+        for k in range(2):
+            u = (f // 2 + k * 4) % 8
+            zx, zy = x + 17 + u, y - 5 - u
+            d.line([(zx, zy), (zx + 3, zy), (zx, zy + 3), (zx + 3, zy + 3)], fill=LIT)
+    else:
+        d.line([(x - 4, y + 4), (x - 2, y + 6), (x, y + 4), (x + 2, y + 6), (x + 4, y + 4)], fill=GLASS)
+        if mood == 'happy':
+            for sx, sy in ((-22, -4), (20, -8)):
+                hx, hy = x + sx, y + sy + f % 4 // 2
+                d.point([(hx, hy), (hx + 2, hy), (hx + 1, hy + 2)], fill=LIT)
+                d.line([hx, hy + 1, hx + 2, hy + 1], fill=LIT)
+
+
+def sun(d, cx, cy, f):
+    for k in range(8):
+        a = k * math.pi / 4 + f * math.pi / 32
+        d.line([cx + 7 * math.cos(a), cy + 7 * math.sin(a), cx + 10 * math.cos(a), cy + 10 * math.sin(a)], fill=ORANGE)
+    d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(240, 186, 60), outline=INK)
+
+
+def scene_senses(f):
+    """Buổi 1: cảm biến nhiệt ẩm, cảm biến sáng, nút chạm nối vào ESP32, số đo hiện lên OLED."""
+    img = Image.new('RGBA', (W, H))
+    shadow(img, 10, 100, 182, 116)
+    d = ImageDraw.Draw(img)
+    wire(d, [(40, 46), (60, 46), (60, 66), (78, 66)], f, ORANGE)
+    wire(d, [(40, 74), (78, 74)], f, ORANGE)
+    wire(d, [(40, 100), (60, 100), (60, 82), (78, 82)], f, ORANGE)
+    wire(d, [(108, 74), (122, 74)], f, BLUE)
+    pcb(d, 16, 36, 24, 20)                                         # nhiệt ẩm
+    box(d, 21, 40, 12, 11, WHITE)
+    for y in (43, 45, 47):
+        d.line([24, y, 29, y], fill=MID)
+    pcb(d, 16, 64, 24, 20)                                         # ánh sáng
+    d.ellipse([21, 67, 33, 79], fill=SKY, outline=INK)
+    d.rectangle([25, 71, 29, 75], fill=ORANGE if f % 8 < 4 else ORANGE2)
+    pcb(d, 16, 92, 24, 16)                                         # nút chạm
+    r = f // 2 % 4
+    d.ellipse([22, 94, 34, 105], fill=ORANGE, outline=INK)
+    d.ellipse([26, 98, 30, 101], fill=WHITE if r < 2 else ORANGE2)
+    sun(d, 50, 28, f)
+    pcb(d, 78, 58, 30, 32)                                         # ESP32-C3
+    box(d, 86, 66, 14, 14, DARK)
+    d.rectangle([89, 57, 97, 62], fill=PALE, outline=INK)
+    d.rectangle([102, 84, 104, 86], fill=ORANGE if f % 8 < 4 else LIGHT)
+    oled(d, 122, 44, 58, 48)
+    level = (0.55 + .1 * math.sin(f / N * math.tau), .75 + .15 * math.sin(f / N * math.tau + 1), 1 if r < 2 else 0)
+    for k, v in enumerate(level):
+        y = 52 + k * 12
+        d.rectangle([128, y, 133, y + 5], fill=(ORANGE, (240, 186, 60), BLUE)[k])
+        d.rectangle([138, y, 172, y + 5], outline=DIM)
+        if v:
+            d.rectangle([139, y + 1, 139 + round(32 * v), y + 4], fill=LIT)
+    return img
+
+
+def scene_signal(f):
+    """Buổi 2: micro thu tiếng ồn, đường thô nhảy và đường đã lọc nằm giữa hai ngưỡng."""
+    img = Image.new('RGBA', (W, H))
+    shadow(img, 12, 98, 180, 112)
+    d = ImageDraw.Draw(img)
+    for k in range(3):                                             # sóng âm tới
+        r = 8 + (f + k * 5) % 15
+        d.arc([30 - r, 34 - r, 30 + r, 34 + r], 200, 340, fill=ORANGE if r < 16 else PALE)
+    wire(d, [(46, 74), (66, 74)], f, ORANGE)
+    pcb(d, 14, 50, 32, 46)
+    d.ellipse([19, 52, 41, 74], fill=PALE, outline=INK)
+    d.ellipse([23, 56, 37, 70], fill=DARK, outline=INK)
+    for x, y in ((27, 60), (32, 60), (27, 65), (32, 65), (30, 62)):
+        d.point((x, y), fill=LIGHT)
+    box(d, 22, 80, 16, 9, BLUE)
+    d.ellipse([27, 81, 33, 87], fill=LIGHT, outline=INK)
+    box34(d, 66, 28, 112, 6, 66, PALE, MID, DARK)
+    d.rectangle([71, 38, 172, 86], fill=GLASS)
+    for y in (52, 70):
+        for x in range(72, 172, 6):
+            d.line([x, y, x + 2, y], fill=(150, 82, 60))
+    noise = [(-7, 5, 9, -4, 2, -9, 7, -2, 6, -8, 3, 8, -5, 1, -6, 4)[k % 16] for k in range(16)]
+    base = lambda k: 61 - 14 * math.sin(k / 32 * math.tau)
+    pts, soft = [], []
+    for i in range(34):
+        k = (i + f * 2) % 32
+        win = [base(k - j) + noise[(k - j) % 16] * .9 for j in range(8)]
+        pts.append((72 + i * 3, round(base(k) + noise[k % 16] * .9)))
+        soft.append((72 + i * 3, round(sum(win) / 8)))
+    d.line(pts, fill=DIM)
+    d.line(soft, fill=ORANGE, width=2)
+    d.rectangle([172, 38, 175, 86], fill=MID)
+    for x in (74, 84):
+        d.rectangle([x, 90, x + 5, 93], fill=LIGHT, outline=INK)
+    d.rectangle([164, 89, 169, 93], fill=ORANGE, outline=INK)
+    return img
+
+
+def scene_moods(f):
+    """Buổi 3: màn OLED lớn, thú lần lượt bình thường, ngủ, nóng, cáu; đèn trạng thái bên dưới."""
+    img = Image.new('RGBA', (W, H))
+    shadow(img, 34, 104, 158, 116)
+    d = ImageDraw.Draw(img)
+    step = f // 16 % 4
+    mood = ('calm', 'sleep', 'hot', 'angry')[step]
+    box34(d, 40, 26, 112, 6, 74, PALE, MID, DARK)
+    oled(d, 48, 36, 74, 50)
+    pet(d, 85, 62, mood, f)
+    for k in range(4):                                             # bốn đèn trạng thái, sáng theo tâm trạng
+        y = 40 + k * 12
+        d.ellipse([130, y, 137, y + 7], fill=(BLUE, SKY, ORANGE, RUST)[k] if k == step else DARK, outline=INK)
+        d.rectangle([141, y + 3, 146, y + 4], fill=LIGHT if k == step else DARK)
+    for x in (56, 64, 72):
+        d.rectangle([x, 92, x + 4, 95], fill=LIGHT, outline=INK)
+    if mood == 'calm':
+        sun(d, 24, 26, f)
+    elif mood == 'sleep':
+        for px in range(-6, 7):
+            for py in range(-6, 7):
+                if px * px + py * py <= 36 and (px - 4) ** 2 + (py + 2) ** 2 > 28:
+                    d.point((24 + px, 26 + py), fill=(240, 186, 60))
+        for k, (x, y) in enumerate(((12, 14), (34, 16), (16, 40))):
+            d.point((x, y), fill=ORANGE if (f // 3 + k) % 3 else PALE)
+    elif mood == 'hot':
+        box(d, 21, 12, 7, 24, WHITE, 2)
+        d.ellipse([18, 32, 30, 44], fill=(214, 70, 58), outline=INK)
+        d.rectangle([23, 20 - f % 16 // 4, 25, 36], fill=(214, 70, 58))
+    else:
+        d.polygon([(14, 24), (19, 24), (27, 16), (27, 38), (19, 31), (14, 31)], fill=PALE, outline=INK)
+        for k in range(1 + f % 3):
+            d.arc([26 - k * 4, 20 - k * 4, 34 + k * 4, 34 + k * 4], -55, 55, fill=ORANGE2)
+    return img
+
+
+def scene_product(f):
+    """Buổi 4: hộp hoàn chỉnh có thú vui, gửi số đo qua WiFi lên điện thoại."""
+    img = Image.new('RGBA', (W, H))
+    shadow(img, 12, 100, 116, 114)
+    shadow(img, 140, 100, 178, 110)
+    d = ImageDraw.Draw(img)
+    box34(d, 16, 28, 92, 10, 68, WHITE, LIGHT, PALE)               # hộp in 3D
+    box(d, 50, 27, 24, 7, ORANGE, 2)                               # chỗ vuốt trên nóc
+    oled(d, 26, 44, 72, 44)
+    pet(d, 62, 67, 'happy', f)
+    for x in range(28, 44, 4):
+        d.line([x, 92, x, 97], fill=MID)
+    d.ellipse([58, 90, 65, 97], fill=SKY, outline=INK)
+    for x in (84, 88, 92):
+        for y in (92, 96):
+            d.point((x, y), fill=INK)
+    for k in range(3):                                             # sóng WiFi
+        r = 5 + k * 5
+        d.arc([118 - r, 62 - r, 118 + r, 62 + r], -50, 50, fill=BLUE if f // 2 % 4 > k else PALE, width=2)
+    box(d, 142, 36, 36, 66, DARK, 4)                               # điện thoại
+    d.rectangle([145, 42, 174, 94], fill=WHITE)
+    d.rectangle([145, 42, 174, 49], fill=BLUE)
+    d.rectangle([148, 45, 160, 46], fill=WHITE)
+    for k, (c, v) in enumerate(((ORANGE, .6), ((240, 186, 60), .8), (BLUE, .35))):
+        y = 54 + k * 7
+        d.rectangle([148, y, 150, y + 3], fill=c)
+        d.rectangle([153, y, 171, y + 3], fill=LIGHT)
+        d.rectangle([153, y, 153 + round(18 * (v + .08 * math.sin(f / N * math.tau + k))), y + 3], fill=c)
+    pts = [(148 + i * 2, round(84 - 5 * math.sin((i + f) / N * math.tau))) for i in range(12)]
+    d.line(pts, fill=BLUE, width=1)
+    d.line([158, 98, 161, 98], fill=PALE)
+    return img
+
+
 def save(fn, name, n=N, suffix=''):
     layers = [fn(f) for f in range(n)]
     boxes = [im.getbbox() for im in layers]
@@ -314,5 +524,8 @@ def save(fn, name, n=N, suffix=''):
 
 
 if __name__ == '__main__':
-    for _k, _fn in enumerate((scene_parts, scene_principle, scene_code, scene_vehicles), 1):
-        save(_fn, f'mc1-buoi{_k}', 32 if _fn is scene_vehicles else N)
+    LESSONS = {'mc1': ((scene_parts, N), (scene_principle, N), (scene_code, N), (scene_vehicles, 32)),
+               'mc2': ((scene_senses, N), (scene_signal, N), (scene_moods, 64), (scene_product, N))}
+    for _name in [a for a in sys.argv[1:] if a in LESSONS] or LESSONS:
+        for _k, (_fn, _n) in enumerate(LESSONS[_name], 1):
+            save(_fn, f'{_name}-buoi{_k}', _n)

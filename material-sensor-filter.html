@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#205b3c">
+  <title>Vì sao phải lọc số đo cảm biến? · RCT Lab</title>
+  <link rel="icon" type="image/svg+xml" href="assets/rct-network-icon.svg">
+  <style>
+    :root{--navy:#205b3c;--ink:#171c23;--body:#2c3e35;--muted:#5b7266;--line:#cee7da;--card:rgba(255,255,255,.78);--orange:#e9803d;--tag:#b4531f;--blue:#39bc76;
+      --shadow:0 1px 2px rgba(32,91,60,.05),0 6px 18px rgba(32,91,60,.06)}
+    *{box-sizing:border-box}
+    html{background:#e9f7f0}
+    body{margin:0;background:linear-gradient(160deg,#d8f2e4 0%,#e9f7f0 36%,#fde9d6 66%,#fbcfa3 100%);background-attachment:fixed;color:var(--ink);font:15px/1.6 "Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    main{max-width:880px;margin:0 auto;padding:22px 20px 56px}
+    a.back{display:inline-block;color:var(--navy);font-weight:600;text-decoration:none;font-size:14px;margin-bottom:14px}
+    a.back:hover{color:var(--tag)}
+    .tag{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tag)}
+    h1{color:var(--navy);font-size:clamp(26px,4.4vw,36px);line-height:1.15;font-weight:700;margin:4px 0 8px;letter-spacing:-.01em}
+    .lede{color:var(--muted);font-size:16px;margin:0 0 18px}
+    h2{font-size:20px;line-height:1.25;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+    h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;font-size:14px;flex-shrink:0;box-shadow:2px 2px 0 var(--orange)}
+    h3{font-size:15.5px;font-weight:600;margin:12px 0 4px}
+    p,li{color:var(--body)}
+    p{margin:0 0 10px}
+    ul{margin:0 0 10px;padding-left:20px}
+    li{margin-bottom:4px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-top:14px}
+    .clip{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#ebf7f1}
+    .clip video{display:block;width:100%;height:auto;aspect-ratio:3/2}
+    table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 4px}
+    th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;text-align:center;padding:7px 6px;border-bottom:1px solid var(--line)}
+    th:first-child,td:first-child{text-align:left}
+    td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+    tr:last-child td{border-bottom:0}
+    .p{color:#c4581f;font-weight:700}.m{color:var(--navy);font-weight:700}.z{color:#8ea297;font-weight:700}
+    .eq{font:600 14px/1.9 Consolas,"SFMono-Regular",monospace;color:var(--navy);background:#f4fbf7;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0 10px;overflow-x:auto;white-space:pre}
+    .note{border-left:3px solid var(--orange);background:#fff7ef;border-radius:0 10px 10px 0;padding:10px 14px;margin:8px 0 2px}
+    .scroll{overflow-x:auto}
+    @media (max-width:560px){main{padding:16px 16px 40px}.card{padding:16px}td,th{padding:6px 4px}}
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html#teaching">← RCT Lab · Tài liệu</a>
+  <span class="tag">Nguyên lý / Lọc nhiễu</span>
+  <h1>Vì sao phải lọc số đo cảm biến?</h1>
+  <p class="lede">Hai kỹ thuật nhỏ giúp thú ảo không chập chờn: trung bình trượt và ngưỡng có trễ.</p>
+
+  <figure class="clip"><video id="clip" muted loop playsinline preload="metadata" controls poster="assets/filter-clip-poster.png?v=1" aria-label="Clip minh họa: số đo thô, trung bình trượt, một ngưỡng và hai ngưỡng"><source src="assets/filter-clip.mp4?v=1" type="video/mp4"><source src="assets/filter-clip.webm?v=1" type="video/webm"></video></figure>
+
+  <section class="card">
+    <h2><span class="n">1</span>Số đo thô luôn nhảy</h2>
+    <p>Để yên cảm biến trong phòng, các số đọc liên tiếp vẫn khác nhau một chút. Nguyên nhân có thể là nhiễu điện, nguồn không ổn định, độ phân giải của bộ ADC hoặc chính môi trường thay đổi.</p>
+    <p>Có hai loại sai lệch. <b>Nhiễu</b> làm số đo dao động quanh một giá trị, giảm được bằng cách lọc. <b>Sai số hệ thống</b> làm số đo lệch đều về một phía, phải hiệu chuẩn.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Trung bình trượt</h2>
+    <p>Lấy trung bình của N mẫu gần nhất. Mỗi khi có mẫu mới, bỏ mẫu cũ nhất và tính lại.</p>
+    <div class="eq">y[k] = ( x[k] + x[k−1] + … + x[k−N+1] ) / N</div>
+    <p>Nếu nhiễu ở các mẫu độc lập với nhau, độ lệch chuẩn của nhiễu giảm √N lần. Với N = 8, nhiễu còn khoảng 35 %.</p>
+    <div class="note">Đổi lại, số đo đã lọc đến trễ khoảng (N − 1)/2 mẫu. N càng lớn thì càng mượt nhưng phản ứng càng chậm.</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Một ngưỡng thì chập chờn</h2>
+    <p>Giả sử thú ngủ khi ánh sáng dưới 50 lx. Lúc trời tối dần, số đo dao động quanh 50 lx và cắt qua ngưỡng nhiều lần, nên thú ngủ rồi lại thức liên tục. Trong clip, cùng một buổi tối mô phỏng, thú đổi trạng thái 9 lần.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Ngưỡng có trễ</h2>
+    <p>Dùng hai ngưỡng thay cho một: dưới 40 lx mới ngủ, trên 60 lx mới thức. Ở giữa hai ngưỡng, thú giữ nguyên trạng thái đang có.</p>
+    <div class="eq">nếu đang thức và ánh sáng &lt; 40:  ngủ
+nếu đang ngủ  và ánh sáng &gt; 60:  thức</div>
+    <p>Với cùng dữ liệu, thú chỉ đổi trạng thái 1 lần. Khoảng cách giữa hai ngưỡng nên lớn hơn biên độ dao động của nhiễu. Máy điều hòa và tủ lạnh cũng dùng cách này để không bật tắt liên tục.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">5</span>Hiệu chuẩn</h2>
+    <p>Đặt cảm biến cạnh một nhiệt kế tin cậy, chờ hai bên ổn định rồi ghi lại độ lệch. Với sai số lệch đều, chỉ cần cộng một hằng số:</p>
+    <div class="eq">T_đúng ≈ T_đo + b,   b = T_chuẩn − T_đo</div>
+    <p>Nếu độ lệch thay đổi theo nhiệt độ, đo ở hai điểm cách xa nhau và dùng đường thẳng T_đúng ≈ a·T_đo + b.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">6</span>Riêng với âm thanh</h2>
+    <p>Micro cho ra dạng sóng dao động quanh một mức giữa, nên lấy trung bình trực tiếp sẽ chỉ ra mức giữa đó, không cho biết phòng ồn hay yên. Hãy lấy biên độ trong một khoảng ngắn, ví dụ 50 ms, rồi mới lọc.</p>
+    <div class="eq">độ ồn = giá trị lớn nhất − giá trị nhỏ nhất   (trong 50 ms)</div>
+  </section>
+</main>
+<script>
+  // Clip tự phát không tiếng khi cuộn tới, trừ khi người xem bật giảm chuyển động
+  (function () {
+    var v = document.getElementById('clip');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!v || reduce || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+    }, { threshold: .35 }).observe(v);
+  })();
+</script>
+</body>
+</html>

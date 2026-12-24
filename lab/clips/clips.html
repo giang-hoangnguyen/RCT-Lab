@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<!-- Hai clip của lớp Hộp thú ảo cảm biến. Mở trực tiếp để xem thử (?clip=pet hoặc ?clip=filter); xuất mp4, webm bằng render.mjs. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=block">
+<style>body{margin:0;background:#888}canvas{display:block;width:810px;height:540px}</style></head>
+<body><canvas id="c" width="1620" height="1080"></canvas>
+<script>
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const INK = '#171c23', NAVY = '#205b3c', MUTED = '#4f6659', ORANGE = '#e9803d', TAG = '#b4531f', LEAF = '#8cc7a8', GREEN = '#1fae66', CREAM = '#fffaf0';
+const FPS = 30;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = u => u * u * (3 - 2 * u);
+const show = (t, a, b, d = .45) => ease(clamp((t - a) / d)) * ease(clamp((b - t) / d));      // hiện ở a, tắt ở b
+function key(t, ...p) {
+  if (t <= p[0][0]) return p[0][1];
+  for (let i = 1; i < p.length; i++) if (t <= p[i][0]) return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * ease((t - p[i - 1][0]) / (p[i][0] - p[i - 1][0]));
+  return p[p.length - 1][1];
+}
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
+
+function text(s, x, y, size = 14, color = INK, weight = 600, align = 'left') {
+  g.font = `${weight} ${size}px "Be Vietnam Pro"`; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y);
+}
+function rr(x, y, w, h, r, fill, stroke, lw = 1.5) {
+  g.beginPath(); g.roundRect(x, y, w, h, r);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+}
+function pill(s, x, y, color = NAVY, fill = '#fff') {
+  g.font = '700 15px "Be Vietnam Pro"'; const w = g.measureText(s).width + 28;
+  rr(x - w / 2, y - 16, w, 32, 16, fill, LEAF); text(s, x, y + 5.5, 15, color, 700, 'center');
+}
+function arrow(x0, y0, x1, y1, color, lw = 3) {
+  const a = Math.atan2(y1 - y0, x1 - x0), h = 4 + lw * 2;
+  g.strokeStyle = g.fillStyle = color; g.lineWidth = lw; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - h * .8 * Math.cos(a), y1 - h * .8 * Math.sin(a)); g.stroke();
+  g.beginPath(); g.moveTo(x1, y1);
+  g.lineTo(x1 - h * Math.cos(a - .45), y1 - h * Math.sin(a - .45)); g.lineTo(x1 - h * Math.cos(a + .45), y1 - h * Math.sin(a + .45)); g.fill();
+}
+function stage() {
+  const a = 160 * Math.PI / 180, L = Math.abs(810 * Math.sin(a)) + Math.abs(540 * Math.cos(a)), dx = Math.sin(a) * L / 2, dy = -Math.cos(a) * L / 2;
+  const gr = g.createLinearGradient(405 - dx, 270 - dy, 405 + dx, 270 + dy);
+  [[0, '#cfeed6'], [.38, '#e4f4e4'], [.62, '#fde6cf'], [1, '#fbc99a']].forEach(s => gr.addColorStop(...s));
+  g.fillStyle = gr; g.fillRect(0, 0, 810, 540);
+}
+function title(tag, s) { text(tag, 42, 45, 15, TAG, 700); text(s, 42, 80, 30, INK, 700); }
+
+// ---------- Màn OLED 128 x 64 đơn sắc, vẽ theo từng điểm như màn thật ----------
+const oled = document.createElement('canvas'); oled.width = 128; oled.height = 64;
+const o = oled.getContext('2d');
+const ON = '#dff6ff', OFF = '#0b1620';
+const px = (x, y, w = 1, h = 1, c = ON) => { o.fillStyle = c; o.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+function ell(cx, cy, rx, ry, c = ON) { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y / (ry + .3)) ** 2)); px(cx - w, cy + y, 2 * w + 1, 1, c); } }
+function line(x0, y0, x1, y1, c = ON, s = 2) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) px(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, s, s, c); }
+function pet(mood, t) {
+  px(0, 0, 128, 64, OFF);
+  const jump = mood === 'vui' ? Math.round(Math.abs(Math.sin(t * 7)) * 4) : 0;
+  const shake = mood === 'cau' ? Math.round(Math.sin(t * 38) * 1.4) : 0;
+  const breath = mood === 'ngu' ? Math.round(Math.sin(t * 1.9)) : Math.round(Math.sin(t * 2.6) * .6);
+  const x = 64 + shake, y = 39 - jump + (mood === 'ngu' ? 3 : 0);
+  for (let i = 0; i < 13; i++) { px(x - 25 - (mood === 'cau' ? 2 : 0) + i * .3, y - 30 + i, i * .95 + 1, 1); px(x + 25 + (mood === 'cau' ? 2 : 0) - i * .3 - i * .95, y - 30 + i, i * .95 + 1, 1); }  // tai
+  ell(x, y - breath, 29, 21 + breath);
+  const L = x - 12, R = x + 12, ey = y - 4;
+  const blink = (t % 3.1) > 2.95;
+  if (mood === 'ngu') {
+    [L, R].forEach(e => { line(e - 5, ey + 1, e - 2, ey + 3, OFF); line(e - 2, ey + 3, e + 2, ey + 3, OFF); line(e + 2, ey + 3, e + 5, ey + 1, OFF); });
+    px(x - 1, y + 7, 3, 2, OFF);
+    for (let k = 0; k < 3; k++) { const u = (t * .45 + k / 3) % 1, s = 3 + Math.round(u * 5), zx = 96 + u * 16, zy = 30 - u * 24; if (u < .92) { line(zx, zy, zx + s, zy, ON, 1); line(zx + s, zy, zx, zy + s, ON, 1); line(zx, zy + s, zx + s, zy + s, ON, 1); } }
+  } else if (mood === 'vui') {
+    [L, R].forEach(e => { line(e - 5, ey + 3, e, ey - 2, OFF); line(e, ey - 2, e + 5, ey + 3, OFF); });
+    line(x - 6, y + 5, x - 3, y + 8, OFF); line(x - 3, y + 8, x, y + 5, OFF); line(x, y + 5, x + 3, y + 8, OFF); line(x + 3, y + 8, x + 6, y + 5, OFF);
+    [[18, 20], [108, 14], [24, 46]].forEach(([hx, hy], k) => { const d = Math.round(Math.sin(t * 5 + k * 2) * 2); px(hx, hy + d, 3, 3); px(hx + 4, hy + d, 3, 3); px(hx, hy + 2 + d, 7, 2); px(hx + 1, hy + 4 + d, 5, 1); px(hx + 2, hy + 5 + d, 3, 1); px(hx + 3, hy + 6 + d); });
+  } else if (mood === 'nong') {
+    [L, R].forEach(e => { ell(e, ey, 4, 5, OFF); px(e - 6, ey - 6, 13, 5, ON); px(e - 5, ey - 1, 11, 2, OFF); });
+    ell(x, y + 8, 5, 3, OFF); px(x - 2, y + 8, 5, 5 + Math.round(Math.sin(t * 9) + 1), ON); px(x - 3, y + 9, 1, 5, OFF); px(x + 3, y + 9, 1, 5, OFF); px(x - 2, y + 14, 5, 1, OFF);
+    [[27, 0], [101, .5]].forEach(([dx, ph]) => { const u = (t * .8 + ph) % 1, dy = 14 + u * 32; px(dx + 1, dy, 1, 2); px(dx, dy + 2, 3, 3); px(dx + 1, dy + 5, 1, 1); });
+  } else if (mood === 'cau') {
+    [L, R].forEach(e => ell(e, ey + 1, 4, 4, OFF));
+    line(L - 7, ey - 8, L + 5, ey - 3, OFF, 3); line(R + 6, ey - 8, R - 6, ey - 3, OFF, 3);
+    for (let i = -7; i < 7; i++) px(x + i, y + 8 + (Math.abs(i) % 4 < 2 ? 0 : 2), 2, 2, OFF);
+    [[16, 14], [106, 14]].forEach(([bx, by]) => { if (t * 6 % 2 < 1.3) { line(bx, by, bx + 3, by + 3); line(bx + 7, by, bx + 4, by + 3); line(bx, by + 9, bx + 3, by + 6); line(bx + 7, by + 9, bx + 4, by + 6); } });
+  } else {
+    [L, R].forEach(e => { if (blink) px(e - 4, ey + 1, 9, 2, OFF); else { ell(e, ey, 4, 6, OFF); px(e - 2, ey - 4, 3, 3, ON); } });
+    line(x - 4, y + 6, x, y + 8, OFF); line(x, y + 8, x + 4, y + 6, OFF);
+  }
+}
+function screen(mood, t, x, y, k) {
+  pet(mood, t); rr(x - 6, y - 6, 128 * k + 12, 64 * k + 12, 7, '#14482c');
+  g.imageSmoothingEnabled = false; g.drawImage(oled, x, y, 128 * k, 64 * k); g.imageSmoothingEnabled = true;
+}
+function deviceBox(mood, t, cx, cy, k, touch = 0) {
+  const w = 128 * k + 44, h = 64 * k + 74, x = cx - w / 2, y = cy - h / 2;
+  g.save(); g.shadowColor = 'rgba(32,91,60,.22)'; g.shadowBlur = 40; g.shadowOffsetY = 16; rr(x, y, w, h, 18, CREAM); g.restore();
+  rr(x, y, w, h, 18, null, LEAF, 2);
+  rr(cx - 26, y - 7, 52, 9, 4.5, touch > .05 ? ORANGE : LEAF);                                 // bản cực chạm trên nóc
+  if (touch > .05) { g.globalAlpha *= touch; g.strokeStyle = ORANGE; g.lineWidth = 2.5; [1, 2].forEach(n => { g.beginPath(); g.arc(cx, y - 4, 22 + n * 11 + (t * 20 % 11), Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }); g.globalAlpha /= touch; }
+  screen(mood, t, cx - 64 * k, y + 22, k);
+  const by = y + h - 25;
+  for (let i = 0; i < 5; i++) rr(x + 26 + i * 8, by - 6, 4, 13, 2, '#b9dcc9');                    // khe thoáng cho cảm biến nhiệt ẩm
+  g.beginPath(); g.arc(cx, by, 7, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = LEAF; g.lineWidth = 2; g.stroke();   // cửa sổ cảm biến sáng
+  for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(x + w - 46 + (i % 3) * 9, by - 4 + (i > 2 ? 9 : 0), 2.4, 0, 7); g.fillStyle = NAVY; g.fill(); }   // lỗ micro
+}
+function icon(k, x, y, c = NAVY) {
+  g.save(); g.translate(x, y); g.strokeStyle = g.fillStyle = c; g.lineWidth = 2.6; g.lineCap = g.lineJoin = 'round';
+  if (k === 'temp') { g.beginPath(); g.roundRect(-4, -14, 8, 20, 4); g.stroke(); g.beginPath(); g.arc(0, 9, 6.5, 0, 7); g.fill(); g.fillRect(-1.2, -6, 2.4, 14); }
+  if (k === 'light') { g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fill(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(10 * Math.cos(a), 10 * Math.sin(a)); g.lineTo(14 * Math.cos(a), 14 * Math.sin(a)); g.stroke(); } }
+  if (k === 'sound') { [-12, -6, 0, 6, 12].forEach((q, i) => { const h = [4, 9, 13, 8, 4][i]; g.beginPath(); g.moveTo(q, -h); g.lineTo(q, h); g.stroke(); }); }
+  if (k === 'touch') { g.beginPath(); g.arc(0, 0, 4, 0, 7); g.fill(); [9, 14].forEach(r => { g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = r > 10 ? 1.6 : 2.4; g.stroke(); }); }
+  g.restore();
+}
+
+// ---------- Clip 1: số đo đổi tâm trạng ----------
+const NAME = { thuong: 'BÌNH THƯỜNG', ngu: 'NGỦ', nong: 'NÓNG', cau: 'CÁU', vui: 'VUI' };
+const S0 = 6;
+const env = t => ({
+  temp: key(t, [13, 26], [14.8, 35], [16.6, 35], [18, 26]) + .15 * Math.sin(t * 2.2),
+  lux: Math.max(2, key(t, [8, 300], [9, 8], [11.6, 8], [12.6, 300]) + 3 * Math.sin(t * 3.1)),
+  noise: clamp(key(t, [18.8, 14], [19.2, 88], [21.4, 82], [22, 14]) + 5 * Math.sin(t * 13) * Math.sin(t * 5.3), 2, 98),
+  touch: t > 23 && t < 25 ? 1 : 0
+});
+const states = [];
+{ // máy trạng thái chạy thật trên số đo mô phỏng; mỗi trạng thái có hai ngưỡng vào và ra
+  let sleep = false, hot = false, angry = false;
+  for (let i = 0; i <= 27 * FPS; i++) {
+    const e = env(i / FPS);
+    sleep = sleep ? e.lux < 60 : e.lux < 40; hot = hot ? e.temp > 30 : e.temp > 32; angry = angry ? e.noise > 50 : e.noise > 70;
+    states.push(e.touch ? 'vui' : angry ? 'cau' : sleep ? 'ngu' : hot ? 'nong' : 'thuong');
+  }
+}
+const SENS = [['temp', 'Nhiệt độ, độ ẩm', 'I2C'], ['light', 'Ánh sáng', 'I2C'], ['sound', 'Âm thanh', 'analog'], ['touch', 'Chạm', 'số']];
+function petClip(t) {
+  stage();
+  let a = show(t, -1, S0);
+  if (a > 0) {
+    g.globalAlpha = a; title('HỘP THÚ ẢO', 'Bốn giác quan của thú');
+    const P = [[42, 150], [42, 330], [578, 150], [578, 330]];
+    SENS.forEach(([k, n, s], i) => {
+      const v = show(t, .4 + i * .55, 99); g.globalAlpha = a * v;
+      const [x, y] = P[i], left = i < 2, y1 = i % 2 ? 300 : 260, bx = left ? 284 : 526, sx = left ? x + 190 : x;
+      g.strokeStyle = LEAF; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, y + 38); g.bezierCurveTo((sx + bx) / 2, y + 38, (sx + bx) / 2, y1, bx, y1); g.stroke();
+      for (let q = 0; q < 2; q++) { const u = (t * .7 + q / 2 + i * .13) % 1, m = (sx + bx) / 2, w = 1 - u; g.beginPath(); g.arc(w ** 3 * sx + 3 * w * w * u * m + 3 * w * u * u * m + u ** 3 * bx, (w ** 3 + 3 * w * w * u) * (y + 38) + (3 * w * u * u + u ** 3) * y1, 4.5, 0, 7); g.fillStyle = ORANGE; g.fill(); }
+      rr(x, y, 190, 76, 12, 'rgba(255,255,255,.86)', LEAF); icon(k, x + 30, y + 38);
+      text(n, x + 56, y + 34, 15, INK, 700); text('tín hiệu ' + s, x + 56, y + 56, 13, MUTED, 600);
+    });
+    g.globalAlpha = a; deviceBox('thuong', t, 405, 280, 1.55);
+    text('ESP32-C3 đọc cảm biến, rồi vẽ thú lên màn OLED', 405, 480, 15, NAVY, 700, 'center');
+  }
+  a = show(t, S0, 26.4);
+  if (a > 0) {
+    g.globalAlpha = a; title('HỘP THÚ ẢO', 'Số đo quyết định tâm trạng');
+    const e = env(t), m = states[Math.min(states.length - 1, Math.floor(t * FPS))];
+    rr(42, 112, 318, 326, 12, 'rgba(255,255,255,.86)', '#cee7da');
+    const rows = [['temp', 'Nhiệt độ', Math.round(e.temp) + ' °C', (e.temp - 15) / 25, (32 - 15) / 25, m === 'nong'],
+      ['light', 'Ánh sáng', Math.round(e.lux) + ' lx', Math.sqrt(e.lux / 400), Math.sqrt(40 / 400), m === 'ngu'],
+      ['sound', 'Độ ồn (tương đối)', Math.round(e.noise) + ' %', e.noise / 100, .7, m === 'cau'],
+      ['touch', 'Chạm', e.touch ? 'có' : 'không', e.touch, null, m === 'vui']];
+    rows.forEach(([k, n, v, u, th, hot], i) => {
+      const y = 148 + i * 77, c = hot ? TAG : NAVY;
+      icon(k, 72, y + 10, c); text(n, 100, y + 5, 14, INK, 600); text(v, 340, y + 5, 16, c, 700, 'right');
+      rr(100, y + 16, 240, 10, 5, '#dcefe4'); if (u > .02) rr(100, y + 16, 240 * clamp(u), 10, 5, hot ? ORANGE : GREEN);
+      if (th !== null) { g.fillStyle = INK; g.fillRect(99 + 240 * th, y + 11, 2, 20); if (i === 0) text('ngưỡng', 100 + 240 * th, y + 44, 11.5, MUTED, 600, 'center'); }
+    });
+    deviceBox(m, t, 580, 262, 2.15, e.touch);
+    pill(NAME[m], 580, 414, m === 'thuong' ? NAVY : TAG);
+    const cap = { thuong: 'Các số đo đều trong ngưỡng', ngu: 'Tắt đèn, ánh sáng dưới 40 lx: thú ngủ', nong: 'Nhiệt độ trên 32 °C: thú đổ mồ hôi', cau: 'Tiếng ồn vượt ngưỡng: thú cáu', vui: 'Được vuốt: thú vui' }[m];
+    text(cap, 42, 490, 17, m === 'thuong' ? NAVY : TAG, 700);
+  }
+  a = show(t, 26.4, 99);
+  if (a > 0) {
+    g.globalAlpha = a; title('HỘP THÚ ẢO', 'Máy trạng thái');
+    const N = { thuong: [405, 300], ngu: [150, 190], nong: [660, 190], vui: [150, 410], cau: [660, 410] };
+    const E = [['ngu', 'dưới 40 lx', 'trên 60 lx'], ['nong', 'trên 32 °C', 'dưới 30 °C'], ['cau', 'ồn trên 70 %', 'ồn dưới 50 %'], ['vui', 'chạm', 'thả tay']];
+    const turn = (t - 27) / 1.5, on = turn >= 0 && turn < 4 ? Math.floor(turn) : -1, out = turn % 1 > .55;
+    E.forEach(([k, go, back], i) => {
+      const [x, y] = N[k], s = x < 405 ? -1 : 1, v = y < 300 ? -1 : 1, x0 = 405 + s * 78, x1 = x - s * 72, y0 = 300 + v * 22, y1 = y - v * 6;
+      arrow(x0, y0 + v * 9 - 9 * v, x1, y1 - 7, on === i && !out ? ORANGE : LEAF, on === i && !out ? 4 : 2.5);
+      arrow(x1, y1 + 12, x0, y0 + 19, on === i && out ? ORANGE : LEAF, on === i && out ? 4 : 2.5);
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      const q = s * v > 0 ? 44 : -44;                                                            // nhãn nằm về phía trống của mũi tên
+      text(go, mx + q, my - 22, 13, on === i && !out ? TAG : NAVY, 700, 'center'); text(back, mx - q, my + 42, 13, on === i && out ? TAG : MUTED, 600, 'center');
+    });
+    Object.entries(N).forEach(([k, [x, y]]) => {
+      const lit = k === 'thuong' ? (on < 0 || out) : on >= 0 && E[on][0] === k && !out;
+      rr(x - 66, y - 50, 132, 100, 12, lit ? '#fff' : 'rgba(255,255,255,.8)', lit ? ORANGE : LEAF, lit ? 3.5 : 1.5);
+      screen(k, t, x - 51.2, y - 38, .8); text(NAME[k], x, y + 38, 13, lit ? TAG : NAVY, 700, 'center');
+    });
+    text('Ngưỡng vào và ngưỡng ra khác nhau để thú không đổi trạng thái liên tục', 405, 505, 15, NAVY, 700, 'center');
+  }
+  g.globalAlpha = 1;
+}
+
+// ---------- Clip 2: lọc nhiễu và ngưỡng có trễ (dữ liệu mô phỏng, nhiễu Gauss) ----------
+const M = 180, WIN = 8;
+const r1 = rng(7), r2 = rng(21);
+const raw = Array.from({ length: M }, (_, i) => 120 + 60 * ease(clamp((i - 95) / 8)) + 12 * gauss(r1));
+const avg = raw.map((_, i) => { const w = raw.slice(Math.max(0, i - WIN + 1), i + 1); return w.reduce((p, q) => p + q, 0) / w.length; });
+const dusk = Array.from({ length: M }, (_, i) => 82 - 64 * i / (M - 1) + 4 * gauss(r2));
+const one = dusk.map(v => v < 50);
+const two = []; dusk.reduce((s, v) => { s = s ? v < 60 : v < 40; two.push(s); return s; }, false);
+const flips = (a, n) => { let k = 0; for (let i = 1; i <= n && i < a.length; i++) k += a[i] !== a[i - 1]; return k; };
+window.FACTS = { one: flips(one, M), two: flips(two, M), avg_len: WIN };
+
+function chart(x, y, w, h, lo, hi, ticks) {
+  rr(x, y, w, h, 12, 'rgba(255,255,255,.88)', '#cee7da');
+  const X = i => x + 52 + i / (M - 1) * (w - 72), Y = v => y + h - 34 - (v - lo) / (hi - lo) * (h - 66);
+  ticks.forEach(v => { g.strokeStyle = '#dcefe4'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 52, Y(v)); g.lineTo(x + w - 20, Y(v)); g.stroke(); text(v, x + 44, Y(v) + 4, 12, MUTED, 600, 'right'); });
+  text('ánh sáng (lx)', x + 14, y + 20, 12, MUTED, 600); text('thời gian', x + w - 20, y + h - 12, 12, MUTED, 600, 'right'); text('dữ liệu mô phỏng', x + 52, y + h - 12, 12, MUTED, 400);
+  return [X, Y];
+}
+function plot(a, n, X, Y, color, lw, dots) {
+  g.strokeStyle = color; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath();
+  for (let i = 0; i <= n; i++) i ? g.lineTo(X(i), Y(a[i])) : g.moveTo(X(i), Y(a[i])); g.stroke();
+  if (dots) for (let i = 0; i <= n; i++) { g.beginPath(); g.arc(X(i), Y(a[i]), 2, 0, 7); g.fillStyle = color; g.fill(); }
+}
+function dash(x0, x1, y, c) { g.save(); g.setLineDash([7, 6]); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.restore(); }
+function filterClip(t) {
+  stage();
+  let a = show(t, -1, 14);
+  if (a > 0) {
+    g.globalAlpha = a; const second = t > 5.6;
+    title('XỬ LÝ SỐ ĐO', second ? 'Trung bình trượt làm dịu nhiễu' : 'Số đo thô luôn nhảy');
+    const [X, Y] = chart(42, 108, 726, 320, 70, 230, [100, 150, 200]);
+    plot(raw, Math.floor(clamp((t - .5) / 4.4) * (M - 1)), X, Y, second ? '#a5cdb8' : GREEN, second ? 1.6 : 2, true);
+    if (second) {
+      const n = Math.floor(clamp((t - 6.2) / 6) * (M - 1)), i0 = Math.max(0, n - WIN + 1);
+      if (n < M - 1) rr(X(i0) - 4, 134, X(n) - X(i0) + 8, 258, 5, 'rgba(233,128,61,.18)', ORANGE, 1.5);
+      plot(avg, n, X, Y, ORANGE, 4); g.beginPath(); g.arc(X(n), Y(avg[n]), 6, 0, 7); g.fillStyle = TAG; g.fill();
+      text('Mỗi điểm cam là trung bình của 8 mẫu gần nhất.', 42, 466, 16, NAVY, 700);
+      text('Đường mượt hơn, đổi lại phản ứng chậm hơn một chút khi ánh sáng đổi thật.', 42, 492, 15, MUTED, 600);
+    } else {
+      text('Kể cả khi đèn không đổi, số đo vẫn dao động quanh giá trị thật.', 42, 466, 16, NAVY, 700);
+      text('Cảm biến nào cũng có nhiễu, nên không dùng ngay một mẫu để quyết định.', 42, 492, 15, MUTED, 600);
+    }
+  }
+  [[14, 21.5, one, 'Một ngưỡng: thú chập chờn', [50]], [21.5, 99, two, 'Hai ngưỡng: thú ngủ hẳn', [40, 60]]].forEach(([t0, t1, st, head, ths], j) => {
+    a = show(t, t0, t1); if (a <= 0) return;
+    g.globalAlpha = a; title('XỬ LÝ SỐ ĐO', head);
+    const [X, Y] = chart(42, 108, 470, 290, 10, 95, [20, 80]), n = Math.floor(clamp((t - t0 - .7) / 5) * (M - 1));
+    if (j) { g.fillStyle = 'rgba(233,128,61,.13)'; g.fillRect(X(0), Y(60), X(M - 1) - X(0), Y(40) - Y(60)); }
+    ths.forEach(v => { dash(X(0), X(M - 1), Y(v), ORANGE); text(v, X(0) - 8, Y(v) + 4, 12, TAG, 700, 'right'); });
+    plot(dusk, n, X, Y, GREEN, 2, true);
+    for (let i = 0; i <= n; i++) { g.fillStyle = st[i] ? NAVY : '#f6c49d'; g.fillRect(X(i) - 1.3, 412, (X(1) - X(0)) + .6, 20); }
+
+    g.fillStyle = '#f6c49d'; g.fillRect(400, 444, 14, 12); text('thức', 420, 455, 13, INK, 600); g.fillStyle = NAVY; g.fillRect(460, 444, 14, 12); text('ngủ', 480, 455, 13, INK, 600);
+    deviceBox(st[n] ? 'ngu' : 'thuong', t, 650, 232, 1.45);
+    const k = flips(st, n); text('đổi trạng thái', 650, 372, 14, MUTED, 600, 'center'); text(k + ' lần', 650, 408, 30, k > 1 ? TAG : NAVY, 700, 'center');
+    text(j ? 'Dưới 40 lx mới ngủ, trên 60 lx mới thức.' : 'Trời tối dần, số đo dao động quanh ngưỡng 50 lx.', 42, 484, 16, NAVY, 700);
+    text(j ? 'Nhiễu nằm gọn giữa hai ngưỡng nên không đánh thức được thú.' : 'Mỗi lần nhiễu vượt qua ngưỡng, thú lại đổi trạng thái.', 42, 510, 15, MUTED, 600);
+  });
+  g.globalAlpha = 1;
+}
+const CLIPS = { pet: [petClip, 34], filter: [filterClip, 29.5] };
+window.draw = (name, t) => { g.setTransform(2, 0, 0, 2, 0, 0); CLIPS[name][0](t); };
+window.ready = Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 20px "Be Vietnam Pro"`, 'Số đo ệ'))).then(() => document.fonts.ready).then(() => document.fonts.check('700 20px "Be Vietnam Pro"', 'ệ'));
+const name = new URLSearchParams(location.search).get('clip') || 'pet';
+if (!location.hash) window.ready.then(() => { const loop = ms => { draw(name, ms / 1000 % CLIPS[name][1]); requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+</script></body></html>

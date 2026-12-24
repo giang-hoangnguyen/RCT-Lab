@@ -172,6 +172,8 @@ main>section.section .section-heading{margin-bottom:8px}
 .class-head .class-title,.class-more{display:flex;align-items:center;min-height:30px;padding:0 12px;font:700 13px/1.5 var(--head);border:2px solid var(--orange)}
 .class-head .class-title{background:var(--orange);color:var(--ink)}
 
+.class-block+.class-block{margin-top:18px}
+
 /* Góc cộng đồng: khung mô phỏng rộng (phòng 480 x 320, hiển thị khoảng 800 px), góc sinh viên gọn. */
 @media (min-width:1001px){.community-layout{grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}}
 @media (min-width:1241px){.community-layout{grid-template-columns:minmax(0,1fr) 320px}}
