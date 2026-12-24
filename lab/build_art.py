@@ -554,6 +554,72 @@ def scene_vehicles(f):
     return img
 
 
+# ---------- 6. Xe hai bánh tự cân bằng ----------
+def scene_balance(f):
+    """Thân xe nghiêng quanh trục bánh, bánh chạy theo phía nghiêng để giữ thăng bằng."""
+    img = Image.new('RGBA', (W, H))
+    w = f / 32 * 2 * math.pi
+    th = math.radians(10) * math.sin(w)                            # góc nghiêng, dương là ngả về trước (phải)
+    ax, ay = 90 + round(9 * math.sin(w - 0.7)), 88                 # trục bánh
+    c, s = math.cos(th), math.sin(th)
+
+    def P(u, v, k=0.0):                                            # u ngang, v cao trên trục, k = 0 mặt gần, 1 mặt xa
+        return (round(ax + u * c + v * s + 14 * k), round(ay + u * s - v * c - 8 * k))
+
+    def poly(pts, fill):
+        ImageDraw.Draw(img).polygon(pts, fill=fill, outline=INK)
+
+    def block(u0, u1, v0, v1, k0, k1, top, front, side):
+        poly([P(u1, v0, k0), P(u1, v0, k1), P(u1, v1, k1), P(u1, v1, k0)], side)
+        poly([P(u0, v1, k0), P(u1, v1, k0), P(u1, v1, k1), P(u0, v1, k1)], top)
+        poly([P(u0, v0, k0), P(u1, v0, k0), P(u1, v1, k0), P(u0, v1, k0)], front)
+
+    def rod(u, v0, v1, k):
+        d = ImageDraw.Draw(img)
+        d.line([P(u, v0, k), P(u, v1, k)], fill=INK, width=4)
+        d.line([P(u, v0, k), P(u, v1, k)], fill=PALE, width=2)
+
+    def wheel_at(cx, cy, far):
+        d = ImageDraw.Draw(img)
+        d.ellipse([cx - 17, cy - 17, cx + 17, cy + 17], fill=DARK if far else (70, 72, 96), outline=INK)
+        d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=MID if far else LIGHT, outline=INK)
+        turn = 9 * math.sin(w - 0.7) / 17
+        for i in range(3):
+            a = turn + i * math.pi / 3
+            d.line([cx - 9 * math.cos(a), cy - 9 * math.sin(a), cx + 9 * math.cos(a), cy + 9 * math.sin(a)], fill=DARK if far else PALE, width=2)
+        d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=ORANGE2 if far else ORANGE, outline=INK)
+        if not far:
+            d.point((cx, cy), fill=WHITE)
+
+    shadow(img, ax - 30, ay + 10, ax + 38, ay + 22)
+    wheel_at(ax + 14, ay - 8, True)
+    block(-9, 9, -5, 7, 0.15, 0.85, (233, 190, 90), (222, 170, 66), (178, 130, 48))   # động cơ giảm tốc
+    for level, v in enumerate((8, 27, 46)):                        # ba tầng mica
+        block(-17, 17, v, v + 3, 0, 1, LIGHT, PALE, MID)
+        if level == 0:
+            block(-12, 12, v + 3, v + 13, 0.2, 0.8, (120, 160, 214), (84, 124, 184), (58, 88, 138))        # khối pin
+            d = ImageDraw.Draw(img)
+            d.line([P(-7, v + 8, 0.2), P(5, v + 8, 0.2)], fill=LIGHT)
+        if level == 1:
+            block(-9, 3, v + 3, v + 6, 0.25, 0.75, LEAF, LEAF2, LEAF3)                 # IMU và mạch cầu H
+            block(6, 13, v + 3, v + 9, 0.3, 0.7, DARK, INK, INK)
+        if level < 2:
+            for u in (-14, 14):
+                rod(u, v + 3, v + 19, 1)
+            for u in (-14, 14):
+                rod(u, v + 3, v + 19, 0)
+    block(-14, 14, 49, 52, 0.12, 0.88, (60, 66, 92), DARK, INK)                        # ESP32
+    block(-11, 1, 52, 55, 0.25, 0.75, LIGHT, PALE, MID)                                # vỏ mô-đun Wi-Fi
+    d = ImageDraw.Draw(img)
+    for i in range(5):                                             # hàng chân cắm
+        d.point(P(-12 + i * 6, 49.5, 0.14), fill=ORANGE)
+    lamp = P(9, 53, 0.5)
+    d.rectangle([lamp[0] - 1, lamp[1] - 1, lamp[0] + 1, lamp[1]], fill=BLUE if f % 8 < 4 else SKY)
+    waves(d, P(16, 56, 0.5)[0], P(16, 56, 0.5)[1], f // 2)
+    wheel_at(ax, ay, False)
+    return img
+
+
 def save(fn, name, n=N, suffix='-project-px'):
     layers = [fn(f) for f in range(n)]
     boxes = [im.getbbox() for im in layers]
@@ -578,5 +644,6 @@ if __name__ == '__main__':
     save(scene_factory, 'factory')
     save(scene_quad, 'quadrone', 32)
     save(scene_iot, 'iot-plant')
+    save(scene_balance, 'balance', 32)
     for _k, _fn in enumerate((scene_parts, scene_principle, scene_code, scene_vehicles), 1):
         save(_fn, f'mc1-buoi{_k}', 32 if _fn is scene_vehicles else N, '')
