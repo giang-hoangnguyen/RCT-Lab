@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bắt lỗi Arduino · RCT Lab</title>
+<meta name="description" content="Game sửa code Arduino của RCT Lab: đèn và xe đang chạy sai, sửa đúng code để qua màn.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--deep:#24573f;--edge:#a9dbc0;--green-card:#e0f2e0;--cream:#fffaf0;--orange:#e9803d;--accent:#a34a1b;--peach:#fde6cf;--ink:#2b2b35;--muted:#5e5d66;
+  --mix:linear-gradient(160deg,#cfeed6 0%,#e4f4e4 38%,#fde6cf 62%,#fbc99a 100%);--frame:0 8px 22px rgba(43,43,53,.10)}
+*{box-sizing:border-box}
+html{background:#d6eee2}
+body{margin:0;min-height:100vh;background:var(--mix);background-attachment:fixed;color:var(--ink);font:14px/1.55 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+header{background:var(--cream);border-bottom:2px solid var(--edge)}
+.bar,main{max-width:1080px;margin:0 auto;padding:0 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px;color:var(--deep)}
+.logo{display:block;width:44px;height:36px;overflow:hidden}
+.logo img{display:block;width:143px;height:36px;max-width:none}
+.back{font-weight:600;text-decoration:none;color:var(--deep)}
+main{padding-top:12px;padding-bottom:28px}
+.box{background:var(--cream);border:2px solid var(--edge);box-shadow:var(--frame)}
+.hero{background:var(--peach);padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+h1{margin:0;font-size:19px;line-height:1.35;color:var(--deep)}
+.hero p{margin:0}
+.levels{display:flex;flex-wrap:wrap;gap:6px}
+.levels button{min-height:32px;padding:0 12px;font-weight:700;background:var(--cream);border:2px solid var(--edge)}
+.levels button[aria-pressed="true"]{background:var(--orange);border-color:var(--ink)}
+.levels button:disabled{color:var(--muted);border-style:dashed;cursor:not-allowed}
+.stage{position:relative;margin-top:10px;padding:0;overflow:hidden}
+.stage canvas{display:block;width:100%}
+.go{min-height:36px;padding:0 18px;font-weight:700;background:var(--orange);border:2px solid var(--ink)}
+.go:hover{background:var(--peach)}
+.sub{min-height:36px;padding:0 12px;background:var(--cream);border:2px solid var(--edge)}
+.sub:hover{border-color:var(--orange)}
+[hidden]{display:none!important}
+.work{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.left,.right{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stage{margin:0}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-top:2px solid var(--edge)}
+.hud div{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-height:26px}
+.hud span{padding:1px 8px;border:2px solid var(--edge);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.hud .sub{min-height:28px;font-size:13px}
+.say{flex:1;padding:8px 14px;min-height:64px}
+.say b{display:block;color:var(--accent)}
+.say.yes{background:var(--green-card);border-color:#56a07a}.say.yes b{color:var(--deep)}
+.say.no{background:var(--peach);border-color:var(--orange)}
+.say .go{display:block;margin-top:8px}
+.task{padding:8px 14px}.task h2,.low h2{margin:0 0 2px;font-size:15px;color:var(--accent)}.task p{margin:0}
+.hint{margin-top:6px!important;padding-top:6px;border-top:2px dashed var(--orange)}
+.editor{position:relative;flex:1;min-height:300px;overflow:hidden;background:#fff;font:13px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;tab-size:2}
+.editor pre,.editor textarea{margin:0;font:inherit;white-space:pre;letter-spacing:0}
+.editor #nums{position:absolute;left:0;top:0;width:36px;padding:8px 6px 8px 0;text-align:right;color:var(--muted)}
+#nums b{color:#b3261e;text-decoration:underline}
+.pane{position:absolute;left:36px;right:0;top:0;bottom:0;overflow:hidden;border-left:2px solid var(--edge)}
+#ink{position:absolute;left:0;top:0;padding:8px 10px;pointer-events:none}
+#ink i{font-style:normal}#ink .t1{color:#6b6a72}#ink .t2,#ink .t3{color:#7a3f9a}#ink .t4,#ink .t6{color:#a34a1b}#ink .t5{color:#1f5f99}#ink .t7{color:#24573f}
+#code{position:absolute;inset:0;width:100%;height:100%;padding:8px 10px;border:0;border-radius:0;resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto}
+#code:focus-visible{outline:none}.editor:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.low{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:10px;margin-top:10px}.low>div{padding:8px 14px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:0}dd{margin:0;font-weight:700}
+.credit{margin:10px 0 0;font-size:12px;color:var(--muted)}
+code{font-family:Consolas,Menlo,monospace}
+@media (max-width:900px){.work,.low{grid-template-columns:minmax(0,1fr)}.editor{flex:none;height:380px;font-size:16px}.levels button,.go,.act .sub,.hud .sub{min-height:44px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="../"><span class="logo" aria-hidden="true"><img src="../assets/rct-brand-source.png" alt=""></span>RCT LAB</a>
+    <a class="back" href="../#teaching">← Về mục Lớp học</a>
+  </div>
+</header>
+<main>
+  <section class="hero box">
+    <div><h1>Bắt lỗi Arduino</h1><p>Đèn và xe đang chạy sai vì code sai. Sửa đúng code để qua màn.</p></div>
+    <div class="levels" id="levels" role="group" aria-label="Chọn màn"></div>
+  </section>
+  <div class="work">
+    <div class="left">
+      <div class="stage box">
+        <canvas id="view" role="img" aria-label="Mô hình chạy theo code đang nạp"></canvas>
+        <div class="hud"><div id="hud" aria-hidden="true"></div><button class="sub" id="play" type="button">Dừng hình</button></div>
+      </div>
+      <div class="box"><div class="say" id="say" role="status"></div></div>
+    </div>
+    <div class="right">
+      <div class="task box"><h2 id="name"></h2><p id="goal"></p><p class="hint" id="hint" hidden></p></div>
+      <div class="editor box"><pre id="nums" aria-hidden="true"></pre><div class="pane"><pre id="ink" aria-hidden="true"></pre><textarea id="code" aria-label="Code Arduino" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
+      <div class="act"><button class="go" id="go" type="button">Nạp code</button><button class="sub" id="peek" type="button">Gợi ý (bớt 1 sao)</button><button class="sub" id="reset" type="button">Khôi phục code gốc</button></div>
+    </div>
+  </div>
+  <div class="low">
+    <div class="box"><h2>Nối dây (tên và số chân)</h2><dl id="pins"></dl></div>
+    <div class="box"><h2>Lệnh hay dùng</h2><dl><dt><code>pinMode(chân, OUTPUT)</code></dt><dd>đặt chân ra</dd><dt><code>digitalWrite(chân, HIGH)</code></dt><dd>bật chân</dd><dt><code>digitalRead(chân)</code></dt><dd>đọc HIGH, LOW</dd><dt><code>analogRead(A0)</code></dt><dd>đọc 0 đến 1023</dd><dt><code>analogWrite(chân, 150)</code></dt><dd>PWM 0 đến 255</dd><dt><code>millis()</code></dt><dd>số ms đã chạy</dd></dl></div>
+  </div>
+  <p class="credit">Đồ họa phòng và đồ vật: <a href="https://limezu.itch.io" target="_blank" rel="noopener noreferrer">LimeZu</a> (Modern Interiors).</p>
+</main>
+<script src="art.js?v=1"></script>
+<script src="vm.js?v=1"></script>
+<script src="world.js?v=1"></script>
+<script src="car.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
