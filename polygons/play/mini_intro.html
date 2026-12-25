@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+	<meta charset="utf-8">
+	<title>Kéo thử</title>
+	<link href="../css/play.css" rel="stylesheet">
+</head>
+<body class="mini">
+<div class="drag">kéo thả<i></i>mấy bạn đang buồn</div>
+<canvas id="canvas"></canvas>
+<button id="reset" onclick="reset()">làm lại</button>
+<script>
+var TILE_SIZE = 65;
+var PEEP_SIZE = 65;
+var GRID = [
+	[1,1,1,0,0,0,0,0,0,2,1,2],
+	[1,1,1,0,0,0,0,0,0,1,2,1],
+	[1,1,2,0,0,0,0,0,0,0,1,2],
+	[1,1,1,0,0,0,0,0,0,1,2,1],
+	[1,1,1,0,0,0,0,0,0,2,1,2]
+];
+</script>
+<script src="../js/pixel.js"></script>
+<script src="../js/mouse.js"></script>
+<script src="../js/mini.js"></script>
+<script src="../js/mini_blah.js"></script>
+<script>
+window.IS_IN_SIGHT = true;
+</script>
+</body>
+</html>

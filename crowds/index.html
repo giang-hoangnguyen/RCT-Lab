@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<!-- Bản gốc: Nicky Case, ncase.me/crowds (CC0). Bản tiếng Việt và đồ họa pixel: RCT Lab. -->
+<html lang="vi">
+<head>
+	<title>Đám đông khôn ngoan hay điên rồ</title>
+	<meta charset="utf-8">
+	<meta name="description" content="Trò chơi tương tác về mạng lưới con người: vì sao đám đông lúc sáng suốt, lúc hùa theo nhau"/>
+	<meta property="og:title" content="Đám đông khôn ngoan hay điên rồ">
+	<meta property="og:description" content="Vì sao đám đông lúc sáng suốt, lúc hùa theo nhau? Vẽ mạng lưới rồi tự tìm câu trả lời.">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://giang-hoangnguyen.github.io/RCT-Lab/crowds/">
+	<link rel="icon" type="image/png" href="favicon.png">
+	<link rel="stylesheet" type="text/css" href="css/index.css?v=1">
+</head>
+<body>
+
+	<div id="container">
+		<div id="simulations_container">
+			<div id="simulations"></div>
+		</div>
+		<div id="slideshow_container">
+			<div id="slideshow"></div>
+		</div>
+		<canvas id="scratch" width="711" height="400"></canvas>
+		<div id="skip">bỏ qua &gt;</div>
+		<div id="modal_container">
+			<div id="modal_bg"></div>
+			<div id="modal">
+				<div id="modal_close">⨯</div>
+				<div id="modal_content_container">
+					<div id="modal_content"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div id="navigation_container">
+		<div id="sound" mute="no">
+			<div id="sound_icon"></div>
+			<span id="sound_on">BẬT</span>
+			<span id="sound_off">TẮT</span>
+		</div>
+		<a id="back" href="../#games">Về mục Trò chơi</a>
+		<div id="navigation">
+			<div chapter="Introduction"><span>0</span><span>0. Mở đầu</span></div>
+			<div chapter="Networks"><span>1</span><span>1. Kết nối</span></div>
+			<div chapter="Simple"><span>2</span><span>2. Lây lan</span></div>
+			<div chapter="Complex"><span>3</span><span>3. Lây lan phức tạp</span></div>
+			<div chapter="BB"><span>4</span><span>4. Gắn kết và bắc cầu</span></div>
+			<div chapter="SmallWorld"><span>5</span><span>5. Thế giới nhỏ</span></div>
+			<div chapter="Conclusion"><span>6</span><span>6. Lời kết</span></div>
+			<div chapter="Credits"><span>7</span><span>7. Tác giả</span></div>
+			<div chapter="Sandbox"><span>★</span><span>★ Sân chơi tự do ★</span></div>
+			<span class="nav_divider"></span>
+			<div modal="bonus"><span>?</span><span>Đọc thêm</span></div>
+			<div modal="references"><span style="margin-top: 7px; font-size: 35px;">*</span><span>Nguồn tham khảo</span></div>
+			<span id="nav_bubble"></span>
+		</div>
+	</div>
+
+	<div id="pencil_container">
+		<canvas id="pencil"></canvas>
+	</div>
+
+	<div id="pre_preloader">
+		<div>đợi chút nhé...</div>
+	</div>
+
+<script src="js/lib/helpers.js"></script>
+<script src="js/lib/inobounce.js"></script>
+<script src="js/lib/minpubsub.src.js"></script>
+<script src="js/lib/howler.min.js"></script>
+<script src="js/lib/Key.js"></script>
+<script src="js/lib/Mouse.js"></script>
+<script src="js/lib/Sprite.js"></script>
+<script src="js/slideshow/Slideshow.js"></script>
+<script src="js/slideshow/Pencil.js"></script>
+<script src="js/slideshow/Boxes.js"></script>
+<script src="js/slideshow/Scratch.js"></script>
+<script src="js/slideshow/Navigation.js"></script>
+<script src="js/slideshow/SimUI.js"></script>
+<script src="js/slideshow/SandboxUI.js"></script>
+<script src="js/slideshow/Modal.js"></script>
+<script src="js/slideshow/Preloader.js"></script>
+<script src="js/sim/Peep.js"></script>
+<script src="js/sim/Connection.js"></script>
+<script src="js/sim/ConnectorCutter.js"></script>
+<script src="js/sim/Simulations.js"></script>
+<script src="js/chapters/A_Preloader.js"></script>
+<script src="js/chapters/B_Introduction.js"></script>
+<script src="js/chapters/C_Networks.js"></script>
+<script src="js/chapters/D_Simple_Contagion.js"></script>
+<script src="js/chapters/E_Complex_Contagion.js"></script>
+<script src="js/chapters/F_Bonding_And_Bridging.js"></script>
+<script src="js/chapters/G_Small_World.js"></script>
+<script src="js/chapters/H_Conclusion.js"></script>
+<script src="js/chapters/I_Credits.js"></script>
+<script src="js/chapters/J_Sandbox.js"></script>
+<script src="js/main.js"></script>
+
+<!-- LỜI THOẠI -->
+<span style="display:none">
+
+<words id="preloader_title">
+	<div style="line-height:1.15">
+		<span style="font-size: 64px; display:block">ĐÁM ĐÔNG</span>
+		<span style="font-size: 46px; display:block">KHÔN NGOAN</span>
+		<span style="font-size: 26px; line-height:1; display:block">hay</span>
+		<span style="font-size: 46px; display:block; margin-bottom:4px">ĐIÊN RỒ?</span>
+	</div>
+	<div style="color:#767676">Tác giả chính: Nicky Case • chơi khoảng 30 phút</div>
+</words>
+
+<words id="preloader_button">
+	<next></next>
+</words>
+<words id="preloader_loading">
+	đang tải...
+</words>
+<words id="preloader_play">
+	chơi thôi! <div class="rarr"></div>
+</words>
+
+<words id="intro">
+
+	<br><br>
+
+	Isaac Newton tin chắc mình là người thông minh.
+	<br>
+	Cũng phải thôi: đã nghĩ ra phép tính vi phân và định luật
+	<br>
+	hấp dẫn thì chơi chứng khoán có gì khó? Kết cục, năm 1720
+	<br>
+	cả nước Anh lao vào cơn sốt cổ phiếu Bong bóng Biển Nam, và
+	<br>
+	Newton mất trắng số tiền ngang 4,6 triệu đô la ngày nay.
+
+	<br><br>
+
+	Về sau ông nói: <i>“Tôi tính được chuyển động của các
+	<br>
+	thiên thể, nhưng không tính nổi sự điên rồ của con người.”</i>
+
+	<next>tội ông ấy ghê <div class="rarr"></div> </next>
+
+</words>
+
+<words id="intro_2">
+
+	<div style="height:0.5em"></div>
+
+	Newton không phải người duy nhất.
+	<br>
+	Thị trường, tổ chức, có khi cả một quốc gia
+	<br>
+	cũng từng phát cuồng: đó là lúc đám đông <i>điên rồ</i>.
+	<br>
+	Nhưng khi bạn sắp mất niềm tin vào con người, thì lại thấy
+	<br>
+	hàng xóm rủ nhau đi cứu người trong bão, cả khu phố xúm vào
+	<br>
+	gỡ một việc khó. Đó là lúc đám đông <i>khôn ngoan</i>.
+
+	<div style="height:0.9em"></div>
+
+	<b>Vì sao có đám đông khôn ngoan, có đám đông điên rồ?</b>
+	<br>
+	Chẳng lý thuyết nào giải thích được hết, nhưng
+	<br>
+	<b>khoa học mạng lưới</b> cho ta một gợi ý hay: muốn hiểu
+	<br>
+	đám đông, đừng nhìn vào <i>từng người</i>,
+	<br>
+	mà hãy nhìn vào...
+
+	<next>...những <i>mối nối</i> giữa họ <div class="rarr"></div> </next>
+
+</words>
+
+<!-- 1. Kết nối -->
+
+<words id="networks_tutorial_start">
+	<b>Vẽ thử một mạng lưới nào!</b>
+	<br>
+	Mỗi đường nối là một tình bạn giữa hai người:
+</words>
+<words id="networks_tutorial_connect">
+	kéo bút để kết bạn
+</words>
+<words id="networks_tutorial_disconnect">
+	gạch ngang&nbsp;&nbsp;&nbsp;để cắt nối
+</words>
+<words id="networks_tutorial_end">
+	Vẽ chán chê rồi thì
+	<next wiggle>đi tiếp thôi <div class="rarr"></div> </next>
+</words>
+
+<words id="networks_threshold">
+	Bạn bè không phải chỉ để vẽ cho đẹp.
+	Ta <i>nhìn vào</i> bạn bè để đoán xem cuộc sống quanh mình ra sao.
+	Ví dụ, muốn biết nhậu nhẹt có phổ biến không, ta nhẩm xem
+	<b>bao nhiêu phần trăm bạn mình (không tính mình)</b>
+	là dân nhậu <icon name="yellow"></icon>
+</words>
+<words id="networks_threshold_instruction">
+	<b>Vẽ thêm hoặc xóa bớt đường nối, xem điều gì xảy ra! <div class="rarr"></div> </b>
+</words>
+<words id="networks_threshold_end">
+	<next>à, hiểu rồi</next>
+</words>
+
+<words id="networks_pre_puzzle">
+	Nhưng mạng lưới cũng biết <i>đánh lừa</i>.
+	Đứng trên mặt đất thì thấy Trái Đất phẳng; đứng <i>bên trong</i> xã hội
+	thì cũng dễ nhìn sai về nó.
+</words>
+<words id="optional_reading">
+	<div style="position:absolute; top:5px;">
+		&uarr; đọc thêm, <i>không bắt buộc</i>
+	</div>
+	<div style="position:absolute; left:226px; top:10px;">
+		&darr; nguồn tham khảo
+	</div>
+</words>
+<words id="networks_pre_puzzle_2">
+
+	<bon id="books"></bon>
+
+	<br>
+
+	Năm 1991, một nghiên cứu<ref id="drunk"></ref> hỏi sinh viên đại học, và
+	“gần như ai cũng bảo bạn mình uống nhiều hơn mình.”
+	Vô lý! Làm sao tất cả cùng uống ít hơn bạn được?
+	Câu trả lời, bạn sẽ tự tìm ra ngay bây giờ. Đến lúc...
+
+	<next>LỪA TẤT CẢ <div class="rarr"></div> </next>
+
+</words>
+
+<words id="networks_puzzle">
+	<b style="font-size:2em">CÂU ĐỐ!</b>
+	<br>
+	Nối sao cho <i>ai</i> cũng tưởng ít nhất một nửa bạn bè mình (ngưỡng 50%)
+	là dân nhậu <icon name="yellow"></icon>, dù thật ra
+	người không nhậu đông gấp đôi!
+</words>
+<words id="networks_puzzle_metric">
+	<b>ĐÃ LỪA:</b>
+</words>
+<words id="networks_puzzle_metric_2">
+	trên 9 người
+</words>
+<words id="networks_puzzle_end">
+	Chúc mừng! Bạn vừa khiến cả nhóm sinh viên tin rằng nhậu nhẹt
+	là chuyện ai cũng làm. Giỏi thật đấy!
+	<next wiggle>...ờ, cảm ơn?</next>
+</words>
+
+<words id="networks_post_puzzle">
+	Thứ bạn vừa tạo ra tên là “ảo giác số đông”<ref id="majority"></ref>.
+	Nó giải thích vì sao ai cũng tưởng quan điểm của mình là quan điểm chung,
+	và vì sao những ý kiến cực đoan trông đông hơn thực tế.
+	<i>Điên rồ thật.</i>
+
+	<bon id="connections"></bon>
+
+	Nhưng con người đâu chỉ đứng <i>nhìn</i> nhau, họ còn <i>bắt chước</i> nhau.
+	Vậy ta xem tiếp thứ mà giới khoa học mạng lưới gọi là...
+
+	<next>“Sự lây lan!” <div class="rarr"></div> </next>
+</words>
+
+<!-- 2. Lây lan -->
+
+<words id="simple_simple">
+	<i>Tạm gác chuyện “ngưỡng” sang một bên.</i>
+	Bên dưới có một người <icon name="red"></icon> vừa nghe được một tin,
+	mà lại là tin <i>vịt</i>. Mỗi ngày, người này kể cho bạn bè,
+	bạn bè kể cho bạn của <i>họ</i>, cứ thế lan đi như virus.
+	<br>
+	<b>
+	Bấm chạy mô phỏng nhé! <div class="darr"></div>
+	(đang chạy thì không vẽ được đâu)
+	</b>
+</words>
+<words id="simple_simple_2">
+	“Lây lan” nghe đáng sợ, nhưng thứ lây đi có thể tốt, xấu, hoặc chẳng tốt chẳng xấu.
+	Nhiều số liệu<ref id="contagion"></ref> cho thấy hút thuốc, sức khỏe, niềm vui, lá phiếu
+	và tinh thần hợp tác đều “lây”. Có bằng chứng rằng cả
+	tự tử<ref id="suicides"></ref> và xả súng<ref id="shootings"></ref> cũng vậy.
+</words>
+<words id="simple_simple_end">
+	<next wiggle>nghe buồn thật <div class="rarr"></div> </next>
+</words>
+<words id="simple_cascade">
+	Ừ, buồn thật.
+	Thôi, <b>CÂU ĐỐ ĐÂY!</b>
+	<br>
+	Vẽ mạng lưới rồi chạy mô phỏng, sao cho <i>ai</i> cũng dính tin vịt.
+	<br>
+	(luật mới: đường nối <i>đậm</i> thì không cắt được)
+</words>
+<words id="simple_cascade_end">
+	<next wiggle>hết sảy <div class="rarr"></div> </next>
+</words>
+<words id="simple_post_cascade">
+	Cơn điên lan kiểu này gọi là <b>“hiệu ứng dây chuyền thông tin”</b>.
+	Newton mắc phải nó năm 1720. Các ông lớn tài chính thế giới mắc phải nó năm 2008.<ref id="subprime"></ref>
+	<br><br>
+	Có điều, <i>mô phỏng này sai rồi.</i>
+	Phần lớn ý tưởng <i>không</i> lan như virus.
+	Với nhiều niềm tin và thói quen, gặp một lần chưa đủ,
+	phải gặp vài lần ta mới “nhiễm”.
+	Vì vậy các nhà khoa học đưa ra một cách mô tả sát hơn, gọi là...
+	<next wiggle>“Lây lan <i>phức tạp</i>!” <div class="rarr"></div> </next>
+</words>
+
+<!-- 3. Lây lan phức tạp -->
+
+<words id="complex_complex">
+	Giờ ta mang “ngưỡng” và chuyện dân nhậu <icon name="yellow"></icon> trở lại!
+	Lần trước, mọi người chỉ nhìn nhau chứ chưa ai đổi thói quen.
+
+	<br><br>
+
+	Lần này, thử xem chuyện gì xảy ra nếu ai cũng bắt đầu nhậu
+	<i>khi ít nhất 50% bạn bè mình nhậu!</i>
+	<b>Trước khi bấm chạy, thử đoán xem kết quả sẽ ra sao.</b>
+
+	<br><br>
+
+	<b>Đoán xong rồi thì chạy mô phỏng nào! <div class="rarr"></div> </b>
+</words>
+<words id="complex_complex_2">
+	<span style="line-height:1.3em; display:block;">
+
+		Khác với tin vịt <icon name="red"></icon> lúc nãy, thói nhậu <icon name="yellow"></icon>
+		<i>không</i> lây tới tất cả!
+		Mấy người đầu “nhiễm” vì tuy chỉ quen một bạn nhậu, người đó đã là 50% bạn bè của họ
+		(ừ, họ hơi cô đơn). Còn người ở gần cuối chuỗi thì <i>không</i>:
+		có quen một bạn nhậu thật, nhưng chưa đủ ngưỡng 50%.
+
+		<div style="height:0.75em"></div>
+
+		Điều quyết định là <i>tỉ lệ</i> bạn bè đã “nhiễm”.
+		<i>Đó</i> là chỗ khác nhau giữa <b>lây lan phức tạp</b><ref id="complex"></ref>
+		và kiểu <b>lây lan đơn giản</b> như virus.
+		(Lây lan đơn giản cũng có ngưỡng: chỉ cần “hơn 0%”.)
+
+		<div style="height:0.75em"></div>
+
+		Nhưng lây lan đâu phải lúc nào cũng xấu.
+		Nói về đám đông <i>điên rồ</i> thế đủ rồi, còn...
+		<next>...đám đông <i>khôn ngoan?</i></next>
+
+	</span>
+</words>
+<words id="complex_complex_3">
+	Đây là một người <icon name="blue"></icon> hay đi tình nguyện: cứu người trong bão,
+	dạy kèm trẻ em nghèo trong xóm, đại loại thế.
+	Tóm lại, đây là một kiểu lây lan phức tạp <i>tốt</i>.
+	Lần này ngưỡng chỉ là 25%: ai cũng sẵn lòng giúp,
+	miễn là ít nhất 25% bạn bè mình cũng làm.
+	Lòng tốt đôi khi cần có người đi cùng.
+
+	<br><br>
+
+	<b>&larr; Làm cho điều tốt lan tới tất cả!</b>
+</words>
+<words id="complex_complex_3_end">
+	<span style="line-height:1.3em; display:block;">
+
+		<b>GHI CHÚ:</b> Tình nguyện chỉ là <i>một</i> trong nhiều thứ lây kiểu phức tạp.
+		Đi bầu cử, lối sống, dám nghi ngờ điều mình tin, chịu khó hiểu một vấn đề cho đến nơi:
+		cứ phải gặp nhiều lần mới ngấm thì là nó.
+		Lây lan phức tạp <i>chưa chắc</i> đã khôn ngoan,
+		nhưng khôn ngoan thì lây kiểu phức tạp.
+
+		<div style="height:0.75em"></div>
+
+		(Thế ngoài đời cái gì lây kiểu <i>đơn giản</i>?
+		Mấy mẩu chuyện vặt, kiểu “thú có túi opossum có 13 núm vú”.)<ref id="possum"></ref>
+
+		<bon id="contagions"></bon>
+
+		Để thấy lây lan phức tạp mạnh và lạ tới đâu, ta quay lại...
+
+		<next>...một câu đố cũ <div class="rarr"></div> </next>
+
+	</span>
+</words>
+<words id="complex_cascade">
+	Nhớ câu này không? Giờ là lây lan <i>phức tạp</i> <icon name="blue"></icon> nên sẽ khó hơn chút...
+	<br>
+	<b>Làm cho sự khôn ngoan lan tới tất cả mọi người! <div class="darr"></div></b>
+</words>
+<words id="complex_cascade_feel_free">
+	(cứ bấm chạy <i>thử</i> thoải mái)
+</words>
+<words id="complex_cascade_end">
+	<next wiggle>QUÁ ĐỈNH <div class="rarr"></div> </next>
+</words>
+<words id="complex_post_cascade">
+	Có thể bạn đang nghĩ: muốn thứ gì lan đi, dù tốt hay xấu, khôn hay dại,
+	thì cứ nối thêm là được. Có đúng thế không? Ta quay lại...
+</words>
+<words id="complex_post_cascade_end">
+	<next wiggle>...một câu đố cũ khác <div class="rarr"></div> </next>
+</words>
+<words id="complex_prevent">
+	Bấm chạy luôn thì điều tốt <icon name="blue"></icon> sẽ lan tới tất cả, chẳng có gì lạ.
+	Giờ hãy làm <i>ngược lại</i> mọi thứ nãy giờ:
+	<b>nối thêm sao cho nó <i>không</i> lan tới tất cả được! <div class="darr"></div></b>
+</words>
+<words id="complex_prevent_2">
+	Thấy chưa?
+	Nối càng nhiều, ý tưởng <i>đơn giản</i> lan càng dễ, nhưng
+	<b>nối nhiều quá lại có thể chặn mất ý tưởng <i>phức tạp</i>!</b>
+	(nghe giống mạng xã hội nhỉ?)
+	Đây không phải chuyện lý thuyết suông. Có khi nó là chuyện sống...
+</words>
+<words id="complex_prevent_end">
+	<next wiggle>...còn. <div class="rarr"></div> </next>
+</words>
+<words id="complex_groupthink">
+
+	Người ở NASA rất giỏi. Họ dùng chính lý thuyết của Newton để đưa con người lên Mặt Trăng.
+	Vậy mà năm 1986, <i>dù các kỹ sư đã cảnh báo</i>,
+	họ vẫn phóng tàu <i>Challenger</i>. Tàu nổ, bảy người thiệt mạng.
+	Nguyên nhân trực tiếp: trời quá lạnh.
+
+	<div style="height:0.9em"></div>
+
+	Nguyên nhân sâu hơn: cấp quản lý gạt lời cảnh báo của kỹ sư đi.
+	Vì sao? Vì <b>tư duy nhóm</b><ref id="groupthink"></ref>.
+	Khi một nhóm <i>quá</i> khăng khít, như thường thấy ở cấp cao,
+	họ khó nghe lọt những ý tưởng phức tạp, đụng tới niềm tin hay cái tôi của mình.
+
+	<div style="height:0.9em"></div>
+
+	Một tổ chức rơi vào điên rồ là như thế.
+	Còn muốn “thiết kế” một đám đông <i>khôn ngoan</i> thì sao?
+	Gói gọn trong hai việc:
+
+	<next>Gắn kết và bắc cầu <div class="rarr"></div> </next>
+
+</words>
+
+<!-- 4. Gắn kết và bắc cầu -->
+
+<words id="bonding_1">
+	&larr; Nối ít quá thì ý tưởng không lan được.
+	<br>
+	Nối nhiều quá thì sinh ra tư duy nhóm. <div class="rarr"></div>
+</words>
+<words id="bonding_2">
+	<b>
+	Vẽ một nhóm vừa đẹp:
+	đủ gắn bó để một ý tưởng phức tạp lan đi!
+	<div class="darr"></div>
+	</b>
+</words>
+<words id="bonding_end">
+	Dễ ợt!
+	Những đường nối <i>bên trong</i> một nhóm được gọi là <b>vốn xã hội gắn kết</b><ref id="social_capital"></ref>.
+	Vậy còn những đường nối...
+	<next wiggle>...<i>giữa</i> các nhóm?</next>
+</words>
+<words id="bridging_1">
+	Chắc bạn đoán ra rồi: đường nối <i>giữa</i> các nhóm là <b>vốn xã hội bắc cầu</b>.
+	Nhờ có cầu, các nhóm mới thoát khỏi “phòng vang”, nơi chỉ nghe thấy ý mình.
+	<br>
+	<b>Bắc một cây cầu để sự khôn ngoan lan tới tất cả:</b>
+</words>
+<words id="bridging_end">
+	Bắc cầu cũng phải vừa đủ.<ref id="bridge"></ref>
+	(thử thách thêm: vẽ cây cầu dày tới mức ý tưởng phức tạp <i>không</i> qua nổi!)
+	Biết nối <i>bên trong</i> và <i>giữa</i> các nhóm rồi, giờ thì...
+	<next wiggle>...làm CẢ HAI cùng lúc!</next>
+</words>
+<words id="bb_1">
+	<b style="font-size:2em">CÂU ĐỐ CUỐI!</b>
+	<br>
+	Nối trong nhóm (gắn kết) và nối giữa các nhóm (bắc cầu) để sự khôn ngoan
+	lan tới cả đám đông:
+</words>
+<words id="bb_2">
+	Chúc mừng, bạn vừa vẽ được một mạng lưới rất đặc biệt!
+	Những mạng pha vừa đủ gắn kết và bắc cầu như thế có một cái tên riêng...
+	<next wiggle>“Mạng thế giới nhỏ” <div class="rarr"></div> </next>
+</words>
+<words id="bb_small_world_1">
+	<i>“Hòa hợp mà không hòa tan.” “Khác biệt mà không chia rẽ.” “Từ nhiều thành một.”</i>
+	<br>
+	Mỗi nơi một cách nói, nhưng xưa nay ở đâu người ta cũng rút ra cùng một điều:
+	<b>một xã hội lành mạnh cần đủ gắn kết <i>bên trong</i> mỗi nhóm
+	và đủ những cây cầu <i>giữa</i> các nhóm.</b>
+	Nghĩa là:
+</words>
+<words id="bb_small_world_2">
+	Không phải thế này...
+	<br>
+	(vì ý tưởng không lan được)
+</words>
+<words id="bb_small_world_3">
+	cũng không phải thế này...
+	<br>
+	(vì sẽ sinh ra tư duy nhóm)
+</words>
+<words id="bb_small_world_4">
+	...mà là <i>THẾ NÀY:</i>
+</words>
+<words id="bb_small_world_5">
+	Giờ khoa học đã có công thức cho điều người xưa đúc kết:
+	<b>mạng thế giới nhỏ</b>.<ref id="small_world"></ref>
+	Nơ-ron trong não nối với nhau theo kiểu này.<ref id="swn_neurons"></ref>
+	Nó giúp tập thể sáng tạo hơn<ref id="swn_creativity"></ref>,
+	giải quyết vấn đề giỏi hơn<ref id="swn_social_physics"></ref>,
+	và từng giúp Tổng thống Mỹ Kennedy suýt soát tránh được
+	chiến tranh hạt nhân!<ref id="swn_jfk"></ref>
+	Nhỏ mà có võ.
+</words>
+<words id="bb_small_world_end">
+	<next>rồi, chốt lại nhé... <div class="rarr"></div> </next>
+</words>
+
+<!-- Sân chơi tự do -->
+
+<words id="sandbox_caption">
+	(muốn nghe bí mật không?)<ref id="sandbox"></ref>
+</words>
+<words id="sandbox_contagion">
+	Ngưỡng lây:
+</words>
+<words id="sandbox_contagion_simple">
+	đơn giản
+</words>
+<words id="sandbox_contagion_complex">
+	phức tạp
+</words>
+<words id="sandbox_color_chooser">
+	Màu của thứ lây lan:
+</words>
+<words id="sandbox_tool_chooser">
+	Chọn dụng cụ...
+</words>
+<words id="sandbox_tool_pencil">
+	Vẽ nối
+</words>
+<words id="sandbox_tool_add">
+	Thêm người
+</words>
+<words id="sandbox_tool_add_infected">
+	Thêm người “nhiễm”
+</words>
+<words id="sandbox_tool_move">
+	Dời người
+</words>
+<words id="sandbox_tool_delete">
+	Xóa người
+</words>
+<words id="sandbox_tool_clear">
+	<b>XÓA HẾT</b>
+</words>
+<words id="sandbox_shortcuts_label">
+	(...hoặc dùng phím tắt!)
+</words>
+<words id="sandbox_shortcuts">
+	[1]: Thêm người &nbsp; [2]: Thêm “nhiễm”
+	<br>
+	[Space]: Dời &nbsp; [Backspace]: Xóa
+</words>
+
+<!-- 6. Lời kết -->
+
+<words id="conclusion_1">
+
+	<div style="font-size: 30px;">
+		CHỐT LẠI, tất cả nằm ở...
+	</div>
+	<div style="width: 100%; position: absolute; font-size: 80px; top: 22px; line-height: 100px;">
+	    Lây lan và kết nối
+	</div>
+
+	<div style="width: 710px; position: absolute; top: 125px; left: 250px;">
+		<b>Lây lan:</b>
+		Nơ-ron truyền tín hiệu trong não thế nào thì con người truyền niềm tin và thói quen
+		trong xã hội thế ấy.
+		Ta ảnh hưởng tới bạn mình, tới bạn của bạn, và cả bạn của bạn của bạn!<ref id="three_degrees"></ref>
+		Muốn đời khác đi thì chính mình khác đi trước.
+		Nhưng cũng như nơ-ron, tín hiệu chưa phải là tất cả, còn phải kể tới...
+	</div>
+
+	<div style="width: 710px; position: absolute; top: 275px; left: 250px;">
+		<b>Kết nối:</b>
+		Nối ít quá, ý tưởng phức tạp không lan được. Nối <i>nhiều</i> quá, chúng bị
+		tư duy nhóm bóp chết. Bí quyết là dựng một mạng thế giới nhỏ,
+		pha vừa đủ gắn kết và bắc cầu: <i>từ nhiều thành một.</i>
+	</div>
+
+	<div style="width: 330px; position: absolute; top: 400px; left: 230px; text-align: center; color: #767676;">
+		(muốn tự dựng mô phỏng?
+		<br>
+		Bấm ★ để vào Sân chơi tự do!)
+	</div>
+
+	<div style="width: 400px; position: absolute; top: 395px; right: 0px; text-align: right;">
+		Còn câu hỏi lúc đầu thì sao?
+		<br>
+		Vì sao có đám đông trở nên...
+	</div>
+	<div style="width: 300px; position: absolute; top: 460px; right: 0px;">
+		<next>...khôn ngoan, hay điên rồ?</next>
+	</div>
+
+</words>
+
+<words id="conclusion_2">
+	<span style="line-height:1.4em; display:block;">
+
+		<div style="height:0.5em"></div>
+
+		Từ Newton, NASA cho tới khoa học
+		<br>
+		mạng lưới, hôm nay ta đã đi khá xa. Tóm lại,
+		<br>
+		đám đông điên rồ chưa hẳn vì <i>từng người</i> điên rồ,
+		<br>
+		mà vì tất cả cùng mắc trong một tấm lưới dính.
+
+		<div style="height:0.9em"></div>
+
+		Nói vậy <i>không</i> có nghĩa là ta vô can, vì chính ta cũng là
+		<br>
+		người <i>đan</i> tấm lưới ấy. Hãy chọn kỹ điều mình lan đi: ngờ vực
+		<br>
+		những ý tưởng nịnh tai mình<ref id="flatter"></ref>, bỏ thời gian hiểu những điều
+		<br>
+		phức tạp. Và chăm chút các mối nối: gắn bó với người giống mình,
+		<br>
+		rồi bắc cầu sang những người khác mình.
+
+		<div style="height:0.9em"></div>
+
+		Ta đan được một tấm lưới khôn ngoan. Dĩ nhiên là
+		<br>
+		khó hơn vẽ vài nét trên màn hình...
+
+		<next>...nhưng rất, rất đáng.</next>
+
+	</span>
+</words>
+
+<words id="conclusion_3">
+	<i>
+		“Những chiến thắng và bi kịch lớn của lịch sử không đến từ việc
+		con người vốn tốt hay vốn xấu, mà vì con người vốn là con người.”
+	</i>
+	<br>
+	Neil Gaiman và Terry Pratchett
+	<div style="height:0.8em"></div>
+	<next small>&lt;3</next>
+</words>
+
+<!-- 7. Tác giả -->
+
+<words id="credits">
+	<div style="text-align:center; color:#fff; letter-spacing: 1px; font-size: 24px; line-height: 30px;">
+		<span style="color:#aaa; display:block; margin-top:45px">Tác giả chính</span>
+		<div style="font-size: 3em; line-height: 1.2em;">NICKY CASE</div>
+		<a target="_blank" href="https://ncase.me/crowds/" style="text-decoration:none">bản gốc tiếng Anh</a> ·
+		<a target="_blank" href="https://ncase.me" style="text-decoration:none">những trò chơi khác của tác giả</a>
+		<br><br>
+		Bản tiếng Việt và đồ họa pixel: RCT Lab
+		<br>
+		♫ Nhạc:
+		<a target="_blank" href="http://freemusicarchive.org/music/Komiku/Tale_on_the_Late/" style="text-decoration:none">“Friends 2018” và “Friends 2068”</a>
+		của Komiku
+		<br><br>
+		<bon id="further_reading"></bon>
+	</div>
+</words>
+
+<!-- Khác -->
+<words id="WIN">
+	TUYỆT!
+</words>
+<words id="sim_start">
+	chạy mô phỏng
+</words>
+<words id="sim_stop">
+	dừng và vẽ lại
+</words>
+
+<!-- ĐỌC THÊM -->
+
+<bonus id="books">
+	<h3>Đôi lời về cuốn <i>Trí tuệ đám đông</i> của James Surowiecki</h3>
+	<div>
+	Trước hết, tôi không chê
+	<a target="_blank" href="https://en.wikipedia.org/wiki/The_Wisdom_of_Crowds">cuốn sách này</a>.
+	Sách hay, và Surowiecki cũng đi tìm lời đáp cho đúng câu hỏi ở đây:
+	<b>“vì sao có đám đông khôn ngoan, có đám đông điên rồ?”</b>
+	<br><br>
+	Câu trả lời của ông: đám đông quyết định đúng khi mỗi người càng độc lập càng tốt.
+	Ông kể chuyện một hội chợ, nơi dân làng thi đoán cân nặng của một con bò.
+	Lạ thay, lấy trung bình <i>tất cả</i> các lần đoán thì đúng hơn <i>bất kỳ</i> ai đoán một mình.
+	Nhưng mọi người phải đoán <i>độc lập</i>. Nếu nghe nhau trước,
+	họ sẽ bị những con số sai kéo theo, và con số trung bình cũng lệch hẳn.
+	<br><br>
+	Có điều, tôi không nghĩ “càng độc lập càng tốt” là toàn bộ câu trả lời.
+	Ngay cả thiên tài, những người ta hay tưởng là nghĩ một mình,
+	cũng chịu ảnh hưởng sâu đậm từ người khác. Chính Newton nói:
+	<i>“Nếu tôi nhìn được xa hơn, đó là vì tôi đứng trên vai những người khổng lồ.”</i>
+	<br><br>
+	Vậy ai đúng? Khôn ngoan đến từ việc tự nghĩ, hay nghĩ cùng người khác?
+	Câu trả lời là: “cả hai”.
+	<br><br>
+	Trò chơi này tìm chính điểm cân bằng ấy, giữa độc lập và nương tựa vào nhau,
+	để có được một đám đông khôn ngoan.
+	</div>
+</bonus>
+
+<bonus id="connections">
+	<h3>Còn những kiểu kết nối nào khác?</h3>
+	<div>
+	Để cho dễ, mô phỏng ở đây coi như con người chỉ nối với nhau bằng tình bạn,
+	và tình bạn nào cũng như nhau.
+	Thực ra khoa học mạng lưới <i>có</i> xét những kiểu nối khác, ví dụ:
+
+	<div style="clear:both"></div><br>
+	<img src="sprites/bonus/connection1.png" width="250" height="150" style="float:left; margin-right:1em"/>
+	<b>Kết nối có hướng.</b> An là sếp của Bình, nhưng Bình không phải sếp của An.
+	Chị Chi là mẹ của Dũng, nhưng Dũng không phải mẹ của chị Chi.
+	“Sếp” và “mẹ” là quan hệ <i>một chiều</i>.
+	Còn “bạn bè” là quan hệ <i>hai chiều</i> (mong là vậy).
+
+	<div style="clear:both"></div><br>
+	<img src="sprites/bonus/connection2.png" width="250" height="150" style="float:left; margin-right:1em"/>
+	<b>Kết nối có trọng số.</b> Ngân và Hà chỉ quen sơ sơ, còn Khoa và Linh là bạn chí cốt.
+	Hai cặp đều là “bạn”, nhưng cặp sau gắn bó hơn nhiều.
+	Ta nói hai kết nối đó có “trọng số” khác nhau.
+
+	<div style="clear:both"></div><br>
+	Và nhớ rằng: <b>mọi mô phỏng ở đây đều sai</b>, đúng như cách mọi tấm bản đồ đều “sai”.
+	Trên bản đồ, nhà cửa là những khối xám trơn, tên phố thì lơ lửng giữa trời.
+	Nhưng bản đồ hữu ích <i>chính vì</i> nó được giản lược.
+	Mô phỏng hay lý thuyết khoa học cũng thế:
+	chúng “sai”, và nhờ vậy mới <i>dùng được</i>.
+	</div>
+</bonus>
+
+<bonus id="contagions">
+	<h3>Còn những kiểu lây lan nào khác?</h3>
+	<div>
+	Có rất nhiều cách mô phỏng sự “lây lan”!
+	Ở đây dùng cách đơn giản nhất cho dễ học, nhưng còn nhiều cách khác:
+
+	<div style="clear:both"></div><br>
+	<img src="sprites/bonus/contagion1.png" width="250" height="150" style="float:left; margin-right:1em"/>
+	<b>Lây lan có may rủi.</b>
+	Gặp nguồn lây không có nghĩa là <i>chắc chắn</i> nhiễm, chỉ là <i>dễ</i> nhiễm hơn.
+
+	<div style="clear:both"></div><br>
+	<img src="sprites/bonus/contagion2.png" width="250" height="150" style="float:left; margin-right:1em"/>
+	<b>Mỗi người một ngưỡng.</b>
+	Mô phỏng ở đây coi như ai cũng cùng một ngưỡng với chuyện nhậu (50%),
+	tình nguyện (25%) hay tin vịt (hơn 0%).
+	Ngoài đời dĩ nhiên không như vậy, và bạn có thể cho mỗi người một ngưỡng riêng.
+
+	<div style="clear:both"></div><br>
+	<img src="sprites/bonus/contagion3.png" width="250" height="150" style="float:left; margin-right:1em"/>
+	<b>Nhiều thứ cùng lây.</b>
+	Nếu có <i>nhiều</i> thứ cùng lan, mỗi thứ một ngưỡng thì sao?
+	Chẳng hạn sự “điên rồ” đơn giản và sự “khôn ngoan” phức tạp.
+	Người đã nhiễm điên rồ có còn nhiễm khôn ngoan được không? Ngược lại thì sao?
+	Có thể nhiễm cả hai không?
+
+	<div style="clear:both"></div><br>
+	<img src="sprites/bonus/contagion4.png" width="250" height="150" style="float:left; margin-right:1em"/>
+	<b>Thứ lây lan biết biến đổi.</b>
+	Ý tưởng không truyền y nguyên từ người này sang người kia.
+	Giống trò truyền tin, mỗi lần kể lại là một lần sai đi,
+	và có khi bản sai lại dễ lan hơn bản gốc!
+	Dần dà, ý tưởng “tiến hóa” cho dễ nhớ, dễ chép, dễ lây hơn.
+	<div style="clear:both"></div>
+	</div>
+</bonus>
+
+<bonus id="further_reading">
+	<h3>Muốn tìm hiểu thêm thì đọc gì, chơi gì?</h3>
+	<div>
+	Trò chơi này chỉ là bàn nhún cho trí tò mò. Muốn đi sâu hơn về mạng lưới và xã hội, có thể thử:
+	<br><br>
+	<b>Sách:</b>
+	<a target="_blank" href="https://en.wikipedia.org/wiki/Connected_(Christakis_and_Fowler_book)">Connected</a>
+	của Nicholas Christakis và James Fowler (2009),
+	viết dễ hiểu về cách các mối quan hệ chi phối đời ta, theo cả hướng tốt lẫn xấu.
+
+	<div style="clear:both"></div><br>
+	<img src="sprites/bonus/trust.png" width="200" height="200" style="float:left; margin-right:1em"/>
+	<b>Trò chơi:</b>
+	<a href="../trust/">Sự tiến hóa của lòng tin</a> của Nicky Case (2017).
+	Dùng lý thuyết trò chơi để xem sự hợp tác được dựng lên, và bị phá đi, như thế nào.
+
+	<div style="clear:both"></div><br>
+	<img src="sprites/bonus/polygons.png" width="200" height="200" style="float:left; margin-right:1em"/>
+	<b>Trò chơi:</b>
+	<a href="../polygons/">Chuyện của những hình đa giác</a> của Vi Hart và Nicky Case (2014).
+	Những lựa chọn tưởng như vô hại có thể tạo ra một thế giới có hại.
+
+	<div style="clear:both"></div>
+	</div>
+</bonus>
+
+<!-- NGUỒN THAM KHẢO -->
+
+<reference id="drunk">
+	<h3>“gần như ai cũng bảo bạn mình uống nhiều hơn mình”</h3>
+	<div>
+	<a target="_blank" href="https://www.ncbi.nlm.nih.gov/pubmed/1758185">“Biases in the perception of drinking norms among college students”</a>,
+	Baer và cộng sự (1991)
+	</div>
+</reference>
+<reference id="majority">
+	<h3>“ảo giác số đông”</h3>
+	<div>
+	<a target="_blank" href="http://journals.plos.org/plosone/article?id=10.1371/journal.pone.0147617">“The Majority Illusion in Social Networks”</a>,
+	Lerman và cộng sự (2016).
+	<br>
+	Xem thêm: <a target="_blank" href="https://en.wikipedia.org/wiki/Friendship_paradox">nghịch lý tình bạn</a>.
+	</div>
+</reference>
+<reference id="contagion">
+	<h3>“hút thuốc, sức khỏe, niềm vui, lá phiếu và tinh thần hợp tác đều lây”</h3>
+	<div>
+	Trích từ
+	<a target="_blank" href="https://en.wikipedia.org/wiki/Connected_(Christakis_and_Fowler_book)">Connected</a> (2009),
+	cuốn sách viết rất hay và dễ đọc của Nicholas Christakis và James Fowler.
+	</div>
+</reference>
+<reference id="suicides">
+	<h3>“có bằng chứng rằng tự tử cũng lây”</h3>
+	<div>
+	<a target="_blank" href="http://www.jstor.org/stable/42000514">“Suicide Contagion and the Reporting of Suicide: Recommendations from a National Workshop”</a>,
+	O'Carroll và cộng sự (1994), được Trung tâm Kiểm soát và Phòng ngừa Dịch bệnh Mỹ (CDC) công nhận.
+	</div>
+</reference>
+<reference id="shootings">
+	<h3>“có bằng chứng rằng xả súng cũng lây”</h3>
+	<div>
+	<a target="_blank" href="http://journals.plos.org/plosone/article?id=10.1371/journal.pone.0117259">“Contagion in Mass Killings and School Shootings”</a>,
+	Towers và cộng sự (2015).
+	<br><br>
+	Vì lý do này, có những chiến dịch kêu gọi báo chí <i>không</i> đăng tên, tuyên ngôn hay
+	trang cá nhân của kẻ sát nhân, mà nói về nạn nhân, người ứng cứu và
+	cộng đồng đang vượt qua mất mát.
+	</div>
+</reference>
+<reference id="subprime">
+	<h3>“các ông lớn tài chính thế giới mắc phải nó năm 2008”</h3>
+	<div>
+	<a target="_blank" href="https://newrepublic.com/article/63023/wall-streets-lemmings">“Lemmings of Wall Street”</a>
+	của Cass Sunstein, một bài ngắn và dễ đọc, đăng tháng 10/2008, ngay sau cú sụp đổ.
+	</div>
+</reference>
+<reference id="complex">
+	<h3>“lây lan phức tạp”</h3>
+	<div>
+	<a target="_blank" href="https://www.jstor.org/stable/2778111">“Threshold Models of Collective Behavior”</a>
+	của Granovetter (1978) có lẽ là bài đầu tiên mô tả kiểu lây lan này, dù chưa gọi bằng tên đó.
+	<br><br>
+	<a target="_blank" href="http://www.jstor.org/stable/10.1086/521848">“Complex Contagions and the Weakness of Long Ties”</a>
+	của Centola và Macy (2007) đặt ra cái tên “complex contagion”,
+	và chỉ ra nó khác lây lan đơn giản ở đâu.
+	<br><br>
+	<a target="_blank" href="http://journals.plos.org/plosone/article?id=10.1371/journal.pone.0180802">“Evidence for complex contagion models of social contagion from observational data”</a>
+	của Sprague và House (2017) cho thấy lây lan phức tạp có thật, ít nhất là trong dữ liệu mạng xã hội mà họ xét.
+	<br><br>
+	Cuối cùng,
+	<a target="_blank" href="https://arxiv.org/pdf/cond-mat/0403699.pdf">“Universal behavior in a generalized model of contagion”</a>
+	của Dodds và Watts (2004) đề xuất một mô hình gộp <i>mọi</i> kiểu lây lan:
+	đơn giản và phức tạp, sinh học và xã hội!
+	</div>
+</reference>
+<reference id="possum">
+	<h3>“thú có túi opossum có 13 núm vú”</h3>
+	<div>
+	mười hai cái xếp thành vòng tròn, cộng một cái ở giữa
+	</div>
+</reference>
+<reference id="groupthink">
+	<h3>“tư duy nhóm”</h3>
+	<div>
+	Từ “groupthink” do Irving L. Janis đặt ra năm 1971, lấy cảm hứng từ Orwell.
+	<a target="_blank" href="https://web.archive.org/web/20100401033524/http://apps.olin.wustl.edu/faculty/macdonald/GroupThink.pdf">Trong bài viết gốc</a>,
+	Janis xem xét nhiều trường hợp tư duy nhóm, tìm nguyên nhân, và may thay, cả vài cách chữa.
+	</div>
+</reference>
+<reference id="social_capital">
+	<h3>“vốn xã hội gắn kết và vốn xã hội bắc cầu”</h3>
+	<div>
+	Hai khái niệm này được Robert Putnam phổ biến trong cuốn
+	<a target="_blank" href="http://bowlingalone.com/">Bowling Alone</a> (2000).
+	Ông nhận ra rằng xét theo gần như <i>mọi</i> thước đo về gắn bó xã hội,
+	người Mỹ đang cô đơn hơn bao giờ hết.
+	</div>
+</reference>
+<reference id="bridge">
+	<h3>“bắc cầu cũng phải vừa đủ”</h3>
+	<div>
+	<a target="_blank" href="https://www.jstor.org/stable/2776392">“The Strength of Weak Ties”</a>
+	của Granovetter (1973) cho thấy nối giữa các nhóm giúp những thứ đơn giản, như thông tin, lan đi.
+	Nhưng
+	<a target="_blank" href="http://www.jstor.org/stable/10.1086/521848">“Complex Contagions and the Weakness of Long Ties”</a>
+	của Centola và Macy (2007) cho thấy với lây lan phức tạp, những cây cầu ấy có khi không giúp gì,
+	thậm chí còn cản trở!
+	</div>
+</reference>
+<reference id="small_world">
+	<h3>“mạng thế giới nhỏ”</h3>
+	<div>
+	Ý tưởng “thế giới nhỏ” nổi tiếng nhờ
+	<a target="_blank" href="http://www.jstor.org/stable/2786545">thí nghiệm của Travers và Milgram (1969)</a>:
+	trung bình, hai người bất kỳ ở Mỹ chỉ cách nhau khoảng sáu lần quen biết.
+	<br><br>
+	Đến
+	<a target="_blank" href="https://www.nature.com/articles/30918">“Collective dynamics of ‘small-world’ networks”</a>
+	của Watts và Strogatz (1998), khái niệm này mới có nền toán học.
+	Hai tác giả đưa ra cách tạo những mạng mà đường đi giữa hai người bất kỳ thì ngắn,
+	còn bạn bè của một người thì hay quen nhau. Tức là vừa đẹp!
+	<br><br>
+	Bạn cũng có thể chơi
+	<a target="_blank" href="http://worrydream.com/ScientificCommunicationAsSequentialArt/">bản tương tác của bài báo này</a>
+	do Bret Victor làm (2011).
+	</div>
+</reference>
+<reference id="swn_neurons">
+	<h3>“nơ-ron trong não nối với nhau theo kiểu này”</h3>
+	<div>
+	<a target="_blank" href="https://www.ncbi.nlm.nih.gov/pubmed/17079517">“Small-world brain networks”</a>, Bassett và Bullmore (2006).
+	</div>
+</reference>
+<reference id="swn_creativity">
+	<h3>“giúp tập thể sáng tạo hơn”</h3>
+	<div>
+	<a target="_blank" href="http://www.jstor.org/stable/10.1086/432782">“Collaboration and Creativity: The Small World Problem”</a>, Uzzi và Spiro (2005).
+	Bài này phân tích mạng lưới những người làm nhạc kịch Broadway qua nhiều năm,
+	và thấy giới này sáng tạo nhất khi mạng của họ mang dáng dấp “thế giới nhỏ”.
+	</div>
+</reference>
+<reference id="swn_social_physics">
+	<h3>“giải quyết vấn đề giỏi hơn”</h3>
+	<div>
+	Xem “Social Physics” (2014) của Alex “Sandy” Pentland, giáo sư MIT,
+	một cách nhìn trí tuệ tập thể qua dữ liệu.
+	</div>
+</reference>
+<reference id="swn_jfk">
+	<h3>“từng giúp John F. Kennedy tránh được chiến tranh hạt nhân trong gang tấc”</h3>
+	<div>
+	Ngoài vụ Challenger, ví dụ nổi tiếng nhất về tư duy nhóm là thất bại ở Vịnh Con Lợn.
+	Năm 1961, Tổng thống Mỹ John F. Kennedy và các cố vấn
+	chẳng hiểu sao lại cho rằng bí mật đổ quân vào Cuba để lật đổ Fidel Castro là ý hay.
+	Họ thất bại. Tệ hơn, việc đó góp phần dẫn tới Khủng hoảng tên lửa Cuba năm 1962,
+	<i>lúc thế giới tới gần chiến tranh hạt nhân toàn diện nhất.</i>
+	<br><br>
+	Nhưng Kennedy rút được bài học. Ông tổ chức lại đội cố vấn để tránh tư duy nhóm. Trong đó:
+	1) ông khuyến khích mọi người nói lời phản biện,
+	tức là hạ “ngưỡng lây” cho những ý kiến khác;
+	2) ông chia đội thành các nhóm nhỏ rồi mới họp chung,
+	khiến cả đội có hình dạng gần giống một “mạng thế giới nhỏ”!
+	Nhờ vậy, ý kiến đủ đa dạng mà đội vẫn không rời rạc.
+	<br><br>
+	Cũng những <i>con người</i> đã quyết định sai ở Vịnh Con Lợn,
+	khi được <i>sắp xếp</i> khác đi, đã đạt được thỏa thuận hòa bình với lãnh đạo Liên Xô Nikita Khrushchev.
+	Liên Xô rút tên lửa khỏi Cuba, còn Mỹ hứa không xâm lược Cuba lần nữa
+	(và ngầm đồng ý rút tên lửa của mình khỏi Thổ Nhĩ Kỳ).
+	<br><br>
+	Đọc thêm trên
+	<a target="_blank" href="https://hbr.org/2013/11/how-john-f-kennedy-changed-decision-making">Harvard Business Review</a>,
+	hoặc trong
+	<a target="_blank" href="https://web.archive.org/web/20100401033524/http://apps.olin.wustl.edu/faculty/macdonald/GroupThink.pdf">bài viết gốc về tư duy nhóm</a>.
+	</div>
+</reference>
+<reference id="three_degrees">
+	<h3>“ta ảnh hưởng tới cả bạn của bạn của bạn”</h3>
+	<div>
+	Cũng từ cuốn
+	<a target="_blank" href="https://en.wikipedia.org/wiki/Connected_(Christakis_and_Fowler_book)">Connected</a> (2009)
+	của Nicholas Christakis và James Fowler.
+	</div>
+</reference>
+<reference id="flatter">
+	<h3>“ngờ vực những ý tưởng nịnh tai mình”</h3>
+	<div>
+	kể cả những ý tưởng trong <i>chính</i> trò chơi này.
+	</div>
+</reference>
+<reference id="sandbox">
+	<h3>★ Sân chơi tự do ★</h3>
+	<div>
+	Các phím tắt (1, 2, space, backspace) dùng được trong <i>mọi</i> câu đố, không riêng gì Sân chơi tự do!
+	Bạn cứ quay lại chương khác rồi sửa mô phỏng ngay tại đó.
+	Tác giả cũng làm ra các câu đố này đúng bằng cách ấy. Chơi vui nhé!
+	</div>
+</reference>
+
+</span>
+</body>
+</html>

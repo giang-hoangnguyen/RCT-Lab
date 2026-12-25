@@ -1,0 +1,76 @@
+@font-face{ font-family:PatrickHand; src:url(PatrickHand-Regular.ttf); }
+body{
+	margin:0;
+	overflow:hidden;
+	font:21px/26px PatrickHand,sans-serif;
+	-webkit-user-select:none; user-select:none;
+}
+canvas{ touch-action:none; }
+
+/* nút */
+button{ font:inherit; color:#fff; border:0; cursor:pointer; }
+.ui{
+	background:#cc2727;
+	font-size:24px; line-height:30px;
+	padding:8px 22px 9px;
+	box-shadow:inset 0 -5px 0 #931818, inset 3px 3px 0 #e46060;
+}
+.ui:hover{ background:#d93a3a; }
+.ui:active{ box-shadow:inset 0 5px 0 #931818; }
+button:focus-visible{ outline:3px solid #ffdd56; outline-offset:2px; }
+
+/* bảng tự xếp */
+.manual{ background:#222; text-align:center; }
+.manual #canvas{ display:block; margin-bottom:28px; }
+
+/* bảng tự chạy */
+.auto{ background:#222; color:#ddd; }
+.auto #container{ display:flex; width:1030px; height:600px; }
+.auto #canvas{ flex:none; }
+#stats{ width:400px; margin-left:20px; text-align:center; }
+#stats p,.note{ text-wrap:balance; }
+#stats p{ margin:0 0 6px; }
+#stats b{ color:#ff7b7b; font-weight:normal; }
+#stats .ui{ margin:12px 4px 0; padding-left:18px; padding-right:18px; }
+#stats_box{ position:relative; height:300px; margin-bottom:16px; }
+#stats_canvas{
+	position:absolute; right:0; top:0;
+	border:solid #ddd; border-width:0 0 3px 3px;
+	image-rendering:pixelated;
+	box-sizing:content-box; width:366px; height:270px;
+}
+.axis-x,.axis-y{ position:absolute; color:#aaa; font-size:19px; }
+.axis-x{ left:34px; bottom:0; }
+.axis-y{ left:0; bottom:27px; writing-mode:vertical-rl; transform:rotate(180deg); }
+#stats_text{ position:absolute; color:#ff7b7b; font-size:24px; }
+.stop,.moving .go{ display:none; }
+.moving .stop{ display:inline; }
+
+/* thanh trượt hai nút */
+.ds{ width:400px; height:42px; position:relative; overflow:hidden; margin:6px 0 12px; touch-action:none; }
+.ds>div{ position:absolute; height:100%; }
+.ds>.ds_bg{ background-repeat:no-repeat; background-position:50% 50%; image-rendering:pixelated; }
+.ds>.ds_slider{
+	width:16px;
+	background:#f4f4f4;
+	box-shadow:inset 3px 0 0 #fff, inset -3px 0 0 #888, inset 0 0 0 2px #333;
+	cursor:col-resize;
+}
+
+/* khung nhỏ trong bài */
+.mini{ background:#eee; color:#595959; text-align:center; }
+.mini #canvas{ position:relative; }
+.mini #reset{ display:block; margin:6px auto 0; background:#6b6b6b; padding:4px 18px 7px; box-shadow:inset 0 -4px 0 #444, inset 2px 2px 0 #999; }
+.mini #reset:hover{ background:#7a7a7a; }
+.note{ margin:4px 6px 12px; line-height:25px; }
+.note b{ color:#c22; font-weight:normal; }
+.drag{ position:absolute; left:205px; width:380px; top:115px; font-size:34px; line-height:36px; color:#777; }
+.drag i{
+	display:block; height:15px; margin:8px 0;
+	background:linear-gradient(#aaa,#aaa) 0 6px/calc(100% - 12px) 3px no-repeat,
+		linear-gradient(#aaa,#aaa) 0 0/3px 15px no-repeat,
+		linear-gradient(#aaa,#aaa) calc(100% - 9px) 3px/3px 9px no-repeat,
+		linear-gradient(#aaa,#aaa) calc(100% - 6px) 3px/3px 9px no-repeat,
+		linear-gradient(#aaa,#aaa) 100% 6px/6px 3px no-repeat;
+}
+.friendship{ position:absolute; left:300px; top:15px; image-rendering:pixelated; }

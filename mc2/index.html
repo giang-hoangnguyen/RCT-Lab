@@ -44,6 +44,12 @@ h2{margin:18px 0 8px;font-size:18px;color:var(--accent)}
 .session p{margin:0;font-size:13px}
 @media (max-width:900px){.sessions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.sessions{grid-template-columns:minmax(0,1fr)}.session img{width:60%;margin:0 auto;border-bottom:0}.session{background:var(--cream)}h1{font-size:19px}}
+.kit{background:var(--cream);border:2px solid var(--edge);box-shadow:var(--frame);padding:12px 16px}
+.kit p{margin:0 0 8px;font-size:13px}
+.kit ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 20px;margin:0;padding:0;list-style:none;font-size:13px}
+.kit b{display:block;color:var(--deep)}
+@media (max-width:900px){.kit ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.kit ul{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -100,6 +106,21 @@ h2{margin:18px 0 8px;font-size:18px;color:var(--accent)}
       </div>
     </li>
   </ol>
+
+  <h2>Linh kiện cần chuẩn bị</h2>
+  <section class="kit" aria-label="Linh kiện cần chuẩn bị">
+    <p>Sinh viên tự mua linh kiện trước buổi 1, học phí chưa gồm phần này. Bảy món đầu khoảng 250.000 đ (giá tham khảo tháng 12/2026).</p>
+    <ul>
+      <li><b>ESP32-C3 Super Mini</b>vi điều khiển có WiFi</li>
+      <li><b>OLED 0,96 inch, I2C</b>màn hình 128 × 64 điểm</li>
+      <li><b>AHT20</b>cảm biến nhiệt độ, độ ẩm</li>
+      <li><b>BH1750</b>cảm biến ánh sáng</li>
+      <li><b>MAX4466</b>micro thu tiếng ồn</li>
+      <li><b>TTP223</b>nút chạm</li>
+      <li><b>Còi 3 V</b>phát tiếng kêu</li>
+      <li><b>Breadboard, dây cắm, cáp USB-C</b>để lắp mạch và nạp chương trình</li>
+    </ul>
+  </section>
 </main>
 <script>
 // Dán link Google Form của lớp này vào đây, ô đăng ký sẽ tự mở.

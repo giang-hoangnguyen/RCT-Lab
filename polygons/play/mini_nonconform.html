@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+	<meta charset="utf-8">
+	<title>Quá giống nhau</title>
+	<link href="../css/play.css" rel="stylesheet">
+</head>
+<body class="mini">
+<canvas id="canvas"></canvas>
+<div class="note">Muốn chuyển đi khi <b>hơn 90%</b><br>hàng xóm giống mình</div>
+<button id="reset" onclick="reset()">làm lại</button>
+<script>
+var TILE_SIZE = 80;
+var PEEP_SIZE = 80;
+var GRID = [
+	[1,1,0,2,2],
+	[1,1,0,2,2],
+	[1,1,0,2,2],
+	[1,1,0,2,2]
+];
+</script>
+<script src="../js/pixel.js"></script>
+<script src="../js/mouse.js"></script>
+<script src="../js/mini.js"></script>
+<script src="../js/mini_blah.js"></script>
+<script>
+NONCONFORM = 0.90;
+BIAS = 0.00;
+</script>
+</body>
+</html>

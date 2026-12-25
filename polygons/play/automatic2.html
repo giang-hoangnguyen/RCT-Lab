@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+	<meta charset="utf-8">
+	<title>Chỉnh thiên kiến</title>
+	<link href="../css/play.css" rel="stylesheet">
+</head>
+<body class="auto">
+	<div id="container">
+		<canvas id="canvas"></canvas>
+		<div id="stats">
+			<div id="stats_box">
+				<span class="axis-y">mức tách biệt &#8594;</span><span class="axis-x">thời gian &#8594;</span>
+				<canvas id="stats_canvas" width="369" height="270"></canvas>
+				<div id="stats_text"></div>
+			</div>
+			<p>Tôi sẽ chuyển đi nếu <b>chưa tới <span id="bias_text">33%</span></b> hàng xóm giống tôi.</p>
+			<div id="slider"></div>
+			<button class="ui" id="moving" onclick="START_SIM=!START_SIM; doneBuffer=60; writeStats()"><span class="go">bắt đầu dọn nhà</span><span class="stop">dừng lại</span></button>
+			<button class="ui" id="reset" onclick="reset()">bàn mới</button>
+		</div>
+	</div>
+<script src="../js/pixel.js"></script>
+<script src="../js/mouse.js"></script>
+<script src="../js/automatic.js"></script>
+<script src="../js/doubleslider.js"></script>
+<script>
+new DoubleSlider(document.getElementById("slider"),{
+	backgrounds:[{color:"#777",icon:"../img/ds_sad.png"},{color:"#bbb",icon:"../img/ds_happy.png"},{color:"#2095dc",icon:"../img/ds_sad.png"}],
+	values:[0.33,1.02],
+	onChange:function(values){
+		window.BIAS = values[0];
+		document.getElementById("bias_text").textContent = Math.round(BIAS*100)+"%";
+		START_SIM = false;
+		writeStats();
+	}
+});
+</script>
+</body>
+</html>

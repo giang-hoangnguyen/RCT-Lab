@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Nhìn gì, thành nấy</title>
+	<link rel="icon" href="../assets/favicon.svg">
+	<meta name="description" content="Trò chơi 5 phút về vòng xoáy tin tức. Tác giả chính: Nicky Case.">
+	<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<div id="stage">
+	<div class="overlay" id="warning"><b>Ôi hỏng!</b>Trình duyệt của bạn không hỗ trợ WebGL.<br>Bạn thử trình duyệt hoặc máy khác nhé.</div>
+	<div class="overlay" id="paused"><b>Tạm dừng</b>bấm vào đây để chơi tiếp</div>
+</div>
+<a id="back" href="../#games">Về mục Trò chơi</a>
+
+<script src="js/lib/pixi.min.js"></script>
+<script src="js/lib/howler.js"></script>
+<script>var createjs = window;</script>
+<script src="js/lib/tweenjs-0.6.2.min.js"></script>
+<script src="js/lib/helpers.js"></script>
+<script src="js/text.js"></script>
+<script src="js/core/Game.js"></script>
+<script src="js/core/SceneManager.js"></script>
+<script src="js/core/Scene.js"></script>
+<script src="js/game/World.js"></script>
+<script src="js/game/Camera.js"></script>
+<script src="js/game/Director.js"></script>
+<script src="js/game/Peep.js"></script>
+<script src="js/game/TV.js"></script>
+<script src="js/game/AnimationProp.js"></script>
+<script src="js/game/ScreenShake.js"></script>
+<script src="js/game/ScreenZoomOut.js"></script>
+<script src="js/game/Gore.js"></script>
+<script src="js/game/DeadBody.js"></script>
+<script src="js/game/Blood.js"></script>
+<script src="js/peeps/NormalPeep.js"></script>
+<script src="js/peeps/CrazyPeep.js"></script>
+<script src="js/peeps/NervousPeep.js"></script>
+<script src="js/peeps/SnobbyPeep.js"></script>
+<script src="js/peeps/AngryPeep.js"></script>
+<script src="js/peeps/HatPeep.js"></script>
+<script src="js/peeps/LoverPeep.js"></script>
+<script src="js/peeps/ProtestAnim.js"></script>
+<script src="js/peeps/HelpingAnim.js"></script>
+<script src="js/peeps/HappyWeirdoPeep.js"></script>
+<script src="js/peeps/EvilHatPeep.js"></script>
+<script src="js/peeps/PanicPeep.js"></script>
+<script src="js/peeps/MurderPeep.js"></script>
+<script src="js/misc/Candlelight.js"></script>
+<script src="js/misc/LoversWatching.js"></script>
+<script src="js/misc/Cricket.js"></script>
+<script src="js/misc/Cursor.js"></script>
+<script src="js/scenes/Scene_Preloader.js"></script>
+<script src="js/scenes/Scene_Quote.js"></script>
+<script src="js/scenes/Scene_Game.js"></script>
+<script src="js/scenes/Scene_Credits.js"></script>
+<script src="js/scenes/Scene_Post_Credits.js"></script>
+<script src="js/scenes/Scene_Post_Post_Credits.js"></script>
+<script src="js/scenes/Act_I.js"></script>
+<script src="js/scenes/Act_II.js"></script>
+<script src="js/scenes/Act_III.js"></script>
+<script>
+Ticker.framerate = 60;
+Ticker.paused = true;
+document.fonts.load("40px PatrickHand", "Ế").then(function(){
+	try{
+		Game.init();
+	}catch(e){
+		console.error(e);
+		document.getElementById("warning").style.display = "flex";
+	}
+});
+</script>
+</body>
+</html>

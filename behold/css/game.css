@@ -1,0 +1,24 @@
+@font-face{ font-family:PatrickHand; src:url(PatrickHand-Regular.ttf); }
+html,body{ height:100%; }
+body{
+	margin:0;
+	display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+	background:#222; color:#fff;
+	font:22px/30px PatrickHand,sans-serif;
+	-webkit-user-select:none; user-select:none;
+}
+#stage{
+	position:relative;
+	width:min(100vw, 1280px, (100vh - 62px)*16/9); aspect-ratio:16/9;
+	background:#000;
+	cursor:none; touch-action:none; overflow:hidden;
+}
+#stage canvas{ display:block; width:100%; height:100%; }
+.overlay{
+	display:none; position:absolute; inset:0;
+	flex-direction:column; align-items:center; justify-content:center; text-align:center;
+	background:rgba(0,0,0,.8); cursor:pointer;
+}
+.overlay b{ font-size:70px; line-height:84px; font-weight:normal; }
+#back{ padding:4px 14px; font-size:20px; line-height:26px; color:#fff; text-decoration:none; box-shadow:0 0 0 3px #777; }
+#back:hover{ background:#444; }

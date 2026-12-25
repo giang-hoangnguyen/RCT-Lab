@@ -1,0 +1,39 @@
+@font-face{ font-family:PatrickHand; src:url(PatrickHand-Regular.ttf); }
+body{
+	margin:0;
+	min-width:1040px;
+	overflow-x:hidden;
+	background:#eee;
+	color:#111;
+	font:25px/34px PatrickHand,sans-serif;
+}
+.splash{ position:relative; height:550px; overflow:hidden; background:#000; color:#aaa; text-align:center; }
+.splash canvas,.splash .shade{ position:absolute; left:50%; margin-left:-640px; }
+.splash canvas{ bottom:0; }
+.splash .shade{ top:0; image-rendering:pixelated; pointer-events:none; }
+.splash .text{ position:absolute; left:0; right:0; pointer-events:none; }
+.splash a{ pointer-events:auto; color:#fff; }
+h1{ margin:0; font-size:76px; line-height:84px; font-weight:normal; color:#fff; }
+.sub{ font-size:32px; line-height:44px; color:#ccc; }
+#back{
+	position:absolute; z-index:2; top:16px; right:16px;
+	padding:4px 14px; font-size:20px; line-height:26px; color:#fff; text-decoration:none;
+	background:#222; box-shadow:0 0 0 3px #888;
+}
+#back:hover{ background:#444; }
+
+.chapter{ width:800px; margin:50px auto; }
+.playable{ background:#222; overflow:hidden; }
+.playable iframe{ margin:25px auto; }
+iframe{ display:block; border:0; margin:0 auto; }
+.row{ display:flex; margin:0 -30px; }
+.row iframe{ flex:none; }
+.row iframe+iframe{ border-left:4px solid #bbb; }
+.rule,.big{ text-align:center; font-size:30px; line-height:40px; }
+.instruction,p{ text-wrap:pretty; }
+.instruction{ text-align:center; font-size:30px; line-height:38px; }
+.instruction small,.big small{ display:block; font-size:22px; line-height:30px; color:#555; }
+b,strong{ -webkit-text-stroke:.6px currentColor; font-weight:normal; }
+h2{ text-align:center; font-size:52px; line-height:60px; font-weight:normal; margin:0; }
+.notes{ background:#222; color:#ddd; overflow:hidden; font-size:21px; line-height:29px; }
+.notes a{ color:#ffdd56; }
