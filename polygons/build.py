@@ -1,4 +1,4 @@
-"""Sửa các tệp js lấy từ ncase/polygons sang bản vẽ ô vuông và sinh các khung chơi nhỏ trong play/.
+"""Sửa các tệp js lấy từ ncase/polygons sang bản tiếng Việt và sinh các khung chơi nhỏ trong play/.
 Chạy một lần, từ gốc site:  py -B polygons/build.py <thư_mục_clone_ncase/polygons>
 """
 import pathlib
@@ -7,28 +7,24 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = pathlib.Path(sys.argv[1]) / "play"
-CELL = {"manual": 2, "automatic": 2, "mini": 3}
+BOARDS = ("manual", "automatic", "mini")
 
 
 def port(name):
     s = (SRC / ("mini" if name == "mini" else name) / f"{name}.js").read_text(encoding="utf-8")
     s = s.replace('var ctx = canvas.getContext("2d");',
-                  f'var pixel = Pixel(canvas, {CELL[name]});\nvar ctx = pixel.ctx;', 1)
+                  'var board = Board(canvas);\nvar ctx = board.ctx;', 1)
     s = re.sub(r'"\.\./img/(\w+?)_(square|triangle)(_blink)?\.png"',
                lambda m: f'"../img/{"blink" if m[3] else m[1]}_{m[2]}.png"', s)
-    s = s.replace("ctx.clearRect(0,0,canvas.width,canvas.height);", "pixel.clear();", 1)
-    s = s.replace("\tfor(var i=0;i<draggables.length;i++){\n\t\tdraggables[i].draw();\n\t}\n",
-                  "\tfor(var i=0;i<draggables.length;i++){\n\t\tdraggables[i].draw();\n\t}\n\tpixel.finish();\n", 1)
+    s = s.replace("ctx.clearRect(0,0,canvas.width,canvas.height);", "board.clear();", 1)
     s = re.sub(r'\n\s*console\.log\("DONE"\);', "", s)
-    assert s.count("pixel.") == 4 - 1, (name, s.count("pixel."))
+    assert s.count("board.") == 2, (name, s.count("board."))
     if name == "manual":
-        s = s.replace("var TILE_SIZE = 55;", "pixel.size(550, 550);\n\nvar TILE_SIZE = 55;", 1)
+        s = s.replace("var TILE_SIZE = 55;", "board.size(550, 550);\n\nvar TILE_SIZE = 55;", 1)
     if name == "automatic":
-        s = s.replace("var NONCONFORM", "pixel.size(600, 600);\n\nvar NONCONFORM", 1)
-        s = s.replace("stats_ctx.fillRect(x,y,1,5);",
-                      "stats_ctx.fillRect(Math.floor(x/3)*3,Math.round(y/3)*3,3,6);", 1)
+        s = s.replace("var NONCONFORM", "board.size(600, 600);\n\nvar NONCONFORM", 1)
         s = s.replace("Math.round(x+35)", "Math.round(x+40)", 1)
-        s = s.replace("-119,0", "-120,0", 1).replace("if(isNaN(avg)) debugger;", "", 1)
+        s = s.replace("if(isNaN(avg)) debugger;", "", 1)
     if name == "mini":   # khối kiểm tra xong đã bị tắt trong bản gốc
         a = s.index("\t// Done?\n\t/*if(isDone())")
         s = s[:a] + s[s.index("}*/", a) + 3:].lstrip("\n")
@@ -58,7 +54,7 @@ def mini(name, title, tile, grid, note="", reset=True, inline="", before=""):
     if reset:
         body += '<button id="reset" onclick="reset()">làm lại</button>\n'
     body += f"<script>\nvar TILE_SIZE = {tile};\nvar PEEP_SIZE = {tile};\nvar GRID = [\n\t{rows}\n];\n</script>"
-    page(name, title, body, ["pixel", "mouse", "mini", "mini_blah"], "mini", inline=inline)
+    page(name, title, body, ["board", "mouse", "mini", "mini_blah"], "mini", inline=inline)
 
 
 RED = '<b>{}</b>'
@@ -79,7 +75,7 @@ def auto(name, title, sentence="", extra="", inline="", segregated=False):
 			{BUTTONS}
 		</div>
 	</div>"""
-    scripts = ["pixel", "mouse", "automatic"] + (["automatic_start_segregated"] if segregated else []) + (["doubleslider"] if sentence else [])
+    scripts = ["board", "mouse", "automatic"] + (["automatic_start_segregated"] if segregated else []) + (["doubleslider"] if sentence else [])
     page(name, title, body, scripts, "auto", inline=inline)
 
 
@@ -101,11 +97,11 @@ LESS = 'Tôi sẽ chuyển đi nếu <b>chưa tới <span id="bias_text">33%</sp
 BOTH = 'Tôi sẽ chuyển đi nếu số hàng xóm giống tôi <b>dưới <span id="bias_text">33%</span></b> hoặc <b>trên <span id="nonconform_text">100%</span></b>.'
 
 if __name__ == "__main__":
-    for n in CELL:
+    for n in BOARDS:
         port(n)
 
     page("manual", "Tự tay xếp chỗ", '\t<canvas id="canvas"></canvas>\n\t<button class="ui" id="reset" onclick="reset()">bàn mới</button>',
-         ["pixel", "mouse", "manual"], "manual")
+         ["board", "mouse", "manual"], "manual")
 
     mini("mini_intro", "Kéo thử", 65, [[1,1,1,0,0,0,0,0,0,2,1,2],[1,1,1,0,0,0,0,0,0,1,2,1],[1,1,2,0,0,0,0,0,0,0,1,2],[1,1,1,0,0,0,0,0,0,1,2,1],[1,1,1,0,0,0,0,0,0,2,1,2]],
          before='<div class="drag">kéo thả<i></i>mấy bạn đang buồn</div>\n', inline="window.IS_IN_SIGHT = true;")

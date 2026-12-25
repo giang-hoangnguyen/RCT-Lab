@@ -14,7 +14,6 @@ exports.Game = Game;
 // PROPERTIES
 Game.width = 960;
 Game.height = 540;
-Game.CELL = 3; // cạnh một ô vuông, theo px của khung 960x540
 
 // INIT
 Game.init = function(HACK){
@@ -26,12 +25,6 @@ Game.init = function(HACK){
 	});
 	stage.insertBefore(Game.renderer.view, stage.firstChild);
 
-	// Hình vẽ lớn rồi thu nhỏ một nửa hai lần nên mỗi ô là trung bình của 16 điểm: ra ô vuông mà mép vẫn êm
-	Game.steps = [4, 2, 1].map(function(n){
-		var texture = PIXI.RenderTexture.create(Game.width, Game.height,
-			n==1 ? PIXI.SCALE_MODES.NEAREST : PIXI.SCALE_MODES.LINEAR, n/Game.CELL);
-		return {texture:texture, sprite:new PIXI.Sprite(texture)};
-	});
 	Game.stage = new PIXI.Container();
 	Game.stage.interactive = true;
 
@@ -72,31 +65,7 @@ Game.update = function(){
 Game.animate = function(){
 	requestAnimationFrame(Game.animate);
 	if(Game.paused) return;
-	var r = Game.renderer, steps = Game.steps;
-	r.render(Game.stage, steps[0].texture, true);
-	r.render(steps[0].sprite, steps[1].texture, true);
-	r.render(steps[1].sprite, steps[2].texture, true);
-	r.render(steps[2].sprite);
-	Game.eachText(Game.stage, function(text){
-		text.renderable = true;
-		r.render(text, null, false, undefined, true); // giữ nguyên vị trí đã tính ở bước đầu
-		text.renderable = false;
-	});
-	r._lastObjectRendered = Game.stage; // để chuột vẫn dò trên cảnh thật
-};
-
-Game.eachText = function(container, callback){
-	if(!container.visible || container.worldAlpha<=0) return;
-	if(container.CRISP) callback(container);
-	for(var i=0;i<container.children.length;i++) Game.eachText(container.children[i], callback);
-};
-
-// Ảnh chụp và tivi trong tivi thì chữ nằm luôn trong hình
-Game.snapshot = function(renderTexture, container, matrix){
-	var texts = [];
-	Game.eachText(container, function(text){ text.renderable = true; texts.push(text); });
-	renderTexture.render(container, matrix);
-	texts.forEach(function(text){ text.renderable = false; });
+	Game.renderer.render(Game.stage);
 };
 
 // GAME PAUSED?

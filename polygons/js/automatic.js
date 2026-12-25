@@ -1,11 +1,11 @@
 var canvas = document.getElementById("canvas");
-var pixel = Pixel(canvas, 2);
-var ctx = pixel.ctx;
+var board = Board(canvas);
+var ctx = board.ctx;
 
 var stats_canvas = document.getElementById("stats_canvas");
 var stats_ctx = stats_canvas.getContext("2d");
 
-pixel.size(600, 600);
+board.size(600, 600);
 
 var NONCONFORM = 1.00;
 var BIAS = 0.33;
@@ -268,7 +268,7 @@ window.render = function(){
 
 	// Draw
 	Mouse.isOverDraggable = IS_PICKING_UP;
-	pixel.clear();
+	board.clear();
 	for(var i=0;i<draggables.length;i++){
 		var d = draggables[i];
 		d.update();
@@ -285,7 +285,6 @@ window.render = function(){
 	for(var i=0;i<draggables.length;i++){
 		draggables[i].draw();
 	}
-	pixel.finish();
 
 	// Done stepping?
 	if(isDone()){
@@ -343,7 +342,7 @@ window.writeStats = function(){
 		tctx.clearRect(0,0,tmp_stats.width,tmp_stats.height);
 		tctx.drawImage(stats_canvas,0,0);
 		stats_ctx.clearRect(0,0,stats_canvas.width,stats_canvas.height);
-		stats_ctx.drawImage(tmp_stats,-120,0);
+		stats_ctx.drawImage(tmp_stats,-119,0);
 	}
 
 	// AVG -> SEGREGATION
@@ -354,7 +353,7 @@ window.writeStats = function(){
 	stats_ctx.fillStyle = "#cc2727";
 	var x = STATS.steps - STATS.offset;
 	var y = 250 - segregation*250+10;
-	stats_ctx.fillRect(Math.floor(x/3)*3,Math.round(y/3)*3,3,6);
+	stats_ctx.fillRect(x,y,1,5);
 
 	// Text
 	stats_text.innerHTML = Math.floor(segregation*100)+"%";

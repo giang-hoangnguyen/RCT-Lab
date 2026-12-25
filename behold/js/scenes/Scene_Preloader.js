@@ -56,7 +56,7 @@ function Scene_Preloader(){
 
 		// RECURSIVE SCREEN
 		var renderTexture = renderTexturePool[renderTexturePoolIndex];
-	    Game.snapshot(renderTexture, Game.stage);
+	    renderTexture.render(Game.stage);
 	    renderTexturePoolIndex = (renderTexturePoolIndex+1)%renderTexturePool.length;
 	    self.stream.texture = renderTexture;
 

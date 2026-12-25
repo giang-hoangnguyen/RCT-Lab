@@ -147,10 +147,6 @@ function Sim(config){
 	}
 	//self.canvas.style.border = "1px solid #ccc";
 	self.ctx = self.canvas.getContext('2d');
-	// RCT Lab: hình vẽ ở độ phân giải thấp, mỗi điểm thành một ô CELL px; chữ và số vẽ sau cho nét
-	var CELL = 3;
-	self.low = document.createElement("canvas");
-	self.lowCtx = self.low.getContext('2d', {willReadFrequently:true});
 
 	// Mouse, offset!
 	self.mouse = {x:0, y:0};
@@ -172,8 +168,6 @@ function Sim(config){
 		var height = container.clientHeight;
 		self.canvas.width = width*2;
 		self.canvas.height = height*2;
-		self.low.width = Math.ceil(width/CELL);
-		self.low.height = Math.ceil(height/CELL);
 		self.canvas.style.width = (width) + "px";
 		self.canvas.style.height = (height) + "px";
 
@@ -281,12 +275,11 @@ function Sim(config){
 	self.draw = function(){
 
 		// Retina
-		var ctx = self.lowCtx;
-		ctx.imageSmoothingQuality = "high";
+		var ctx = self.ctx;
 		ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 		// todo: smarter redraw coz, wow, retina.
 		ctx.save();
-		ctx.scale(1/CELL,1/CELL);
+		ctx.scale(2,2);
 		if(config.fullscreen){
 			var fullscreenOffsetX = config.x + simOffset.x;
 			var fullscreenOffsetY = config.y + simOffset.y;
@@ -308,7 +301,6 @@ function Sim(config){
 		self.confetti.forEach(function(confetti){
 			ctx.save();
 				var offsetX = -Math.sin(confetti.spin)*9;
-				ctx.scale(0.5/CELL,0.5/CELL);
 				ctx.translate(confetti.x+offsetX, confetti.y);
 				ctx.rotate(Math.sin(confetti.spin)*0.2);
 				if(confetti.flip) ctx.scale(-1,1);
@@ -316,29 +308,6 @@ function Sim(config){
 				self.confettiSprite.draw(ctx);
 			ctx.restore();
 		});
-
-		// Mép chỉ còn vài mức đậm nhạt: ra nét pixel mà không răng cưa
-		var pixels = ctx.getImageData(0, 0, self.low.width, self.low.height);
-		var d = pixels.data;
-		for(var i=3; i<d.length; i+=4){
-			if(d[i]) d[i] = Math.round(d[i]/85)*85;
-		}
-		ctx.putImageData(pixels, 0, 0);
-
-		// Phóng lên màn hình, không làm mờ
-		ctx = self.ctx;
-		ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-		ctx.imageSmoothingEnabled = false;
-		ctx.drawImage(self.low, 0, 0, self.low.width*CELL*2, self.low.height*CELL*2);
-
-		// Nhãn phần trăm
-		ctx.save();
-		ctx.scale(2,2);
-		ctx.translate(config.x + simOffset.x, config.y + simOffset.y);
-		self.peeps.forEach(function(peep){
-			peep.drawLabel(ctx);
-		});
-		ctx.restore();
 
 		// Draw WIN WORD
 		if(self.winWord.ticker>=0){

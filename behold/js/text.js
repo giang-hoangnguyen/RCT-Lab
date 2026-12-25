@@ -74,7 +74,5 @@ function MakeText(string, size, x, y, options){
 	text.x = x;
 	text.y = y;
 	text.containsPoint = function(){ return false; }; // chữ không chặn chuột của nút bên dưới
-	text.CRISP = true;
-	text.renderable = false; // Game.animate vẽ sau cùng, đè lên hình đã chia ô
 	return text;
 }

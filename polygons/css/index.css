@@ -10,7 +10,7 @@ body{
 .splash{ position:relative; height:550px; overflow:hidden; background:#000; color:#aaa; text-align:center; }
 .splash canvas,.splash .shade{ position:absolute; left:50%; margin-left:-640px; }
 .splash canvas{ bottom:0; }
-.splash .shade{ top:0; image-rendering:pixelated; pointer-events:none; }
+.splash .shade{ top:0; pointer-events:none; }
 .splash .text{ position:absolute; left:0; right:0; pointer-events:none; }
 .splash a{ pointer-events:auto; color:#fff; }
 h1{ margin:0; font-size:76px; line-height:84px; font-weight:normal; color:#fff; }
@@ -18,7 +18,7 @@ h1{ margin:0; font-size:76px; line-height:84px; font-weight:normal; color:#fff; 
 #back{
 	position:absolute; z-index:2; top:16px; right:16px;
 	padding:4px 14px; font-size:20px; line-height:26px; color:#fff; text-decoration:none;
-	background:#222; box-shadow:0 0 0 3px #888;
+	background:#222; border:1px solid #aaa; border-radius:8px;
 }
 #back:hover{ background:#444; }
 

@@ -1,7 +1,7 @@
 # Nhìn gì, thành nấy
 
-Bản tiếng Việt, hình chia ô vuông cho RCT Lab, làm từ [We Become What We Behold](https://github.com/ncase/wbwwb) của Nicky Case (CC0).
-Hình: `py -B behold/art.py <thư_mục_clone_ncase/wbwwb>`. Font: [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand).
+Bản tiếng Việt, giữ hình vẽ gốc, cho RCT Lab, làm từ [We Become What We Behold](https://github.com/ncase/wbwwb) của Nicky Case (CC0).
+Hình có chữ: `py -B behold/art.py <thư_mục_clone_ncase/wbwwb>`. Font: [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand).
 
 **CODE:**    
 - [PIXI.js](https://github.com/pixijs/pixi.js), for rendering the graphics (MIT License)    

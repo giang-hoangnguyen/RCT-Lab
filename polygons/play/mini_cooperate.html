@@ -18,20 +18,20 @@ var GRID = [
 	[1,0,0,0,0,0,0,0,0,2]
 ];
 </script>
-<script src="../js/pixel.js"></script>
+<script src="../js/board.js"></script>
 <script src="../js/mouse.js"></script>
 <script src="../js/mini.js"></script>
 <script src="../js/mini_blah.js"></script>
 <script>
 // Đưa cả bốn bạn vào hộp thì pháo giấy rơi
-pixel.size(810, 230);
+board.size(810, 230);
 var confettis = [];
 
 function render(){
 
 	if(assetsLeft>0) return;
 
-	pixel.clear();
+	board.clear();
 	ctx.save();
 	ctx.translate(0,SHIFT_Y);
 
@@ -53,7 +53,6 @@ function render(){
 	confettis.forEach(function(c){ c.update(); });
 
 	ctx.restore();
-	pixel.finish();
 
 }
 

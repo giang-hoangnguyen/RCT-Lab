@@ -172,7 +172,7 @@ function Peep(config){
 	var radius = 25;
 	var barWidth = radius*2;
 	var barHeight = 10;
-	var bodyRotation = 0;
+	var bodyRotation = Math.TAU*Math.random();
 	var PEEP_COLORS = [
 		"#B4B4B4", // gray
 		"#F73C50", // red
@@ -255,18 +255,6 @@ function Peep(config){
 			self.propSprite.gotoFrame(8);
 			self.propSprite.draw(ctx);
 		}
-
-		ctx.restore();
-
-	};
-
-	self.drawLabel = function(ctx){
-
-		ctx.save();
-		ctx.translate(self.x, self.y);
-		var s;
-		if(s = self.sim.options.scale) ctx.scale(s,s);
-		var infectedColor = PEEP_COLORS[self.sim.options.infectedFrame || 1];
 
 		//////////////////////////////////////////////////////////
 		// LABEL FOR INFECTED/FRIENDS, BAR, AND CONTAGION LEVEL //

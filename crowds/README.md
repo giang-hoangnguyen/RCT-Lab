@@ -1,4 +1,4 @@
-Bản tiếng Việt, hình vẽ lại theo kiểu ô vuông cho RCT Lab. Phần dưới là ghi nguồn của bản gốc.
+Bản tiếng Việt cho RCT Lab, giữ nguyên hình vẽ gốc. Phần dưới là ghi nguồn của bản gốc.
 
 !["The Wisdom and/or Madness of Crowds"](http://ncase.me/crowds/social/thumb.png)
 

@@ -9,8 +9,8 @@ window.addEventListener("load", function(){
 // Đám hình đứng hai bên màn đầu và màn cuối, đưa chuột lại gần thì lắc mạnh hơn
 function Crowd(canvas, face, colorOf, middle){
 
-	var pixel = Pixel(canvas, 3), ctx = pixel.ctx, images = {};
-	pixel.size(1280, 300);
+	var board = Board(canvas), ctx = board.ctx, images = {};
+	board.size(1280, 300);
 	["square","triangle","pentagon"].forEach(function(kind){
 		images[kind] = new Image();
 		if(kind!="pentagon" || face=="big") images[kind].src = "img/"+face+"_"+kind+".png";
@@ -43,7 +43,7 @@ function Crowd(canvas, face, colorOf, middle){
 		requestAnimationFrame(loop);
 		var r = canvas.getBoundingClientRect();
 		if(r.bottom<0 || r.top>innerHeight) return;
-		pixel.clear();
+		board.clear();
 		swingers.forEach(function(s){
 			var near = 1-Math.hypot(mouse.x-s.x, mouse.y-s.y)/300;
 			s.swing += 0.05+0.3*Math.max(0,near);
@@ -53,7 +53,6 @@ function Crowd(canvas, face, colorOf, middle){
 			if(images[s.kind].naturalWidth) ctx.drawImage(images[s.kind],-30,-50,60,60);
 			ctx.restore();
 		});
-		pixel.finish();
 	})();
 
 }

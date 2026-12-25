@@ -1,6 +1,6 @@
 var canvas = document.getElementById("canvas");
-var pixel = Pixel(canvas, 3);
-var ctx = pixel.ctx;
+var board = Board(canvas);
+var ctx = board.ctx;
 
 var NONCONFORM = 1.00;
 var BIAS = 0.33;
@@ -238,7 +238,7 @@ function render(){
 
 	// Draw
 	Mouse.isOverDraggable = IS_PICKING_UP;
-	pixel.clear();
+	board.clear();
 	for(var i=0;i<draggables.length;i++){
 		var d = draggables[i];
 		d.update();
@@ -255,7 +255,6 @@ function render(){
 	for(var i=0;i<draggables.length;i++){
 		draggables[i].draw();
 	}
-	pixel.finish();
 
 	// Mouse
 	lastMouseX = Mouse.x;

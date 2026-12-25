@@ -1,12 +1,12 @@
 // Đưa cả bốn bạn vào hộp thì pháo giấy rơi
-pixel.size(810, 230);
+board.size(810, 230);
 var confettis = [];
 
 function render(){
 
 	if(assetsLeft>0) return;
 
-	pixel.clear();
+	board.clear();
 	ctx.save();
 	ctx.translate(0,SHIFT_Y);
 
@@ -28,7 +28,6 @@ function render(){
 	confettis.forEach(function(c){ c.update(); });
 
 	ctx.restore();
-	pixel.finish();
 
 }
 

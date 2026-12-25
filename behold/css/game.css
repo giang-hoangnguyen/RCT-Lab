@@ -20,5 +20,5 @@ body{
 	background:rgba(0,0,0,.8); cursor:pointer;
 }
 .overlay b{ font-size:70px; line-height:84px; font-weight:normal; }
-#back{ padding:4px 14px; font-size:20px; line-height:26px; color:#fff; text-decoration:none; box-shadow:0 0 0 3px #777; }
+#back{ padding:4px 14px; font-size:20px; line-height:26px; color:#fff; text-decoration:none; border:1px solid #aaa; border-radius:8px; }
 #back:hover{ background:#444; }

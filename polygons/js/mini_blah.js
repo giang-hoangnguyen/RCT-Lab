@@ -1,7 +1,7 @@
 var GRID_SIZE_WIDTH = GRID[0].length;
 var GRID_SIZE_HEIGHT = GRID.length;
 
-pixel.size(GRID_SIZE_WIDTH*TILE_SIZE+10, GRID_SIZE_HEIGHT*TILE_SIZE+10);
+board.size(GRID_SIZE_WIDTH*TILE_SIZE+10, GRID_SIZE_HEIGHT*TILE_SIZE+10);
 
 window.reset = function(){
 

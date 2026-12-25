@@ -11,7 +11,6 @@ function Pencil(){
 	var self = this;
 	self.canvas = createCanvas( $("#pencil"), 100, 100 );
 	self.ctx = self.canvas.getContext('2d');
-	self.canvas.width = self.canvas.height = 50; // ô 2 px
 
 	// Sprites
 	self.sprite = new Sprite({
@@ -83,8 +82,6 @@ function Pencil(){
 		var ctx = self.ctx;
 		ctx.clearRect(0,0,self.canvas.width,self.canvas.height);
 		ctx.save();
-		ctx.imageSmoothingQuality = "high";
-		ctx.scale(0.25,0.25);
 		ctx.translate(_margin*2, 200-_margin*2);
 
 			// Draw pencil's dot

@@ -1,8 +1,8 @@
 var canvas = document.getElementById("canvas");
-var pixel = Pixel(canvas, 2);
-var ctx = pixel.ctx;
+var board = Board(canvas);
+var ctx = board.ctx;
 
-pixel.size(550, 550);
+board.size(550, 550);
 
 var TILE_SIZE = 55;
 var PEEP_SIZE = 50;
@@ -239,7 +239,7 @@ function render(){
 	
 	// Draw
 	Mouse.isOverDraggable = IS_PICKING_UP;
-	pixel.clear();
+	board.clear();
 	for(var i=0;i<draggables.length;i++){
 		var d = draggables[i];
 		d.update();
@@ -256,7 +256,6 @@ function render(){
 	for(var i=0;i<draggables.length;i++){
 		draggables[i].draw();
 	}
-	pixel.finish();
 
 	// Mouse
 	lastMouseX = Mouse.x;
