@@ -1,8 +1,10 @@
-"""Ảnh động của tám đề tài: assets/*-project-px.webp, mỗi ảnh là một đoạn chuyện 16 đến 22 giây, khổ 2:1.
+"""Ảnh động của chín đề tài: assets/*-project-px.webp, mỗi ảnh là một đoạn chuyện 16 đến 22 giây, khổ 2:1.
 Chạy từ thư mục site: py -B lab/build_motion.py [tên ...] [--sheet thư_mục]
 Nét vẽ cơ bản (khối, bánh, khớp, máy) lấy từ build_art.py."""
 import math
+import random
 import sys
+from functools import lru_cache
 from PIL import Image, ImageDraw
 from build_art import (BG, BLUE, DARK, GREY, INK, LEAF, LEAF2, LEAF3, LIGHT, MID, NAVY, ORANGE, ORANGE2, OUT, PALE, RUST, SKY, WHITE,
                        box, box34, egg, joint, limb, post, shadow, wheel)
@@ -1236,9 +1238,282 @@ def scene_vision(t):
     return img
 
 
+# ---------- 9. Micromouse dò đường trong mê cung ----------
+MCOL, MROW, MCW, MCH, MX, MY, MWALL = 7, 5, 18, 15, 9, 15, 3                          # số ô, cỡ ô, góc trên trái, độ cao tường
+MSTART, MGOAL, MSEED = (0, 4), (3, 2), 2832
+MDIR = ((0, -1), (1, 0), (0, 1), (-1, 0))
+
+
+def maze_walls(seed):
+    """Tập cặp ô có tường ở giữa; mê cung sinh ngẫu nhiên rồi mở thêm vài lối để có đường vòng."""
+    rnd = random.Random(seed)
+    cells = [(c, r) for r in range(MROW) for c in range(MCOL)]
+    near = lambda a: [(a[0] + x, a[1] + y) for x, y in MDIR if (a[0] + x, a[1] + y) in cells]
+    walls = {frozenset((a, b)) for a in cells for b in near(a)}
+    seen, stack = {MSTART}, [MSTART]
+    while stack:
+        free = [b for b in near(stack[-1]) if b not in seen]
+        if not free:
+            stack.pop()
+            continue
+        b = rnd.choice(free)
+        walls.discard(frozenset((stack[-1], b)))
+        seen.add(b)
+        stack.append(b)
+    first = frozenset((MSTART, (1, 4)))
+    for w in rnd.sample(sorted(walls - {first}, key=lambda w: sorted(w)), 5):
+        walls.discard(w)
+    return walls | {first}
+
+
+def flood(walls, target, allowed=None):
+    """Số bước từ mỗi ô tới đích, loang ngược từ đích."""
+    dist, queue = {target: 0}, [target]
+    for a in queue:
+        for x, y in MDIR:
+            b = (a[0] + x, a[1] + y)
+            if 0 <= b[0] < MCOL and 0 <= b[1] < MROW and b not in dist and frozenset((a, b)) not in walls and (allowed is None or b in allowed):
+                dist[b] = dist[a] + 1
+                queue.append(b)
+    return dist
+
+
+@lru_cache(None)
+def mouse_plan(seed):
+    """Chạy đúng thuật toán loang (flood fill): chỉ biết tường đã thấy, luôn bước sang ô có số nhỏ nhất."""
+    walls = maze_walls(seed)
+    known, path, logs, at, head = set(), [MSTART], [], MSTART, (0, -1)
+    while True:
+        known |= {w for w in walls if at in w}
+        logs.append(frozenset(known))
+        if at == MGOAL or len(path) > 60:
+            break
+        dist = flood(known, MGOAL)
+        opts = [(dist[b], (x, y) != head, b, (x, y)) for x, y in MDIR
+                for b in [(at[0] + x, at[1] + y)] if b in dist and frozenset((at, b)) not in known]
+        _, _, at, head = min(opts)
+        path.append(at)
+    dist = flood(walls, MGOAL, set(path))
+    best = [MSTART]
+    while best[-1] != MGOAL:
+        a = best[-1]
+        best.append(next(b for x, y in MDIR for b in [(a[0] + x, a[1] + y)] if dist.get(b, 99) == dist[a] - 1 and frozenset((a, b)) not in walls))
+    return walls, path, logs, best
+
+
+def ride(path, u):
+    """Vị trí (cột, hàng), góc và số ô đã qua khi đi được phần u của đường; vào cua bo tròn, ngõ cụt thì quay tại chỗ."""
+    legs = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(path, path[1:])]
+    ang = [math.atan2(y, x) for x, y in legs]
+    back = [i for i in range(1, len(legs)) if legs[i] == (-legs[i - 1][0], -legs[i - 1][1])]
+    s, turn = u * (len(legs) + len(back)), 0
+    for i in back:
+        if s <= i:
+            break
+        turn = min(1, s - i)
+        s -= turn
+        if turn < 1:
+            return path[i][0], path[i][1], ang[i - 1] + math.pi * ease(turn), i
+    s = min(s, len(legs))
+    i, R = min(len(legs), int(s + .5)), .42
+    if 0 < i < len(legs) and abs(s - i) < R and i not in back:
+        q = (s - i + R) / (2 * R)
+        (c, r), (ax, ay), (bx, by) = path[i], legs[i - 1], legs[i]
+        p, n = (1 - q) ** 2 * R, q * q * R
+        diff = (ang[i] - ang[i - 1] + math.pi) % TAU - math.pi
+        return c - ax * p + bx * n, r - ay * p + by * n, ang[i - 1] + diff * q, i
+    k = min(int(s), len(legs) - 1)
+    return path[k][0] + legs[k][0] * (s - k), path[k][1] + legs[k][1] * (s - k), ang[k], i
+
+
+def mouse_robot(img, x, y, a, beams, happy, f):
+    """Xe hai bánh nhìn từ trên hơi chếch, hướng a; beams là tầm nhìn (px) của ba cảm biến trái, trước, phải."""
+    co, si = math.cos(a), math.sin(a)
+    P = lambda u, v, up=0: (round(x + u * co - v * si), round(y + (u * si + v * co) * .88) - up)
+    if beams:
+        layer = Image.new('RGBA', img.size)
+        ld = ImageDraw.Draw(layer)
+        for reach, (u, v), (du, dv) in zip(beams, ((3, -3), (5, 0), (3, 3)), ((0, -1), (1, 0), (0, 1))):
+            ld.line([P(u, v), P(u + du * reach, v + dv * reach)], fill=(255, 120, 96, 230), width=1)
+        img.alpha_composite(layer)
+    d = ImageDraw.Draw(img)
+    for side in (-1, 1):                                                               # bánh
+        d.polygon([P(-4, side * 4), P(2, side * 4), P(2, side * 6), P(-4, side * 6)], fill=GREY, outline=INK)
+        d.point(P(-1 + f % 2, side * 5, 1), fill=WHITE)
+    hull = ((-5, -3), (2, -3), (6, -1), (6, 1), (2, 3), (-5, 3))
+    d.polygon([P(u, v) for u, v in hull], fill=NAVY, outline=INK)
+    d.polygon([P(u, v, 2) for u, v in hull], fill=GREEN, outline=INK)                  # bo mạch cũng là khung xe
+    d.polygon([P(-4, -1, 3), P(-1, -1, 3), P(-1, 1, 3), P(-4, 1, 3)], fill=YELLOW if happy and f % 4 < 2 else WHITE)
+    d.point(P(2, 0, 3), fill=INK)
+    for v in (-1, 1):
+        d.point(P(5, v, 2), fill=RED)
+
+
+def scene_mouse(t):
+    W, H = 208, 104
+    img = canvas(W, H)
+    d = ImageDraw.Draw(img)
+    f = int(t * FPS + 1e-6)
+    walls, path, logs, best = mouse_plan(MSEED)
+    home = best[::-1]
+    lead = lambda p: math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0])
+    spin = lambda a, b, u: a + ((b - a + math.pi) % TAU - math.pi) * ease(min(1, max(0, u)))
+
+    # kịch bản: dò đường, về vạch xuất phát, chạy nhanh theo đường ngắn nhất, ăn mừng, về chỗ cũ
+    step, seeking, fast = len(path) - 1, False, 0
+    if t < .9:
+        c, r, a, step = *MSTART, lead(best), 0
+    elif t < 10.2:
+        c, r, a, step = ride(path, (t - .9) / 9.3)
+        seeking = True
+    elif t < 11.2:
+        c, r, a = *MGOAL, spin(ride(path, 1)[2], lead(home), (t - 10.4) / .7)
+    elif t < 13.6:
+        c, r, a, _ = ride(home, (t - 11.2) / 2.4)
+    elif t < 14.6:
+        c, r, a = *MSTART, spin(ride(home, 1)[2], lead(best), (t - 13.6) / .6)
+    elif t < 16.8:
+        fast = (t - 14.6) / 2.2
+        c, r, a, _ = ride(best, fast)
+    elif t < 19.2:
+        fast = 1
+        end = ride(best, 1)[2]
+        c, r, a = *MGOAL, end + 2 * TAU * ease((t - 16.8) / 1.6) if t < 18.4 else spin(end, lead(home), (t - 18.4) / .7)
+    elif t < 21.4:
+        c, r, a, _ = ride(home, (t - 19.2) / 2.2)
+    else:
+        c, r, a = *MSTART, spin(ride(home, 1)[2], lead(best), (t - 21.4) / .5)
+    fade = min(1, max(0, (t - 19.4) / 2))                                              # bản đồ xóa dần trước lượt sau
+    X, Y = lambda c: MX + c * MCW + MCW // 2 + 1, lambda r: MY + r * MCH + MCH // 2
+    BW, BH = MCOL * MCW, MROW * MCH
+
+    # mặt sàn và ô đích
+    shadow(img, 4, 86, 141, 101)
+    d = ImageDraw.Draw(img)
+    box(d, MX - 3, MY - MWALL - 2, BW + 8, BH + MWALL + 11, PALE, 2)
+    d.rectangle([MX - 2, MY + BH + 5, MX + BW + 3, MY + BH + 7], fill=GREY)
+    d.rectangle([MX, MY, MX + BW + 1, MY + BH], fill=DARK)
+    for i in range(MCOL):
+        for j in range(MROW):
+            if (i + j) % 2:
+                d.rectangle([MX + i * MCW + 1, MY + j * MCH + 1, MX + i * MCW + MCW, MY + j * MCH + MCH], fill=(94, 97, 122))
+    gx, gy = MX + MGOAL[0] * MCW + 2, MY + MGOAL[1] * MCH + 2
+    for i in range(4):
+        for j in range(3):
+            d.rectangle([gx + i * 4, gy + j * 4, gx + i * 4 + 3, gy + j * 4 + 3], fill=YELLOW if (i + j) % 2 else WHITE)
+    sx, sy = MX + 2, MY + 4 * MCH + 2
+    d.rectangle([sx, sy, sx + 15, sy + 11], outline=SKY)
+
+    # vệt chạy nhanh
+    if fast and t < 21.2:
+        pts = [ride(best, fast * k / 60) for k in range(61)]
+        pts = [(round(X(p[0])), round(Y(p[1]))) for p in pts[int(60 * min(1, fade * 1.1)):]] if fade == 0 else \
+              [(round(X(p[0])), round(Y(p[1]))) for p in pts[:max(0, int(61 * (1 - fade)))]]
+        if len(pts) > 1:
+            d.line(pts, fill=ORANGE, width=3)
+            d.line(pts, fill=YELLOW, width=1)
+
+    # tường và xe vẽ theo hàng, từ xa tới gần
+    rx, ry = X(c), Y(r)
+    here = (round(c), round(r))
+    beams = None
+    if seeking or t < .9 and f % 4 < 2:
+        beams = []
+        for turn in (-math.pi / 2, 0, math.pi / 2):
+            dx, dy = round(math.cos(a + turn)), round(math.sin(a + turn))
+            side = (here[0] + dx, here[1] + dy)
+            shut = not (0 <= side[0] < MCOL and 0 <= side[1] < MROW) or frozenset((here, side)) in walls
+            size = MCW if dx else MCH
+            off = (here[0] - c) * MCW * dx + (here[1] - r) * MCH * dy
+            beams.append(max(1, size / 2 + off - (5 if turn == 0 else 3) - 1) if shut else 13)
+    south = lambda i, j: j == 0 or j == MROW or frozenset(((i, j - 1), (i, j))) in walls   # tường nằm trên mép trên của ô (i, j)
+    east = lambda i, j: i == 0 or i == MCOL or frozenset(((i - 1, j), (i, j))) in walls    # tường ở mép trái của ô (i, j)
+    TOP, CAP = RED, WHITE
+    for j in range(MROW + 1):
+        y = MY + j * MCH
+        for i in range(MCOL):                                                          # tường ngang
+            if south(i, j):
+                x = MX + i * MCW
+                d.rectangle([x, y - MWALL + 1, x + MCW + 1, y + 1], fill=CAP)
+                d.line([x, y + 1, x + MCW + 1, y + 1], fill=PALE)
+                d.rectangle([x, y - MWALL - 1, x + MCW + 1, y - MWALL], fill=TOP)
+        for i in range(MCOL + 1):                                                      # cọc ở góc ô
+            x = MX + i * MCW
+            d.rectangle([x, y - MWALL + 1, x + 1, y + 1], fill=LIGHT)
+            d.rectangle([x, y - MWALL - 1, x + 1, y - MWALL], fill=RUST)
+        if j == MROW:
+            break
+        if j - .5 < r <= j + .5 or (j == 0 and r <= 0):
+            mouse_robot(img, rx, ry, a, beams, 16.8 < t < 19.2 or 10.2 < t < 11.2, f)
+            d = ImageDraw.Draw(img)
+        for i in range(MCOL + 1):                                                      # tường dọc
+            if east(i, j):
+                x = MX + i * MCW
+                d.rectangle([x, y - MWALL + 1, x + 1, y + MCH - MWALL - 2], fill=TOP)
+                d.rectangle([x, y + MCH - MWALL - 1, x + 1, y + MCH + 1], fill=CAP)
+
+    # cờ đích và giấy màu
+    fx, fy = MX + MGOAL[0] * MCW + 15, MY + MGOAL[1] * MCH + 10
+    d.line([fx, fy - 17, fx, fy], fill=INK)
+    wave = f // 3 % 2
+    d.polygon([(fx + 1, fy - 17), (fx + 10, fy - 15 + wave), (fx + 1, fy - 11)], fill=BLUE, outline=INK)
+    if 16.9 < t < 19.4:
+        u = (t - 16.9) / 2.5
+        for k in range(26):
+            ang, v = k * 2.4, 20 + k * 7 % 23
+            px = fx - 6 + math.cos(ang) * v * min(1, u * 2.2)
+            py = fy - 10 + math.sin(ang) * v * .6 * min(1, u * 2.2) - 14 * math.sin(min(1, u * 1.5) * math.pi) + 22 * u * u
+            if py < 98 and (u < .75 or (k + f) % 2):
+                d.rectangle([px, py, px + 1, py + 1], fill=(RED, YELLOW, GREEN, WATER, ORANGE)[k % 5])
+
+    # màn hình: bản đồ robot đang nhớ, dưới là thời gian hai lượt chạy
+    box(d, 150, 12, 54, 76, WHITE, 2)
+    d.rectangle([152, 14, 201, 17], fill=NAVY)
+    d.rectangle([154, 15, 154 + 14, 16], fill=PALE)
+    d.point((199, 15), fill=GREEN if f % 6 < 3 else WHITE)
+    qx, qy, q = 155, 21, 6
+    shown = int(len(path) * (1 - fade)) if fade else step + 1
+    seen, facts = set(path[:shown]), logs[min(shown, len(logs)) - 1] if shown else ()
+    dist = flood(facts, MGOAL)
+    far = max(dist.values())
+    for i in range(MCOL):
+        for j in range(MROW):
+            colour = LIGHT
+            if (i, j) in seen:
+                k = dist.get((i, j), far) / far
+                colour = tuple(round(p + (s - p) * k) for p, s in zip((104, 196, 112), (206, 232, 214)))
+            if (i, j) == MGOAL:
+                colour = YELLOW
+            d.rectangle([qx + i * q + 1, qy + j * q + 1, qx + i * q + q - 1, qy + j * q + q - 1], fill=colour)
+    d.rectangle([qx, qy, qx + MCOL * q, qy + MROW * q], outline=INK)
+    for w in facts:
+        (i, j), (m, n) = sorted(w)
+        if i == m:
+            d.line([qx + i * q, qy + n * q, qx + i * q + q, qy + n * q], fill=INK)
+        else:
+            d.line([qx + m * q, qy + j * q, qx + m * q, qy + j * q + q], fill=INK)
+    if 10.6 < t and fade < .9:
+        way = [(qx + i * q + 3, qy + j * q + 3) for i, j in best]
+        d.line(way[:2 + int(len(way) * min(1, (t - 10.6) / 1.2))], fill=ORANGE, width=2)
+    px, py = qx + c * q + 3, qy + r * q + 3
+    d.rectangle([px - 1, py - 1, px + 1, py + 1], fill=RED)
+    one = 42 * min(1, max(0, (t - .9) / 9.3)) * (1 - fade)
+    two = 42 * min(1, max(0, (t - 14.6) / 2.2)) * 2.2 / 9.3 * (1 - fade)
+    for y, value, colour, done in ((58, one, ORANGE, t > 10.2), (73, two, GREEN, t > 16.8)):
+        d.ellipse([155, y, 161, y + 6], fill=WHITE, outline=INK)                       # đồng hồ bấm giờ
+        d.line([158, y + 3, 158, y + 1], fill=INK)
+        d.line([157, y - 1, 159, y - 1], fill=INK)
+        if done and not fade:
+            d.line([165, y + 3, 167, y + 5, 171, y + 1], fill=BLUE, width=2)
+        d.rectangle([155, y + 8, 198, y + 11], fill=LIGHT, outline=INK)
+        if value >= 1:
+            d.rectangle([156, y + 9, 155 + value, y + 10], fill=colour)
+    return img
+
+
 SCENES = {'quadrone': (scene_quad, 19), 'iot-plant': (scene_iot, 22), 'balance': (scene_balance, 19),
           'mecanum': (scene_mecanum, 20), 'corexy': (scene_corexy, 22), 'factory': (scene_factory, 16), 'hexapod': (scene_hexapod, 22),
-          'vision': (scene_vision, 22)}
+          'vision': (scene_vision, 22), 'micromouse': (scene_mouse, 22)}
 
 
 def build(name, sheet_dir=None):
