@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hộp thú ảo cảm biến ESP32 · RCT Lab</title>
-<meta name="description" content="Khóa Hộp thú ảo cảm biến ESP32 của RCT Lab: 4 buổi online về đọc, lọc số đo cảm biến và làm một thú ảo sống trên màn OLED.">
+<meta name="description" content="Khóa Hộp thú ảo cảm biến ESP32 của RCT Lab: 4 buổi online về đọc cảm biến và lập trình khuôn mặt, tính cách cho một thú ảo trên màn OLED bằng Arduino C.">
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
@@ -63,7 +63,7 @@ h2{margin:18px 0 8px;font-size:18px;color:var(--accent)}
   <section class="hero" aria-labelledby="ten-lop">
     <div>
       <h1 id="ten-lop">Hộp thú ảo cảm biến ESP32</h1>
-      <p>Đi từ đọc cảm biến đến một thú ảo đổi tâm trạng theo căn phòng của bạn.</p>
+      <p>Đi từ đọc cảm biến đến một thú ảo có khuôn mặt và tính cách do bạn tự lập trình.</p>
     </div>
     <ul class="facts">
       <li>4 buổi</li><li>Online</li><li>500k</li>
@@ -85,16 +85,16 @@ h2{margin:18px 0 8px;font-size:18px;color:var(--accent)}
       <img src="../assets/mc2-buoi2.webp?v=1" width="960" height="640" alt="Micro thu tiếng ồn, màn hình hiện đường số đo thô, đường đã lọc và hai ngưỡng">
       <div>
         <span class="no">Buổi 2</span>
-        <h3>Xử lý số đo: lọc nhiễu, hiệu chuẩn và đặt ngưỡng</h3>
-        <p>Đọc âm thanh bằng ADC. Lọc nhiễu bằng trung bình trượt, hiệu chuẩn cảm biến, đặt ngưỡng có trễ; vẽ đồ thị số đo lên OLED.</p>
+        <h3>Tâm trạng: lọc số đo, đặt ngưỡng, máy trạng thái</h3>
+        <p>Đọc âm thanh bằng ADC, lọc nhiễu bằng trung bình trượt, đặt ngưỡng có trễ. Viết máy trạng thái: tối thì thú ngủ, nóng thì đổ mồ hôi, ồn thì cáu.</p>
       </div>
     </li>
     <li class="session">
-      <img src="../assets/mc2-buoi3.webp?v=1" width="960" height="640" alt="Màn OLED hiện thú ảo lần lượt bình thường, ngủ, nóng và cáu">
+      <img src="../assets/mc2-buoi3.webp?v=2" width="960" height="640" alt="Máy tính mở mã C nối với hộp thú ảo; đổi một dòng mã thì thú ngủ, cáu hoặc vui">
       <div>
         <span class="no">Buổi 3</span>
-        <h3>Thú ảo biết cảm xúc: lập trình máy trạng thái</h3>
-        <p>Vẽ mắt, miệng và cử động trên OLED. Tối thì thú ngủ, nóng thì đổ mồ hôi, ồn thì cáu; chạy nhiều việc cùng lúc mà không dùng delay.</p>
+        <h3>Giao diện và tính cách: lập trình bằng Arduino C</h3>
+        <p>Viết hàm vẽ khuôn mặt, chớp mắt, cử động mà không dùng delay. Gom tính cách vào một struct để có thú lười, nóng tính hoặc quấn chủ; giữ nút chạm để đổi.</p>
       </div>
     </li>
     <li class="session">
@@ -123,8 +123,8 @@ h2{margin:18px 0 8px;font-size:18px;color:var(--accent)}
   </section>
 </main>
 <script>
-// Dán link Google Form của lớp này vào đây, ô đăng ký sẽ tự mở.
-const FORM_URL = "";
+// Google Form chung của hai lớp, link chọn sẵn khóa này.
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfOMghYtdF_qQ2MmAYKwGpLy2bHGq9BDOg9ZaAklm2pW8QkdA/viewform?usp=pp_url&entry.192791331=H%E1%BB%99p%20th%C3%BA%20%E1%BA%A3o%20c%E1%BA%A3m%20bi%E1%BA%BFn%20ESP32";
 if (FORM_URL) document.querySelectorAll("[data-register]").forEach(a => {
   a.href = FORM_URL; a.target = "_blank"; a.rel = "noopener";
   a.removeAttribute("aria-disabled"); a.textContent = "Link đăng ký ↗";

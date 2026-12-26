@@ -435,39 +435,33 @@ def scene_signal(f):
     return img
 
 
-def scene_moods(f):
-    """Buổi 3: màn OLED lớn, thú lần lượt bình thường, ngủ, nóng, cáu; đèn trạng thái bên dưới."""
+def scene_persona(f):
+    """Buổi 3: máy tính với mã C, đổi một dòng thì thú trên màn OLED đổi tính cách."""
     img = Image.new('RGBA', (W, H))
-    shadow(img, 34, 104, 158, 116)
+    shadow(img, 8, 98, 104, 110)
+    shadow(img, 112, 100, 184, 112)
     d = ImageDraw.Draw(img)
-    step = f // 16 % 4
-    mood = ('calm', 'sleep', 'hot', 'angry')[step]
-    box34(d, 40, 26, 112, 6, 74, PALE, MID, DARK)
-    oled(d, 48, 36, 74, 50)
-    pet(d, 85, 62, mood, f)
-    for k in range(4):                                             # bốn đèn trạng thái, sáng theo tâm trạng
-        y = 40 + k * 12
-        d.ellipse([130, y, 137, y + 7], fill=(BLUE, SKY, ORANGE, RUST)[k] if k == step else DARK, outline=INK)
-        d.rectangle([141, y + 3, 146, y + 4], fill=LIGHT if k == step else DARK)
-    for x in (56, 64, 72):
-        d.rectangle([x, 92, x + 4, 95], fill=LIGHT, outline=INK)
-    if mood == 'calm':
-        sun(d, 24, 26, f)
-    elif mood == 'sleep':
-        for px in range(-6, 7):
-            for py in range(-6, 7):
-                if px * px + py * py <= 36 and (px - 4) ** 2 + (py + 2) ** 2 > 28:
-                    d.point((24 + px, 26 + py), fill=(240, 186, 60))
-        for k, (x, y) in enumerate(((12, 14), (34, 16), (16, 40))):
-            d.point((x, y), fill=ORANGE if (f // 3 + k) % 3 else PALE)
-    elif mood == 'hot':
-        box(d, 21, 12, 7, 24, WHITE, 2)
-        d.ellipse([18, 32, 30, 44], fill=(214, 70, 58), outline=INK)
-        d.rectangle([23, 20 - f % 16 // 4, 25, 36], fill=(214, 70, 58))
-    else:
-        d.polygon([(14, 24), (19, 24), (27, 16), (27, 38), (19, 31), (14, 31)], fill=PALE, outline=INK)
-        for k in range(1 + f % 3):
-            d.arc([26 - k * 4, 20 - k * 4, 34 + k * 4, 34 + k * 4], -55, 55, fill=ORANGE2)
+    step = f // 16 % 3
+    box(d, 12, 24, 84, 64, DARK, 3)
+    d.rectangle([16, 28, 91, 83], fill=(30, 58, 48))
+    for k, (x, w, c) in enumerate(((20, 26, ORANGE), (26, 34, LIGHT), (26, 26, SKY), (26, 38, LIGHT))):
+        d.rectangle([x, 32 + k * 6, x + w - 1, 34 + k * 6], fill=c)
+    for k, w in enumerate((40, 32, 46)):                           # ba dòng tính cách, dòng đang dùng sáng lên
+        y = 58 + k * 8
+        if k == step:
+            d.rectangle([18, y - 2, 89, y + 4], fill=(74, 118, 96))
+            d.rectangle([28 + w, y - 1, 29 + w, y + 3], fill=WHITE if f % 4 < 2 else (74, 118, 96))
+        d.rectangle([20, y, 23, y + 2], fill=ORANGE if k == step else MID)
+        d.rectangle([26, y, 25 + w, y + 2], fill=WHITE if k == step else MID)
+    d.polygon([(8, 88), (100, 88), (106, 96), (2, 96)], fill=PALE, outline=INK)
+    d.line([4, 94, 104, 94], fill=MID)
+    d.rectangle([44, 90, 62, 92], fill=MID)
+    wire(d, [(100, 92), (108, 92), (108, 78), (116, 78)], f, BLUE)
+    box34(d, 114, 34, 66, 6, 60, PALE, MID, DARK)
+    oled(d, 120, 44, 54, 40)
+    pet(d, 144, 65, ('sleep', 'angry', 'happy')[step], f)
+    for k in range(3):
+        d.ellipse([137 + k * 8, 88, 141 + k * 8, 92], fill=ORANGE if k == step else DARK, outline=INK)
     return img
 
 
@@ -525,7 +519,7 @@ def save(fn, name, n=N, suffix=''):
 
 if __name__ == '__main__':
     LESSONS = {'mc1': ((scene_parts, N), (scene_principle, N), (scene_code, N), (scene_vehicles, 32)),
-               'mc2': ((scene_senses, N), (scene_signal, N), (scene_moods, 64), (scene_product, N))}
+               'mc2': ((scene_senses, N), (scene_signal, N), (scene_persona, 48), (scene_product, N))}
     for _name in [a for a in sys.argv[1:] if a in LESSONS] or LESSONS:
         for _k, (_fn, _n) in enumerate(LESSONS[_name], 1):
             save(_fn, f'{_name}-buoi{_k}', _n)

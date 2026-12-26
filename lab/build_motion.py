@@ -1,4 +1,4 @@
-"""Ảnh động của sáu đề tài: assets/*-project-px.webp, mỗi ảnh là một đoạn chuyện 16 đến 22 giây, khổ 2:1.
+"""Ảnh động của bảy đề tài: assets/*-project-px.webp, mỗi ảnh là một đoạn chuyện 16 đến 22 giây, khổ 2:1.
 Chạy từ thư mục site: py -B lab/build_motion.py [tên ...] [--sheet thư_mục]
 Nét vẽ cơ bản (khối, bánh, khớp, máy) lấy từ build_art.py."""
 import math
@@ -175,15 +175,6 @@ def scene_quad(t):
     r = max(8, (24 - alt * .25) * s)
     shadow(img, x - r, 85, x + r, 91)
     d = ImageDraw.Draw(img)
-    # ống gió
-    d.line([20, 94, 20, 46], fill=INK, width=3)
-    droop = 1.05 - .95 * gust + (.08 * math.sin(t * 13) if gust > .3 else 0)
-    px, py = 21, 46
-    for k, c in enumerate((ORANGE, WHITE, ORANGE, WHITE)):
-        nx, ny = px + 7 * math.cos(droop), py + 7 * math.sin(droop)
-        half = 6 - k
-        d.polygon([(px, py - half), (nx, ny - half + .7), (nx, ny + half - .7), (px, py + half)], fill=c, outline=INK)
-        px, py = nx, ny
     wind(d, W, t, gust, (22, 40, 58, 72))
     if gust > .2:
         lx, ly = (t * 120) % 240 - 16, 34 + 12 * math.sin(t * 6)
@@ -843,8 +834,171 @@ def scene_factory(t):
     return img
 
 
+# ---------- 7. Hexapod Mochi ----------
+# Kích thước thật (mm) của bản Mochi: vị trí gốc sáu chân và ba khâu coxa, femur, tibia.
+HEXA_LEGS = ((40.9, 70.84, 60), (81.8, 0, 0), (40.9, -70.84, -60), (-40.9, 70.84, 120), (-81.8, 0, 180), (-40.9, -70.84, -120))
+COXA, FEMUR, TIBIA = 36.0, 43.6, 85.2
+REACH, STEP = 100, .8                                              # tầm đặt chân tính từ gốc chân (mm), chu kỳ bước (s)
+MINT, MINT2, PINK, PINK2, CREAM, CREAM2, CYAN = (158, 220, 178), (112, 180, 138), (214, 84, 132), (158, 52, 98), (232, 226, 214), (196, 188, 178), (92, 176, 214)
+
+
+def hexa_pose(t):
+    """Vị trí ngang (mm), góc quay thân (rad) và độ cao gốc chân (mm)."""
+    x = key(t, (4.4, -100), (8.4, 100), (16.2, 100), (20.2, -100))
+    yaw = math.radians(key(t, (2.7, 0), (4.3, 58), (8.6, 58), (10.2, 0)))
+    z = key(t, (1.2, 22), (2.5, 66), (20.5, 66), (21.6, 22))
+    return x, yaw, z
+
+
+def hexa_turn(u, v, yaw):
+    """Hệ thân (u sang phải robot, v về phía trước) sang hệ sàn (x sang phải ảnh, y về phía người xem)."""
+    return -u * math.cos(yaw) + v * math.sin(yaw), u * math.sin(yaw) + v * math.cos(yaw)
+
+
+def hexa_hold(leg, t):
+    u, v, a = HEXA_LEGS[leg]
+    x, yaw, _ = hexa_pose(t)
+    fx, fy = hexa_turn(u + REACH * math.cos(math.radians(a)), v + REACH * math.sin(math.radians(a)), yaw)
+    return x + fx, fy
+
+
+def hexa_foot(leg, t):
+    """Dáng đi ba chân: hai nhóm (0, 2, 4) và (1, 3, 5) thay nhau nhấc, nhóm còn lại đứng yên trên sàn."""
+    s = t - leg % 2 * STEP / 2
+    n = math.floor(s / STEP)
+    u = (s - n * STEP) / (STEP / 2)
+    start = n * STEP + leg % 2 * STEP / 2
+    b = hexa_hold(leg, start + STEP * .75)
+    if u >= 1:
+        return *b, 0
+    a = hexa_hold(leg, start - STEP * .25)
+    move = math.hypot(b[0] - a[0], b[1] - a[1])
+    e = ease(u)
+    lift = min(1, move / 12) * 30 * math.sin(math.pi * u)
+    return a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, lift
+
+
+def scene_hexapod(t):
+    W, H = 260, 130
+    img = canvas(W, H)
+    f = int(t * FPS)
+    k = .42
+    P = lambda x, y, z: (round(W / 2 + x * k), round(90 + y * k * .46 - z * k * .9))
+    x0, yaw, z0 = hexa_pose(t)
+    dance = key(t, (13.2, 0), (13.9, 1), (15.4, 1), (16, 0))
+    lean = (.17 * dance * math.cos(t * 4.2), .17 * dance * math.sin(t * 4.2))           # nghiêng thân, bàn chân đứng yên
+    z0 += .8 * math.sin(t * 2) if z0 > 60 else 0
+
+    def body(u, v, z):
+        x, y = hexa_turn(u, v, yaw)
+        return x0 + x + z * lean[0], y + z * lean[1], z0 + z - x * lean[0] - y * lean[1]
+
+    q = P(x0, 0, 0)
+    shadow(img, q[0] - 46, q[1] - 14, q[0] + 46, q[1] + 18)
+
+    legs = []
+    for i, (u, v, _) in enumerate(HEXA_LEGS):
+        hip, foot = body(u, v, 0), hexa_foot(i, t)
+        wave = key(t, (10.4, 0), (11, 1), (12.6, 1), (13.2, 0)) if i == 0 else 0
+        if wave:                                                    # chân trước giơ lên vẫy
+            up = (hip[0] - 70 + 24 * math.sin(t * 9), hip[1] + 62, hip[2] + 95)
+            foot = tuple(p + (q - p) * wave for p, q in zip(foot, up))
+        dx, dy = foot[0] - hip[0], foot[1] - hip[1]
+        r = math.hypot(dx, dy)
+        dx, dy = dx / r, dy / r
+        h, dz = r - COXA, foot[2] - hip[2]
+        far = min(math.hypot(h, dz), FEMUR + TIBIA - .5)
+        up = math.atan2(dz, h) + math.acos(max(-1, min(1, (FEMUR ** 2 + far ** 2 - TIBIA ** 2) / (2 * FEMUR * far))))
+        j1 = (hip[0] + dx * COXA, hip[1] + dy * COXA, hip[2])
+        out = COXA + FEMUR * math.cos(up)
+        j2 = (hip[0] + dx * out, hip[1] + dy * out, hip[2] + FEMUR * math.sin(up))
+        legs.append((hip[1], i, P(*hip), P(*j1), P(*j2), P(*foot)))
+    legs.sort()
+
+    def draw_leg(leg):
+        _, i, hip, j1, j2, foot = leg
+        d = ImageDraw.Draw(img)
+        d.line([hip, j1], fill=INK, width=9)
+        d.line([hip, j1], fill=DARK, width=5)
+        light, dark = (PINK, PINK2) if i in (0, 3) else (DARK, INK)
+        vx, vy = foot[0] - j2[0], foot[1] - j2[1]
+        n = max(1, math.hypot(vx, vy))
+        nx, ny = -vy / n, vx / n
+        shin = [(j2[0] + nx * 5, j2[1] + ny * 5), (j2[0] - nx * 5, j2[1] - ny * 5), (j2[0] - nx * 4 + vx * .6, j2[1] - ny * 4 + vy * .6),
+                (foot[0] - nx, foot[1] - ny), (foot[0] + nx, foot[1] + ny), (j2[0] + nx * 4 + vx * .6, j2[1] + ny * 4 + vy * .6)]
+        d.polygon(shin, fill=light, outline=INK)
+        d.line([(j2[0] + vx * .25, j2[1] + vy * .25), (j2[0] + vx * .6, j2[1] + vy * .6)], fill=dark, width=2)
+        d.ellipse([foot[0] - 2, foot[1] - 2, foot[0] + 2, foot[1] + 1], fill=INK)
+        d.line([j1, j2], fill=INK, width=11)
+        for p in (j1, j2):
+            d.ellipse([p[0] - 5, p[1] - 5, p[0] + 5, p[1] + 5], fill=INK)
+        d.line([j1, j2], fill=MINT2, width=9)
+        for p in (j1, j2):
+            d.ellipse([p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4], fill=MINT2)
+        d.line([(j1[0], j1[1] - 2), (j2[0], j2[1] - 2)], fill=MINT, width=5)
+        for p in (j1, j2):
+            d.ellipse([p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1], fill=INK)
+
+    for leg in legs:
+        if leg[0] < 0:
+            draw_leg(leg)
+
+    def disc(z, r, colour, grow=0):
+        p = P(*body(0, 0, z))
+        rx, ry = r * k + grow, r * k * .46 + grow
+        ImageDraw.Draw(img).ellipse([p[0] - rx, p[1] - ry, p[0] + rx, p[1] + ry], fill=colour)
+
+    dome = [(z, 80 * (1 - ((z - 12) / 62) ** 2.6) ** .5) for z in range(12, 73, 2)]
+    for z in range(-14, 8, 2):
+        disc(z, 80, INK, 1)
+    for z in range(-12, 6, 2):
+        disc(z, 80, DARK)
+    for z, r in [(8, 86), (12, 86)] + dome:
+        disc(z, r, INK, 1)
+    disc(8, 86, CREAM2)
+    disc(12, 86, CREAM)
+    for z, r in dome:
+        disc(z, r, CREAM2 if z < 24 else CREAM if z < 58 else WHITE)
+    d = ImageDraw.Draw(img)
+    for a in range(0, 360, 60):                                    # sáu lỗ thoáng trên nóc
+        p = P(*body(12 * math.cos(math.radians(a)), 14 * math.sin(math.radians(a)), 74))
+        d.point(p, fill=INK)
+
+    # mắt kính ở mặt trước
+    e = P(*body(0, 80, 30))
+    w = max(3, round(9 * math.cos(yaw) ** .7))
+    d.ellipse([e[0] - w - 2, e[1] - 11, e[0] + w + 2, e[1] + 11], fill=CYAN, outline=INK)
+    d.ellipse([e[0] - w + 1, e[1] - 8, e[0] + w - 1, e[1] + 8], fill=WHITE, outline=INK)
+    asleep = t < .9 or t > 21.5
+    look = round(key(t, (4.2, 0), (4.6, 2), (8.4, 2), (8.8, 0), (16, 0), (16.4, -3), (20, -3), (20.4, 0)))
+    lid = 0 if not asleep and f % 34 > 1 else 1
+    for yy in range(-7, 8):
+        half = round((w - 2) * math.sqrt(max(0, 1 - (yy / 8) ** 2)))
+        if lid or yy > 3:
+            d.line([e[0] - half, e[1] + yy, e[0] + half, e[1] + yy], fill=YELLOW)
+    if lid:
+        d.line([e[0] - w + 2, e[1] + 1, e[0] + w - 2, e[1] + 1], fill=INK)
+    else:
+        pw = 3 if w > 6 else 1
+        d.ellipse([e[0] - pw + look, e[1] - 4, e[0] + pw + look, e[1] + 3], fill=INK)
+        d.point((e[0] - 1 + look, e[1] - 2), fill=WHITE)
+
+    for leg in legs:
+        if leg[0] >= 0:
+            draw_leg(leg)
+
+    d = ImageDraw.Draw(img)
+    if within(t, .2, 1.4) or within(t, 10.8, 12.8):                 # sóng WiFi từ người điều khiển
+        q = P(*body(0, 0, 74))
+        for n in range(1 + f // 2 % 3):
+            r = 5 + n * 5
+            d.arc([q[0] - r, q[1] - 8 - r, q[0] + r, q[1] - 8 + r], 225, 315, fill=BLUE, width=2)
+        d.ellipse([q[0] - 1, q[1] - 10, q[0] + 1, q[1] - 8], fill=BLUE)
+    return img
+
+
 SCENES = {'quadrone': (scene_quad, 19), 'iot-plant': (scene_iot, 22), 'balance': (scene_balance, 19),
-          'mecanum': (scene_mecanum, 20), 'corexy': (scene_corexy, 22), 'factory': (scene_factory, 16)}
+          'mecanum': (scene_mecanum, 20), 'corexy': (scene_corexy, 22), 'factory': (scene_factory, 16), 'hexapod': (scene_hexapod, 22)}
 
 
 def build(name, sheet_dir=None):
