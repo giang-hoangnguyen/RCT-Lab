@@ -283,3 +283,10 @@ main>section.section{padding-top:12px;padding-bottom:10px}
 .project-recruit{display:inline-flex;align-items:center;min-height:30px;padding:2px 8px;background:#fff;border:2px dashed var(--orange);color:var(--tag);font:600 12.5px/1 "Segoe UI",Inter,system-ui,sans-serif}
 .class-no{font:700 12px/1.4 "Segoe UI",Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--orange);padding:2px 8px;border:1.5px solid var(--orange);border-radius:6px;box-shadow:1.5px 1.5px 0 var(--navy);background:#fff}
 .sim-credit{float:right;font-size:.75rem;color:#5b7266}.sim-credit a{color:inherit}
+/* Cảnh chúc Giáng sinh và năm mới ở mục Tin mới; ảnh dựng bằng lab/build_festive.py, vị trí chữ khớp SIGN trong file đó */
+#news .container{position:relative}
+.festive{position:absolute;right:14px;bottom:2px;width:512px;margin:0;container-type:inline-size;pointer-events:none}
+.festive img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.festive span{position:absolute;left:28.9%;top:48.3%;width:36.3%;height:33.4%;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:clamp(11px,3cqw,15.5px);line-height:1.18;color:#a34a1b;white-space:nowrap}
+@media (min-width:1101px){.news-brief-list{padding-right:540px}}
+@media (max-width:1100px){.festive{position:relative;right:auto;bottom:auto;width:min(100%,512px);margin:-6px 0 -2px auto}}
