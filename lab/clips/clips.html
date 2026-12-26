@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
-<!-- Ba clip của lớp Hộp thú ảo cảm biến. Mở trực tiếp để xem thử (?clip=pet, filter hoặc persona); xuất mp4, webm bằng render.mjs. -->
+<!-- Clip của các lớp học. Mở trực tiếp để xem thử (?clip=pet, filter, persona, mecanum, quadrotor); xuất mp4, webm bằng render.mjs. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=block">
 <style>body{margin:0;background:#888}canvas{display:block;width:810px;height:540px}</style></head>
 <body><canvas id="c" width="1620" height="1080"></canvas>
@@ -129,62 +129,85 @@ const states = [];
   }
 }
 const SENS = [['temp', 'Nhiệt độ, độ ẩm', 'I2C'], ['light', 'Ánh sáng', 'I2C'], ['sound', 'Âm thanh', 'analog'], ['touch', 'Chạm', 'số']];
+const calm = t => Math.floor(t * 12 + 1e-6) / 12;                    // hình đổi 12 lần mỗi giây như các clip pixel khác
+function flat() { g.globalAlpha = 1; g.fillStyle = PX.C.BG; g.fillRect(0, 0, 810, 540); }
+function box3(mood, t, cx, cy, k, touch = 0) {                      // hộp thú ảo, hình pixel
+  const { C } = PX, w = Math.round((128 * k + 44) / 3), h = Math.round((64 * k + 74) / 3), x = Math.round(cx / 3 - w / 2), y = Math.round(cy / 3 - h / 2), mx = Math.round(cx / 3), by = y + h - 9;
+  PX.layer(() => {
+    PX.rect(x + 2, y + 3, w, h, C.SHADE);
+    PX.box(mx - 9, y - 3, 18, 5, touch ? C.ORANGE : C.LEAF);                                       // bản cực chạm trên nóc
+    if (touch) [0, 1].forEach(n => { const r = 9 + n * 4 + Math.floor(t * 6) % 3; for (let a = -145; a <= -35; a += 3) PX.rect(Math.round(mx + r * Math.cos(a * Math.PI / 180)), Math.round(y - 1 + r * Math.sin(a * Math.PI / 180)), 1, 1, C.ORANGE); });
+    PX.box(x, y, w, h, C.WHITE); PX.rect(x + 1, by - 5, w - 2, 13, C.LIGHT); PX.rect(x + 1, by + 6, w - 2, 2, C.PALE);
+    for (let i = 0; i < 5; i++) PX.rect(x + 7 + i * 3, by - 2, 1, 5, C.GREY);                      // khe thoáng cho cảm biến nhiệt ẩm
+    PX.disc(mx, by, 3, C.SKY, C.INK);                                                             // cửa sổ cảm biến sáng
+    for (let i = 0; i < 6; i++) PX.rect(x + w - 15 + (i % 3) * 3, by - 2 + (i > 2 ? 3 : 0), 1, 1, C.INK);   // lỗ micro
+  });
+  pet(mood, t); PX.glass(cx, y * 3 + 27 + 32 * k, k);
+}
 function petClip(t) {
-  stage();
+  const { C } = PX, q = calm(t); flat();
   let a = show(t, -1, S0);
   if (a > 0) {
     g.globalAlpha = a; title('HỘP THÚ ẢO', 'Bốn giác quan của thú');
-    const P = [[42, 150], [42, 330], [578, 150], [578, 330]];
+    const P = [[42, 150], [42, 330], [576, 150], [576, 330]];
     SENS.forEach(([k, n, s], i) => {
-      const v = show(t, .4 + i * .55, 99); g.globalAlpha = a * v;
-      const [x, y] = P[i], left = i < 2, y1 = i % 2 ? 300 : 260, bx = left ? 284 : 526, sx = left ? x + 190 : x;
-      g.strokeStyle = LEAF; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, y + 38); g.bezierCurveTo((sx + bx) / 2, y + 38, (sx + bx) / 2, y1, bx, y1); g.stroke();
-      for (let q = 0; q < 2; q++) { const u = (t * .7 + q / 2 + i * .13) % 1, m = (sx + bx) / 2, w = 1 - u; g.beginPath(); g.arc(w ** 3 * sx + 3 * w * w * u * m + 3 * w * u * u * m + u ** 3 * bx, (w ** 3 + 3 * w * w * u) * (y + 38) + (3 * w * u * u + u ** 3) * y1, 4.5, 0, 7); g.fillStyle = ORANGE; g.fill(); }
-      rr(x, y, 190, 76, 12, 'rgba(255,255,255,.86)', LEAF); icon(k, x + 30, y + 38);
-      text(n, x + 56, y + 34, 15, INK, 700); text('tín hiệu ' + s, x + 56, y + 56, 13, MUTED, 600);
+      g.globalAlpha = a * show(t, .4 + i * .55, 99);
+      const [x, y] = P[i], left = i < 2, y1 = i % 2 ? 300 : 260, bx = left ? 288 : 522, sx = left ? x + 192 : x, m = (sx + bx) / 2;
+      const at = u => { const w = 1 - u; return [(w ** 3 * sx + 3 * w * w * u * m + 3 * w * u * u * m + u ** 3 * bx) / 3, ((w ** 3 + 3 * w * w * u) * (y + 38) + (3 * w * u * u + u ** 3) * y1) / 3]; };
+      PX.layer(() => {
+        for (let u = 0; u <= 1; u += .01) { const [px, py] = at(u); PX.rect(Math.round(px), Math.round(py), 1, 2, C.GREEN); }
+        for (let d = 0; d < 2; d++) { const [px, py] = at((q * .7 + d / 2 + i * .13) % 1); PX.box(Math.round(px) - 2, Math.round(py) - 2, 5, 5, C.ORANGE); }
+        PX.card(x, y, 192, 78); PX.icon(k, x + 30, y + 39, C.NAVY);
+      });
+      text(n, x + 56, y + 34, 15, INK, 700); text('tín hiệu ' + s, x + 56, y + 57, 13, MUTED, 600);
     });
-    g.globalAlpha = a; deviceBox('thuong', t, 405, 280, 1.55);
+    g.globalAlpha = a; box3('thuong', q, 405, 280, 1.5);
     text('ESP32-C3 đọc cảm biến, rồi vẽ thú lên màn OLED', 405, 480, 15, NAVY, 700, 'center');
   }
   a = show(t, S0, 26.4);
   if (a > 0) {
     g.globalAlpha = a; title('HỘP THÚ ẢO', 'Số đo quyết định tâm trạng');
     const e = env(t), m = states[Math.min(states.length - 1, Math.floor(t * FPS))];
-    rr(42, 112, 318, 326, 12, 'rgba(255,255,255,.86)', '#cee7da');
     const rows = [['temp', 'Nhiệt độ', Math.round(e.temp) + ' °C', (e.temp - 15) / 25, (32 - 15) / 25, m === 'nong'],
       ['light', 'Ánh sáng', Math.round(e.lux) + ' lx', Math.sqrt(e.lux / 400), Math.sqrt(40 / 400), m === 'ngu'],
       ['sound', 'Độ ồn (tương đối)', Math.round(e.noise) + ' %', e.noise / 100, .7, m === 'cau'],
       ['touch', 'Chạm', e.touch ? 'có' : 'không', e.touch, null, m === 'vui']];
-    rows.forEach(([k, n, v, u, th, hot], i) => {
-      const y = 148 + i * 77, c = hot ? TAG : NAVY;
-      icon(k, 72, y + 10, c); text(n, 100, y + 5, 14, INK, 600); text(v, 340, y + 5, 16, c, 700, 'right');
-      rr(100, y + 16, 240, 10, 5, '#dcefe4'); if (u > .02) rr(100, y + 16, 240 * clamp(u), 10, 5, hot ? ORANGE : GREEN);
-      if (th !== null) { g.fillStyle = INK; g.fillRect(99 + 240 * th, y + 11, 2, 20); if (i === 0) text('ngưỡng', 100 + 240 * th, y + 44, 11.5, MUTED, 600, 'center'); }
+    PX.layer(() => {
+      PX.card(42, 111, 318, 327);
+      rows.forEach(([k, , , u, th, hot], i) => {
+        const y = 148 + i * 77; PX.icon(k, 72, y + 10, hot ? C.ORANGE2 : C.NAVY); PX.bar(102, y + 14, 240, clamp(u), hot ? C.ORANGE : C.GREEN);
+        if (th !== null) PX.rect(Math.round((102 + 240 * th) / 3), Math.round((y + 14) / 3) - 2, 1, 9, C.INK);
+      });
     });
-    deviceBox(m, t, 580, 262, 2.15, e.touch);
-    pill(NAME[m], 580, 414, m === 'thuong' ? NAVY : TAG);
+    rows.forEach(([, n, v, , th, hot], i) => {
+      const y = 148 + i * 77; text(n, 102, y + 5, 14, INK, 600); text(v, 342, y + 5, 16, hot ? TAG : NAVY, 700, 'right');
+      if (i === 0) text('ngưỡng', 103 + 240 * th, y + 48, 11.5, MUTED, 600, 'center');
+    });
+    box3(m, q, 582, 264, 2, e.touch);
+    PX.pill(NAME[m], 582, 408, m === 'thuong' ? NAVY : TAG);
     const cap = { thuong: 'Các số đo đều trong ngưỡng', ngu: 'Tắt đèn, ánh sáng dưới 40 lx: thú ngủ', nong: 'Nhiệt độ trên 32 °C: thú đổ mồ hôi', cau: 'Tiếng ồn vượt ngưỡng: thú cáu', vui: 'Được vuốt: thú vui' }[m];
     text(cap, 42, 490, 17, m === 'thuong' ? NAVY : TAG, 700);
   }
   a = show(t, 26.4, 99);
   if (a > 0) {
     g.globalAlpha = a; title('HỘP THÚ ẢO', 'Máy trạng thái');
-    const N = { thuong: [405, 300], ngu: [150, 190], nong: [660, 190], vui: [150, 410], cau: [660, 410] };
+    const N = { thuong: [405, 300], ngu: [126, 189], nong: [684, 189], vui: [126, 411], cau: [684, 411] };
     const E = [['ngu', 'dưới 40 lx', 'trên 60 lx'], ['nong', 'trên 32 °C', 'dưới 30 °C'], ['cau', 'ồn trên 70 %', 'ồn dưới 50 %'], ['vui', 'chạm', 'thả tay']];
     const turn = (t - 27) / 1.5, on = turn >= 0 && turn < 4 ? Math.floor(turn) : -1, out = turn % 1 > .55;
-    E.forEach(([k, go, back], i) => {
-      const [x, y] = N[k], s = x < 405 ? -1 : 1, v = y < 300 ? -1 : 1, x0 = 405 + s * 78, x1 = x - s * 72, y0 = 300 + v * 22, y1 = y - v * 6;
-      arrow(x0, y0 + v * 9 - 9 * v, x1, y1 - 7, on === i && !out ? ORANGE : LEAF, on === i && !out ? 4 : 2.5);
-      arrow(x1, y1 + 12, x0, y0 + 19, on === i && out ? ORANGE : LEAF, on === i && out ? 4 : 2.5);
-      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-      const q = s * v > 0 ? 44 : -44;                                                            // nhãn nằm về phía trống của mũi tên
-      text(go, mx + q, my - 22, 13, on === i && !out ? TAG : NAVY, 700, 'center'); text(back, mx - q, my + 42, 13, on === i && out ? TAG : MUTED, 600, 'center');
+    const lit = k => k === 'thuong' ? (on < 0 || out) : on >= 0 && E[on][0] === k && !out;
+    const L = E.map(([k]) => { const [x, y] = N[k], s = x < 405 ? -1 : 1, v = y < 300 ? -1 : 1; return { s, v, x0: 405 + s * 84, x1: x - s * 88, y0: 300 + v * 22, y1: y - v * 6 }; });
+    PX.layer(() => {
+      L.forEach(({ x0, x1, y0, y1 }, i) => {
+        const go = on === i && !out, back = on === i && out, d = (hot, ...p) => hot ? PX.arrow(...p.map(z => z / 3), C.ORANGE, 1, 3, 9, 6) : PX.thin(...p.map(z => z / 3), C.LEAF);
+        d(go, x0, y0 - 3, x1, y1 - 9); d(back, x1, y1 + 15, x0, y0 + 21);
+      });
+      Object.entries(N).forEach(([k, [x, y]]) => PX.card(x - 78, y - 57, 156, 117, lit(k) ? C.ORANGE2 : C.INK, lit(k)));
     });
-    Object.entries(N).forEach(([k, [x, y]]) => {
-      const lit = k === 'thuong' ? (on < 0 || out) : on >= 0 && E[on][0] === k && !out;
-      rr(x - 66, y - 50, 132, 100, 12, lit ? '#fff' : 'rgba(255,255,255,.8)', lit ? ORANGE : LEAF, lit ? 3.5 : 1.5);
-      screen(k, t, x - 51.2, y - 38, .8); text(NAME[k], x, y + 38, 13, lit ? TAG : NAVY, 700, 'center');
+    E.forEach(([, go, back], i) => {
+      const { s, v, x0, x1, y0, y1 } = L[i], mx = (x0 + x1) / 2, my = (y0 + y1) / 2, z = s * v > 0 ? 46 : -46;   // nhãn nằm về phía trống của mũi tên
+      text(go, mx + z, my - 26, 13, on === i && !out ? TAG : NAVY, 700, 'center'); text(back, mx - z, my + 46, 13, on === i && out ? TAG : MUTED, 600, 'center');
     });
+    Object.entries(N).forEach(([k, [x, y]]) => { pet(k, q); PX.glass(x, y - 11, 1); text(NAME[k], x, y + 46, 13, lit(k) ? TAG : NAVY, 700, 'center'); });
     text('Ngưỡng vào và ngưỡng ra khác nhau để thú không đổi trạng thái liên tục', 405, 505, 15, NAVY, 700, 'center');
   }
   g.globalAlpha = 1;
@@ -310,7 +333,6 @@ function face(p, mood, t) {                                        // khuôn m�
   }
   o.restore();
 }
-function glass(x, y, k) { rr(x - 5, y - 5, 128 * k + 10, 64 * k + 10, 7, '#14482c'); g.imageSmoothingEnabled = false; g.drawImage(oled, x, y, 128 * k, 64 * k); g.imageSmoothingEnabled = true; }
 function code(s, x, y, size = 14.5) {
   g.font = `600 ${size}px Consolas`; g.textAlign = 'left';
   const cut = s.search(/\/\//); let c = x;
@@ -333,59 +355,61 @@ const LIVES = PETS.map(p => {                                      // chép đú
   return out;
 });
 window.FACTS.lives = LIVES.map((a, i) => [PETS[i].ten, ...a.reduce((q, m, k) => (m !== a[k - 1] && q.push(`${(k / 10).toFixed(1)}s ${m}`), q), [])]);
-const TINT = { thuong: '#d5ece0', cau: ORANGE, vui: '#f7cf6b', ngu: NAVY };
+const TINT = { thuong: '#badecc', cau: '#ca8854', vui: '#f0ba3c', ngu: '#24573f' };
 const T1 = 11.5, T2 = 18.5;
 function personaClip(t) {
-  stage();
+  const { C } = PX, q = calm(t); flat();
   let a = show(t, -1, T1);
   if (a > 0) {
-    g.globalAlpha = a; const build = clamp((t - .8) / 6, 0, 1), n = Math.floor(build * 12.999) + 1, blink = t > 7.4;
+    g.globalAlpha = a; const build = clamp((t - .8) / 6, 0, 1), n = Math.floor(build * 12.999) + 1, blink = t > 7.4, done = build >= 1;
     title('TÍNH CÁCH CHO THÚ ẢO', blink ? 'Đổi một con số, mắt cử động' : 'Vẽ khuôn mặt bằng Arduino C');
-    rr(42, 108, 462, 356, 12, 'rgba(255,255,255,.9)', '#cee7da');
-    const u = (t - 8) % 1.5, mo = blink ? Math.round(key(u, [0, 12], [.14, 1], [.22, 1], [.38, 12])) : 12;
-    FACE.forEach(([s], i) => {
-      const lit = blink ? i === 8 || i === 9 : i === n && t > .8 && build < 1; if (lit) rr(50, 117 + i * 22.4, 446, 22, 5, 'rgba(233,128,61,.24)');
-      g.globalAlpha = a * (build < 1 && i > n ? .38 : 1); code(s, 58, 133 + i * 22.4); g.globalAlpha = a;
+    const u = (q - 8) % 1.5, mo = blink ? Math.round(key(u, [0, 12], [.14, 1], [.22, 1], [.38, 12])) : 12;
+    PX.layer(() => {
+      PX.card(42, 108, 462, 357);
+      FACE.forEach((_, i) => { if (blink ? i === 8 || i === 9 : i === n && t > .8 && !done) PX.rect(16, Math.round((117 + i * 22.4) / 3), 149, 7, C.PEACH); });
+      PX.card(531, 150, 237, 171); if (blink) PX.bar(570, 387, 159, mo / 12, C.ORANGE);
     });
+    FACE.forEach(([s], i) => { g.globalAlpha = a * (!done && i > n ? .38 : 1); code(s, 58, 133 + i * 22.4); }); g.globalAlpha = a;
     px(0, 0, 128, 64, OFF); if (t > .8) FACE.forEach(([, f], i) => { if (f && i <= n) f(mo); });
-    const done = build >= 1;
-    g.save(); g.shadowColor = 'rgba(32,91,60,.22)'; g.shadowBlur = 40; g.shadowOffsetY = 16; rr(532, 150, 236, 172, 18, CREAM); g.restore(); rr(532, 150, 236, 172, 18, null, LEAF, 2);
-    glass(548.4, 172, 1.59);
-    if (!done) { g.fillStyle = 'rgba(11,22,32,.45)'; g.fillRect(548.4, 172, 128 * 1.59, 64 * 1.59); }
-    text(done ? 'trên màn OLED' : 'trong bộ nhớ', 650, 304, 13.5, done ? TAG : MUTED, 700, 'center');
-    if (blink) { text('mo = ' + mo, 650, 372, 26, '#1b66a8', 700, 'center'); rr(570, 388, 160, 10, 5, '#dcefe4'); rr(570, 388, Math.max(10, 160 * mo / 12), 10, 5, ORANGE); }
+    PX.glass(649.5, 222, 1.5);
+    if (!done) { g.fillStyle = 'rgba(11,22,32,.45)'; g.fillRect(553.5, 174, 192, 96); }
+    text(done ? 'trên màn OLED' : 'trong bộ nhớ', 650, 305, 13.5, done ? TAG : MUTED, 700, 'center');
+    if (blink) text('mo = ' + mo, 650, 372, 26, '#1b66a8', 700, 'center');
     text(blink ? 'Gọi veMat nhiều lần với mo khác nhau: thú chớp mắt.' : done ? 'Lệnh display.display() đưa cả khung hình lên màn.' : 'Mỗi dòng lệnh thêm một hình vào khung.', 42, 500, 16, NAVY, 700);
   }
   a = show(t, T1, T2);
   if (a > 0) {
     g.globalAlpha = a; title('TÍNH CÁCH CHO THÚ ẢO', 'Tính cách là một bộ số');
-    rr(42, 104, 726, 178, 12, 'rgba(255,255,255,.9)', '#cee7da');
-    ['struct TinhCach {', '  const char *ten;', '  int moMat;   // mắt mở bao nhiêu điểm', '  int toi;     // tối dưới mức này (lx) thì ngủ', '  int on;      // ồn trên mức này (%) thì cáu', '  int cauMs;   // hết ồn, còn cáu thêm bao lâu (ms)', '  int vuiMs;   // được vuốt xong, còn vui bao lâu (ms)', '};'].forEach((s, i) => code(s, 62, 127 + i * 20.2, 15));
+    PX.layer(() => PX.card(42, 102, 726, 180));
+    ['struct TinhCach {', '  const char *ten;', '  int moMat;   // mắt mở bao nhiêu điểm', '  int toi;     // tối dưới mức này (lx) thì ngủ', '  int on;      // ồn trên mức này (%) thì cáu', '  int cauMs;   // hết ồn, còn cáu thêm bao lâu (ms)', '  int vuiMs;   // được vuốt xong, còn vui bao lâu (ms)', '};'].forEach((s, i) => code(s, 62, 126 + i * 20.2, 15));
     PETS.forEach((p, i) => {
-      const v = show(t, T1 + 1.3 + i * .9, 99), x = 42 + i * 247; g.globalAlpha = a * v;
-      rr(x, 298, 232, 176, 12, CREAM, LEAF, 1.8); face(p, 'thuong', t); glass(x + 58, 314, .9);
-      text(p.ten, x + 116, 400, 18, NAVY, 700, 'center'); code(`{"${p.ten}", ${p.moMat}, ${p.toi}, ${p.on},`, x + 24, 424, 14); code(` ${p.cauMs}, ${p.vuiMs}}`, x + 24, 442, 14);
-      text(p.note, x + 116, 464, 13, TAG, 700, 'center');
+      const x = 42 + i * 246; g.globalAlpha = a * show(t, T1 + 1.3 + i * .9, 99);
+      PX.layer(() => PX.card(x, 297, 234, 180)); face(p, 'thuong', q); PX.glass(x + 117, 344, 1);
+      text(p.ten, x + 117, 406, 18, NAVY, 700, 'center'); code(`{"${p.ten}", ${p.moMat}, ${p.toi}, ${p.on},`, x + 24, 428, 14); code(` ${p.cauMs}, ${p.vuiMs}}`, x + 24, 445, 14);
+      text(p.note, x + 117, 467, 13, TAG, 700, 'center');
     });
-    g.globalAlpha = a; text('Cùng một chương trình, chỉ khác bộ số.', 42, 504, 16, NAVY, 700);
+    g.globalAlpha = a; text('Cùng một chương trình, chỉ khác bộ số.', 42, 508, 16, NAVY, 700);
   }
   a = show(t, T2, 99);
   if (a > 0) {
     g.globalAlpha = a; title('TÍNH CÁCH CHO THÚ ẢO', 'Cùng một căn phòng, ba phản ứng');
     const s = clamp(t - T2 - .7, 0, ROOM_T), e = room(s), n = Math.floor(s * 10);
-    rr(42, 102, 726, 52, 12, 'rgba(255,255,255,.88)', '#cee7da');
-    [['light', 'Ánh sáng', Math.round(e.lux) + ' lx', e.lux < 200], ['sound', 'Độ ồn', Math.round(e.noise) + ' %', e.noise > 40], ['touch', 'Vuốt', e.touch ? 'có' : 'không', e.touch]].forEach(([k, q, v, hot], i) => {
-      const x = 72 + i * 245, c = hot ? TAG : NAVY; icon(k, x, 128, c); text(q, x + 24, 133, 14.5, INK, 600); text(v, x + 184, 133, 17, c, 700, 'right');
+    const top = [['light', 'Ánh sáng', Math.round(e.lux) + ' lx', e.lux < 200], ['sound', 'Độ ồn', Math.round(e.noise) + ' %', e.noise > 40], ['touch', 'Vuốt', e.touch ? 'có' : 'không', e.touch]];
+    const KEYS = [['cau', 'cáu'], ['vui', 'vui'], ['ngu', 'ngủ']];
+    PX.layer(() => {
+      PX.card(42, 99, 726, 54); top.forEach(([k, , , hot], i) => PX.icon(k, 72 + i * 245, 126, hot ? C.ORANGE2 : C.NAVY));
+      PETS.forEach((p, i) => {
+        const hot = LIVES[i][n] !== 'thuong', y = 133 + i * 9; PX.card(42 + i * 246, 168, 234, 213, hot ? C.ORANGE2 : C.INK, hot);
+        PX.box(42, y, 214, 7, C.WHITE); for (let x = 0; x < 212; x++) { const k = Math.floor(x / 212 * ROOM_T * 10); if (k <= n) PX.rect(43 + x, y + 1, 1, 5, TINT[LIVES[i][k]]); }
+      });
+      KEYS.forEach(([k], i) => PX.box(195 + i * 21, 164, 6, 5, TINT[k]));
     });
+    top.forEach(([, w, v, hot], i) => { const x = 72 + i * 245; text(w, x + 26, 132, 14.5, INK, 600); text(v, x + 184, 132, 17, hot ? TAG : NAVY, 700, 'right'); });
     PETS.forEach((p, i) => {
-      const x = 42 + i * 247, m = LIVES[i][n], hot = m !== 'thuong';
-      rr(x, 168, 232, 214, 12, CREAM, hot ? ORANGE : LEAF, hot ? 3 : 1.8); text(p.ten, x + 116, 194, 17, NAVY, 700, 'center');
-      face(p, m, t); glass(x + 20, 210, 1.5); pill(NAME[m], x + 116, 348, hot ? TAG : NAVY);
-      text(p.ten, 42, 412 + i * 27, 13.5, NAVY, 700);
-      rr(128, 399 + i * 27, 640, 18, 4, 'rgba(255,255,255,.75)');
-      const w = 640 / (ROOM_T * 10); for (let k = 0; k <= n && k < ROOM_T * 10; k++) { g.fillStyle = TINT[LIVES[i][k]]; g.fillRect(128 + k * w, 399 + i * 27, w + .5, 18); }
+      const x = 159 + i * 246, m = LIVES[i][n]; text(p.ten, x, 195, 17, NAVY, 700, 'center');
+      face(p, m, q); PX.glass(x, 261, 1.5); PX.pill(NAME[m], x, 348, m !== 'thuong' ? TAG : NAVY); text(p.ten, 42, 415 + i * 27, 13.5, NAVY, 700);
     });
-    [['cau', 'cáu'], ['vui', 'vui'], ['ngu', 'ngủ']].forEach(([k, q], i) => { g.fillStyle = TINT[k]; g.fillRect(588 + i * 64, 494, 14, 12); text(q, 607 + i * 64, 505, 13, INK, 600); });
+    KEYS.forEach(([, w], i) => text(w, 608 + i * 63, 505, 13, INK, 600));
     const cap = s < 1.2 ? 'Phòng yên và sáng, cả ba đều bình thường.' : s < 6.6 ? 'Có tiếng ồn 60 %: chỉ thú nóng tính cáu.' : s < 10.4 ? 'Vuốt cả ba: thú quấn chủ vui lâu nhất.' : 'Ánh sáng xuống 100 lx: chỉ thú lười ngủ.';
     text(cap, 42, 506, 16, NAVY, 700);
   }
@@ -395,6 +419,11 @@ function personaClip(t) {
 const CLIPS = { pet: [petClip, 34], filter: [filterClip, 29.5], persona: [personaClip, 34.5] };
 window.draw = (name, t) => { g.setTransform(2, 0, 0, 2, 0, 0); CLIPS[name][0](t); };
 window.ready = Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 20px "Be Vietnam Pro"`, 'Số đo ệ'))).then(() => document.fonts.ready).then(() => document.fonts.check('700 20px "Be Vietnam Pro"', 'ệ'));
+</script>
+<script src="pixel.js"></script>
+<script src="mecanum.js"></script>
+<script src="quadrotor.js"></script>
+<script>
 const name = new URLSearchParams(location.search).get('clip') || 'pet';
 if (!location.hash) window.ready.then(() => { const loop = ms => { draw(name, ms / 1000 % CLIPS[name][1]); requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
 </script></body></html>

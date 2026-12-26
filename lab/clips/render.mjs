@@ -17,7 +17,7 @@ ws.onmessage = m => { const d = JSON.parse(m.data); if (wait.has(d.id)) { wait.g
 const run = async expression => { const r = await new Promise(ok => { wait.set(++id, ok); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails)); return r.result.value; };
 const shot = async t => Buffer.from((await run(`draw('${clip}',${t}), cv.toDataURL('image/jpeg',.96)`)).split(',')[1], 'base64');
 try {
-  while (await run('document.readyState') !== 'complete') await new Promise(r => setTimeout(r, 100));
+  while (!await run('document.readyState === "complete" && !!window.ready')) await new Promise(r => setTimeout(r, 100));
   if (!await run('ready')) throw new Error('chưa nạp được font');
   console.log(await run('JSON.stringify(FACTS)'));
   if (out === '--sheet') {
