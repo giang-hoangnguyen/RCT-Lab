@@ -1,4 +1,4 @@
-"""Ảnh động của bảy đề tài: assets/*-project-px.webp, mỗi ảnh là một đoạn chuyện 16 đến 22 giây, khổ 2:1.
+"""Ảnh động của tám đề tài: assets/*-project-px.webp, mỗi ảnh là một đoạn chuyện 16 đến 22 giây, khổ 2:1.
 Chạy từ thư mục site: py -B lab/build_motion.py [tên ...] [--sheet thư_mục]
 Nét vẽ cơ bản (khối, bánh, khớp, máy) lấy từ build_art.py."""
 import math
@@ -997,8 +997,248 @@ def scene_hexapod(t):
     return img
 
 
+# ---------- 8. Camera giá rẻ và AI phân loại, chấm điểm ----------
+STEP = 2.2                                                                             # mỗi nhịp băng tải: 1 giây chạy, 1,2 giây dừng để soi
+ITEMS = [('fruit', 1), ('fruit', 0), ('fruit', 1), ('fruit', 1), ('exam', (1, 1, 1, 1, 1)), ('exam', (1, 0, 1, 1, 0)), ('exam', (1, 1, 0, 1, 1)),
+         ('bottle', 1), ('bottle', 0), ('bottle', 1)]
+ROT = (122, 74, 48)
+
+
+def goods(d, kind, ok, x, y, s=1):
+    """Vật trên băng tải, đáy giữa tại (x, y); s là độ phóng trong khung camera."""
+    P = lambda a, b: (round(x + a * s), round(y + b * s))
+    if kind == 'fruit':
+        d.ellipse([*P(-6, -12), *P(6, 0)], fill=ORANGE if ok else ORANGE2, outline=INK)
+        d.line([P(-3, -9), P(-1, -10)], fill=YELLOW if ok else ORANGE, width=max(1, round(s)))
+        d.line([P(0, -12), P(0, -14)], fill=INK)
+        d.polygon([P(0, -13), P(3, -16), P(6, -14), P(3, -12)], fill=LEAF if ok else GAS, outline=INK)
+        if not ok:
+            d.ellipse([*P(0, -7), *P(4, -3)], fill=ROT)
+            d.ellipse([*P(-4, -5), *P(-2, -3)], fill=ROT)
+            d.point(P(2, -5), fill=INK)
+    elif kind == 'bottle':
+        d.rectangle([*P(-2, -18), *P(2, -14)], fill=WHITE, outline=INK)
+        d.rectangle([*P(-5, -14), *P(5, 0)], fill=WHITE, outline=INK)
+        top = P(0, -12 if ok else -4)[1]
+        d.rectangle([P(-5, 0)[0] + 1, top, P(5, 0)[0] - 1, P(0, 0)[1] - 1], fill=WATER)
+        d.line([P(-3, 0)[0], top + 1, P(-3, 0)[0], P(0, 0)[1] - 2], fill=SKY)
+        if ok:
+            d.rectangle([*P(-3, -21), *P(3, -18)], fill=GREEN, outline=INK)
+    else:                                                                              # tờ bài thi nằm trên băng
+        d.polygon([(x - 11, y - 1), (x - 7, y - 7), (x + 11, y - 7), (x + 7, y - 1)], fill=WHITE, outline=INK)
+        d.line([x - 4, y - 5, x + 5, y - 5], fill=GREY)
+        d.line([x - 6, y - 3, x + 3, y - 3], fill=PALE)
+
+
+def mark(d, x, y, ok):
+    """Dấu đạt hoặc loại 5 x 5."""
+    if ok:
+        d.line([x, y + 2, x + 1, y + 4, x + 5, y], fill=BLUE, width=1)
+        d.line([x, y + 3, x + 1, y + 5, x + 5, y + 1], fill=BLUE, width=1)
+    else:
+        for a in (0, 1):
+            d.line([x + a, y, x + 4 + a, y + 4], fill=RED)
+            d.line([x + a, y + 4, x + 4 + a, y], fill=RED)
+
+
+def sheet_view(d, x, y, marks, seen, k):
+    """Tờ bài trong khung camera: năm câu, mỗi câu bốn ô tròn."""
+    d.rectangle([x, y, x + 32, y + 33], fill=WHITE, outline=INK)
+    d.line([x + 4, y + 3, x + 18, y + 3], fill=GREY)
+    for r in range(5):
+        yy = y + 7 + r * 5
+        d.point((x + 3, yy + 1), fill=INK)
+        for c in range(4):
+            on = c == (r * 3 + k) % 4
+            d.rectangle([x + 6 + c * 5, yy, x + 8 + c * 5, yy + 2], fill=INK if on else WHITE, outline=INK if on else GREY)
+        if r < seen:
+            d.rectangle([x + 26, yy, x + 29, yy + 2], fill=BLUE if marks[r] else RED)
+
+
+def hold(img, area, draw):
+    """Vẽ vật trong một vùng cắt, để vật khuất sau miệng thùng."""
+    layer = Image.new('RGBA', img.size)
+    draw(ImageDraw.Draw(layer))
+    img.alpha_composite(layer.crop(area), (area[0], area[1]))
+
+
+def bin_box(d, x, y, w, h, colour, ok):
+    d.polygon([(x, y), (x + w, y), (x + w - 2, y + h), (x + 2, y + h)], fill=colour, outline=INK)
+    d.rectangle([x - 1, y - 2, x + w + 1, y + 1], fill=WHITE, outline=INK)
+    d.rectangle([x + w // 2 - 4, y + 4, x + w // 2 + 5, y + 11], fill=WHITE)
+    mark(d, x + w // 2 - 2, y + 5, ok)
+
+
+def scene_vision(t):
+    W, H = 208, 104
+    img = canvas(W, H)
+    f = int(t * FPS)
+    n = int(t / STEP + 1e-6)
+    u = max(0, t - n * STEP)
+    s = ease(min(1, u / 1.0))
+    look = max(0, u - 1.0)                                                             # số giây đã dừng dưới camera
+    count = len(ITEMS)
+    kind, ok = ITEMS[n % count]
+    BELT, CAM, GATE = 74, 70, 110
+    at = lambda i: CAM + 40 * (n - i + s - 1)
+    fine = lambda i: ITEMS[i % count][0] == 'exam' or bool(ITEMS[i % count][1])
+
+    shadow(img, 8, 90, 128, 101)
+    d = ImageDraw.Draw(img)
+    # cần đỡ camera và cơ cấu gạt, đứng sau băng tải
+    post(d, 88, 14, 72, PALE)
+    limb(d, (90, 14), (72, 12), PALE)
+    box(d, GATE - 7, 54, 15, 13, MID)
+    d.rectangle([GATE - 5, 56, GATE + 5, 58], fill=PALE)
+    d.point((GATE + 5, 64), fill=GREEN if f % 6 < 3 else DARK)
+
+    # băng tải
+    for x in (22, 64, 106):
+        d.rectangle([x, 84, x + 4, 97], fill=GREY, outline=INK)
+    d.rectangle([11, 70, 121, 80], fill=DARK, outline=INK)                             # mặt băng nhìn chếch
+    run = round(40 * (n + s)) % 10
+    for x in range(12 + run, 121, 10):
+        d.line([x, 71, x - 3, 79], fill=MID)
+    box(d, 8, 79, 118, 8, PALE)
+    d.line([10, 80, 123, 80], fill=LIGHT)
+    for x in range(16, 122, 13):
+        d.rectangle([x, 83, x + 2, 84], fill=GREY)
+
+    # thanh gạt và vùng nhìn của webcam nằm sau vật
+    push = 0 if fine(n - 1) or look < .1 else 13 * key(look, (.1, 0), (.4, 1), (.7, 1), (1.0, 0))
+    d.rectangle([GATE - 1, 66, GATE + 2, 67 + round(push)], fill=LIGHT, outline=INK)   # thanh gạt
+    d.rectangle([GATE - 7, 66 + round(push), GATE + 8, 69 + round(push)], fill=ORANGE, outline=INK)
+    if 0 < look < 1.05:
+        layer = Image.new('RGBA', img.size)
+        ld = ImageDraw.Draw(layer)
+        ld.polygon([(CAM - 4, 27), (CAM + 4, 27), (CAM + 17, 78), (CAM - 17, 78)], fill=SKY + (120,))
+        img.alpha_composite(layer)
+        d = ImageDraw.Draw(img)
+
+    # vật đang chạy: còn trong hộp cấp thì khuất, bị loại thì gạt ra trước, đạt thì rơi vào thùng cuối băng
+    for i in range(n + 1, n - 3, -1):
+        if i < 0 and t < 0:
+            continue
+        k, good = ITEMS[i % count]
+        x, y = at(i), BELT + 3
+        if i == n - 2:
+            if not fine(i):
+                continue
+            q = max(0, (x - 120) / 30)
+            x, y = min(x, 120) + 15 * min(1, q * 1.3), y + 46 * q * q
+        elif i == n - 1 and not fine(i) and look > .25:
+            y += 44 * min(1, (look - .25) / .55) ** 1.6
+        if x > 12 and y < 122:
+            hold(img, (22 if x < 60 else 0, 0, W, 99), lambda g: goods(g, k, good, round(x), round(y)))
+    d = ImageDraw.Draw(img)
+    # hộp cấp vật ở đầu băng
+    box(d, 3, 48, 22, 39, WHITE)
+    d.rectangle([5, 50, 23, 53], fill=BLUE)
+    d.rectangle([5, 80, 23, 85], fill=LIGHT)
+    d.rectangle([20, 58, 24, 78], fill=INK)
+    bin_box(d, GATE - 11, 88, 22, 13, RED, False)
+    bin_box(d, 126, 86, 20, 15, GREEN, True)
+
+    # webcam tròn kẹp trên cần, vạch quét chạy khi đang soi
+    if 0 < look < 1.05:
+        yy = 48 + round(29 * (look * 1.6 % 1))
+        w = 4 + (yy - 27) * 13 // 51
+        d.line([CAM - w, yy, CAM + w, yy], fill=GREEN)
+    box(d, CAM - 6, 7, 13, 5, GREY)
+    d.ellipse([CAM - 9, 9, CAM + 9, 27], fill=DARK, outline=INK)
+    d.arc([CAM - 7, 11, CAM + 7, 25], 200, 280, fill=GREY)
+    d.ellipse([CAM - 5, 15, CAM + 5, 25], fill=PALE, outline=INK)
+    d.ellipse([CAM - 3, 17, CAM + 3, 23], fill=WATER, outline=INK)
+    d.point((CAM - 1, 19), fill=WHITE)
+    d.rectangle([CAM + 5, 12, CAM + 6, 13], fill=RED if look > 0 and f % 4 < 2 else MID)
+
+    # dây từ camera xuống bo mạch AI, có xung khi đang soi
+    path = [(CAM + 9, 5), (149, 5), (149, 92), (156, 92)]
+    d.line([(CAM, 7), (CAM, 5)] + path[:1] + path[1:], fill=MID)
+    if look > 0:
+        total = 79 - 9 + 87 + 7
+        for k in range(3):
+            q = (look * 150 + k * 55) % total
+            if q < 70:
+                p = (CAM + 9 + q, 5)
+            elif q < 157:
+                p = (149, 5 + q - 70)
+            else:
+                p = (149 + q - 157, 92)
+            d.rectangle([round(p[0]) - 1, round(p[1]) - 1, round(p[0]) + 1, round(p[1]) + 1], fill=ORANGE)
+
+    # bo mạch AI
+    shadow(img, 154, 97, 204, 102)
+    d = ImageDraw.Draw(img)
+    box(d, 156, 81, 46, 18, BLUE)
+    d.line([158, 82, 199, 82], fill=LEAF)
+    for x in range(160, 172, 3):
+        d.rectangle([x, 95, x + 1, 97], fill=YELLOW)
+    box(d, 172, 82, 17, 17, WHITE if look <= 0 else YELLOW)
+    think = look > 0
+    d.polygon([(180, 84), (182, 88), (186, 90), (182, 92), (180, 96), (178, 92), (174, 90), (178, 88)], fill=ORANGE2 if not think or f % 2 else RED)
+    d.rectangle([191, 85, 198, 89], fill=INK)
+    d.rectangle([191, 92, 198, 96], fill=PALE, outline=INK)
+    d.rectangle([161, 86, 167, 91], fill=DARK, outline=INK)
+    d.line([179, 73, 179, 80], fill=MID)
+
+    # màn hình: khung nhìn của camera ở trên, kết quả ở dưới
+    box(d, 153, 9, 52, 64, WHITE)
+    view = Image.new('RGBA', (46, 38), LIGHT + (255,))
+    vd = ImageDraw.Draw(view)
+    done = look > .75
+    for i in (n - 1, n):
+        k, good = ITEMS[i % count]
+        cx = round(23 + (at(i) - CAM) * 1.6)
+        if -30 < cx < 76:
+            if k == 'exam':
+                seen = 5 if i < n else min(5, int(look / .16))
+                sheet_view(vd, cx - 16, 2, good, seen, i)
+            else:
+                goods(vd, k, good, cx, 35 if k == 'bottle' else 32, 1.5 if k == 'bottle' else 1.75)
+    if .15 < look:
+        c = (BLUE if fine(n) else RED) if done or kind == 'exam' else ORANGE
+        g = 0 if look > .45 else 3
+        x0, y0, x1, y1 = (4 - g, 1, 41 + g, 36) if kind == 'exam' else (9 - g, 1, 36 + g, 36)
+        for px, py, sx, sy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
+            for a in (0, 1):
+                vd.line([px, py + a * sy, px + 6 * sx, py + a * sy], fill=c)
+                vd.line([px + a * sx, py, px + a * sx, py + 6 * sy], fill=c)
+    if done and kind != 'exam':
+        vd.rectangle([37, 1, 45, 9], fill=WHITE, outline=INK)
+        mark(vd, 38 + 1, 3, bool(ok))
+    img.alpha_composite(view, (156, 12))
+    d = ImageDraw.Draw(img)
+    d.rectangle([155, 11, 202, 50], outline=INK)
+
+    if kind == 'exam':                                                                 # điểm của bài: năm ô, đúng xanh, sai đỏ
+        seen = min(5, int(look / .16))
+        for r in range(5):
+            c = LIGHT if r >= seen else BLUE if ok[r] else RED
+            d.rectangle([157 + r * 9, 54, 164 + r * 9, 59], fill=c, outline=INK)
+        score = sum(ok[:seen]) / 5
+        d.rectangle([157, 63, 200, 68], fill=LIGHT, outline=INK)
+        if score:
+            d.rectangle([158, 64, 158 + round(41 * score), 67], fill=ORANGE)
+    else:                                                                              # tỉ lệ đạt và loại của lô đang soi
+        lot = [i for i in range(count) if ITEMS[i][0] == kind and (i < n % count or (i == n % count and done))]
+        good = sum(bool(ITEMS[i][1]) for i in lot)
+        bad = len(lot) - good
+        for r, (v, c) in enumerate(((good, BLUE), (bad, RED))):
+            mark(d, 157, 52 + r * 7, r == 0)
+            for k in range(4 if kind == 'fruit' else 3):
+                d.rectangle([165 + k * 9, 53 + r * 7, 171 + k * 9, 56 + r * 7], fill=c if k < v else LIGHT)
+        d.rectangle([157, 66, 200, 70], fill=LIGHT, outline=INK)
+        if lot:
+            cut = 158 + round(41 * good / len(lot))
+            d.rectangle([158, 67, 199, 69], fill=RED)
+            d.rectangle([158, 67, cut, 69], fill=BLUE)
+    return img
+
+
 SCENES = {'quadrone': (scene_quad, 19), 'iot-plant': (scene_iot, 22), 'balance': (scene_balance, 19),
-          'mecanum': (scene_mecanum, 20), 'corexy': (scene_corexy, 22), 'factory': (scene_factory, 16), 'hexapod': (scene_hexapod, 22)}
+          'mecanum': (scene_mecanum, 20), 'corexy': (scene_corexy, 22), 'factory': (scene_factory, 16), 'hexapod': (scene_hexapod, 22),
+          'vision': (scene_vision, 22)}
 
 
 def build(name, sheet_dir=None):
